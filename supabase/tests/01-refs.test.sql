@@ -1,5 +1,6 @@
 -- Task 1.2: readable refs are generated, unique, immutable and never reused.
 begin;
+\ir fixtures/empty-catalog.psql
 select plan(9);
 
 insert into public.categories (label) values ('Test Category');

@@ -1,7 +1,8 @@
 // Removes everything the end-to-end tests create, so the local database is back to what
 // `pnpm db:reset` left and the pgTAP tests (which insert their own fixtures with fixed
 // names) still pass after an e2e run. Test data is recognisable by construction:
-//   members   @demo.sga.test (demo users) and @e2e.example.edu (invitees)
+//   members   @demo.sga.test (test users) and @e2e.example.edu (invitees)
+//             except seed.* addresses, which are the demo seed (supabase/seed/demo.sql)
 //   positions and committees whose names start with "E2E "
 import { execFileSync } from "node:child_process";
 
@@ -9,7 +10,7 @@ const SQL = `
 begin;
 set local session_replication_role = replica;
 create temp table e2e_members on commit drop as
-  select id from public.members where email like '%@demo.sga.test' or email like '%@e2e.example.edu';
+  select id from public.members where (email like '%@demo.sga.test' and email not like 'seed.%') or email like '%@e2e.example.edu';
 create temp table e2e_positions on commit drop as
   select id from public.positions where name like 'E2E %';
 create temp table e2e_assignments on commit drop as
@@ -22,7 +23,7 @@ delete from public.audit_log where actor_id in (select id from e2e_members)
 delete from public.invitations where member_id in (select id from e2e_members);
 delete from public.member_positions where id in (select id from e2e_assignments);
 delete from public.members where id in (select id from e2e_members);
-delete from auth.users where email like '%@demo.sga.test' or email like '%@e2e.example.edu';
+delete from auth.users where (email like '%@demo.sga.test' and email not like 'seed.%') or email like '%@e2e.example.edu';
 delete from public.positions where name like 'E2E %';
 delete from public.committees where name like 'E2E %';
 commit;

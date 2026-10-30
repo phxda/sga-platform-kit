@@ -1,6 +1,7 @@
 -- Task 1.4: the one-off script that creates the first Leadership member (ARCHITECTURE.md
 -- section 4, step 8) works on a database with no administrators, and refuses otherwise.
 begin;
+\ir fixtures/empty-catalog.psql
 select plan(7);
 
 insert into public.positions (name, position_group, tier) values ('President', 'executive', 'leadership');

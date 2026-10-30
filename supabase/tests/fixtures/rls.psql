@@ -27,6 +27,8 @@
 --   tests.run_as(key, sql)     run sql as key, letting errors through (for throws_ok)
 --   tests.count_as(key, sql)   the bigint sql returns, run as key
 
+\ir empty-catalog.psql
+
 create schema tests;
 grant usage on schema tests to authenticated, anon;
 

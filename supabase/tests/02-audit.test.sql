@@ -1,5 +1,6 @@
 -- Task 1.2: audit triggers record edits (field, old, new, actor, time) and the outcome rule.
 begin;
+\ir fixtures/empty-catalog.psql
 select plan(10);
 
 insert into public.categories (label) values ('Test Category');

@@ -1,0 +1,13 @@
+-- Clears the reference catalog that `pnpm db:seed` loads (positions, committees, categories,
+-- statuses, outcomes, channels and statuses) so each pgTAP file can create its own fixtures
+-- under the names it uses. Include it right after `begin;`. It runs inside the test's
+-- transaction, so the seeded catalog is back when the test rolls back.
+-- Settings are left alone (the tests upsert them).
+delete from public.escalation_recipient_positions;
+delete from public.positions;
+delete from public.categories;
+delete from public.committees;
+delete from public.initiative_statuses;
+delete from public.outcomes;
+delete from public.communication_channels;
+delete from public.communication_statuses;

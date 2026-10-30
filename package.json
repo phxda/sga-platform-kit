@@ -20,8 +20,8 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:db",
     "env:local": "node scripts/write-local-env.mjs",
     "db:reset": "supabase db reset",
-    "db:seed": "supabase db query --local -f supabase/seed/seed.sql",
-    "db:seed:demo": "supabase db query --local -f supabase/seed/demo.sql",
+    "db:seed": "docker exec -i supabase_db_sga-platform-kit psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q < supabase/seed/seed.sql",
+    "db:seed:demo": "docker exec -i supabase_db_sga-platform-kit psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q < supabase/seed/demo.sql",
     "db:types": "supabase gen types typescript --local | prettier --stdin-filepath src/lib/database.types.ts > src/lib/database.types.ts"
   },
   "dependencies": {
