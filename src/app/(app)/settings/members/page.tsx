@@ -53,3 +53,6 @@ export default function MembersSettingsPage() {
     </Suspense>
   );
 }
+
+// Behind a request-time access check (the layout), so there is nothing to validate as instant.
+export const instant = false;

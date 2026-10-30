@@ -1,6 +1,7 @@
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 import { admin, unique } from "./helpers/supabase";
 
+// Each test signs in as a demo user no other spec uses (concurrent sign-ins of one user clash).
 // A cold dev server compiles each route on first visit.
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.setTimeout(90_000);
@@ -56,7 +57,7 @@ async function logCommunication(contactId: string, occurredAt: string) {
 
 test("adding a contact takes under 20 seconds", async ({ page }) => {
   const name = `E2E ${unique("Ada")}`;
-  await signIn(page, "vp", "/contacts");
+  await signIn(page, "comms", "/contacts");
   await expect(
     page.getByRole("heading", { name: "Contacts and Departments" }),
   ).toBeVisible();
@@ -64,7 +65,7 @@ test("adding a contact takes under 20 seconds", async ({ page }) => {
   const started = Date.now();
   await page.getByRole("link", { name: "Add contact" }).click();
   await page.getByLabel("Name (required)").fill(name);
-  await page.getByLabel("Title").fill("Director of Dining");
+  await page.locator('input[name="title"]:visible').fill("Director of Dining");
   await page.getByLabel("Email").fill(`${unique("ada")}@jhu.example.edu`);
   await page.getByLabel("Subject areas").fill("dining, housing");
   await page.getByRole("button", { name: /Add contact/ }).click();
@@ -75,9 +76,9 @@ test("adding a contact takes under 20 seconds", async ({ page }) => {
   expect(elapsed).toBeLessThan(20_000);
 
   await expect(page.getByText("Director of Dining")).toBeVisible();
-  await expect(page.getByTestId("last-interaction")).toHaveText(
-    "No interactions yet",
-  );
+  await expect(
+    page.locator('[data-testid="last-interaction"]:visible'),
+  ).toHaveText("No interactions yet");
 });
 
 test("last interaction updates when a communication is logged; history and open items show", async ({
@@ -100,16 +101,16 @@ test("last interaction updates when a communication is logged; history and open 
     .select("id, ref, full_name")
     .single();
 
-  await signIn(page, "treasurer", `/contacts/${contact!.ref}`);
-  await expect(page.getByTestId("last-interaction")).toHaveText(
-    "No interactions yet",
-  );
+  await signIn(page, "chair.academic", `/contacts/${contact!.ref}`);
+  await expect(
+    page.locator('[data-testid="last-interaction"]:visible'),
+  ).toHaveText("No interactions yet");
 
   const com = await logCommunication(contact!.id, "2026-04-14T15:00:00Z");
   await page.reload();
-  await expect(page.getByTestId("last-interaction")).toContainText(
-    "Apr 14, 2026",
-  );
+  await expect(
+    page.locator('[data-testid="last-interaction"]:visible'),
+  ).toContainText("Apr 14, 2026");
   await expect(page.getByTestId("communication-history")).toContainText(
     com.ref,
   );
@@ -119,15 +120,15 @@ test("last interaction updates when a communication is logged; history and open 
 
   await logCommunication(contact!.id, "2026-06-02T15:00:00Z");
   await page.reload();
-  await expect(page.getByTestId("last-interaction")).toContainText(
-    "Jun 2, 2026",
-  );
+  await expect(
+    page.locator('[data-testid="last-interaction"]:visible'),
+  ).toContainText("Jun 2, 2026");
 
   // The department takes the same date, and lists the contact.
   await page.goto(`/departments/${dep!.ref}`);
-  await expect(page.getByTestId("last-interaction")).toContainText(
-    "Jun 2, 2026",
-  );
+  await expect(
+    page.locator('[data-testid="last-interaction"]:visible'),
+  ).toContainText("Jun 2, 2026");
   await expect(
     page.getByRole("link", { name: contact!.full_name }),
   ).toBeVisible();
@@ -158,7 +159,7 @@ test("directory search, filters and relationship owners", async ({ page }) => {
     .select("id, ref, full_name")
     .single();
 
-  await signIn(page, "president", "/contacts");
+  await signIn(page, "chair.civic", "/contacts");
   await page.getByRole("searchbox", { name: "Search" }).fill(suffix);
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(
@@ -189,7 +190,7 @@ test("directory search, filters and relationship owners", async ({ page }) => {
 });
 
 test("a Viewer reads the directory but cannot add", async ({ page }) => {
-  await signIn(page, "advisor", "/contacts");
+  await signIn(page, "leed", "/contacts");
   await expect(
     page.getByRole("heading", { name: "Contacts and Departments" }),
   ).toBeVisible();
@@ -204,7 +205,7 @@ test("add a department, edit a contact, archive and restore", async ({
   page,
 }) => {
   const depName = `E2E ${unique("Office")}`;
-  await signIn(page, "comms", "/departments/new");
+  await signIn(page, "vicechair.services", "/departments/new");
   await page.getByLabel("Name (required)").fill(depName);
   await page.getByLabel("Subject areas").fill("e2e-edit");
   await page.getByRole("button", { name: /Add department/ }).click();
@@ -219,7 +220,7 @@ test("add a department, edit a contact, archive and restore", async ({
     .select("ref, full_name")
     .single();
   await page.goto(`/contacts/${contact!.ref}/edit`);
-  await page.getByLabel("Title").fill("Associate Dean");
+  await page.locator('input[name="title"]:visible').fill("Associate Dean");
   await page.getByRole("button", { name: /Save contact/ }).click();
   await expect(page.getByText("Associate Dean")).toBeVisible({
     timeout: 15_000,

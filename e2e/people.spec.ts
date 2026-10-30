@@ -1,5 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect as baseExpect, test } from "@playwright/test";
 import { admin } from "./helpers/supabase";
+
+// A crawl of ~60 server-rendered pages that shares the dev server with three other workers;
+// each step gets more than the default 5 s so one slow page is not a failure.
+const expect = baseExpect.configure({ timeout: 20_000 });
 
 test("every demo member and committee is reachable by link; chairs and vice chairs are marked", async ({
   page,

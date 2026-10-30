@@ -1,7 +1,56 @@
 import { cleanupE2eData } from "./helpers/cleanup";
 
+const BASE = process.env.APP_URL ?? "http://localhost:3000";
+
+// The dev server compiles a route the first time it is requested, which takes seconds and
+// starves parallel workers of CPU. Request every route once, in turn, before the tests start,
+// so compile time is not spent inside a test's few-second expectations.
+const ROUTES = [
+  "/sign-in",
+  "/welcome",
+  "/invite/warm-up",
+  "/account",
+  "/my-work",
+  "/",
+  "/initiatives",
+  "/communications",
+  "/committees",
+  "/committees/00000000-0000-0000-0000-000000000000",
+  "/members",
+  "/members/00000000-0000-0000-0000-000000000000",
+  "/contacts",
+  "/contacts?view=organizations",
+  "/contacts/new",
+  "/contacts/CON-0000/edit",
+  "/contacts/CON-0000",
+  "/departments/new",
+  "/departments/DEP-0000/edit",
+  "/departments/DEP-0000",
+  "/calendar",
+  "/reports",
+  "/settings",
+  "/settings/members",
+  "/dev/sign-in",
+  "/dev/components",
+  "/dev/custom-fields",
+  "/prototypes/dashboard",
+  "/prototypes/initiative",
+  "/prototypes/quick-log",
+];
+
+async function warmRoutes() {
+  for (const route of ROUTES) {
+    try {
+      await fetch(`${BASE}${route}`, { redirect: "manual" });
+    } catch {
+      // Warm-up only: a failure here must never fail the run.
+    }
+  }
+}
+
 // Clean before (a previous run may have been interrupted) and after every run.
-export default function globalSetup() {
+export default async function globalSetup() {
   cleanupE2eData();
+  await warmRoutes();
   return () => cleanupE2eData();
 }

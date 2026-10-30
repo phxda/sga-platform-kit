@@ -20,3 +20,6 @@ export default function Page() {
     </>
   );
 }
+
+// Behind a request-time access check (the layout), so there is nothing to validate as instant.
+export const instant = false;
