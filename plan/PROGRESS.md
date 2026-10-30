@@ -23,7 +23,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 3.3 | Contacts and Departments directory | build-sonnet-medium | done | e2e2cb7 | 1 retry (e2e reliability; fixed Date.now() prerender in settings/reports layouts). Specs must use distinct demo users |
 | 3.4 | Record linking and entity picker | build-sonnet-medium | done | 50452ea | 1 retry (e2e reliability: hydration wait helper e2e/helpers/test.ts, workers:2). New specs import test from ./helpers/test |
 | 3.5 | Tasks and follow-ups | build-sonnet-medium | done | 2be67fd | Lists live on /calendar. Initiative/comm pages pass link={{initiativeId}} or {{communicationId}} to AddNextAction |
-| 3.6 | Initiative create, edit and abandon | build-sonnet-high | todo | | |
+| 3.6 | Initiative create, edit and abandon | build-sonnet-high | done | 927a5d4 | /initiatives/[ref] is a placeholder for 3.7 (keep AbandonButton and /edit route) |
 | 3.7 | Initiative page | build-opus-high | todo | | |
 | 3.8 | Initiative views | build-sonnet-high | todo | | |
 | 3.9 | Communications log | build-sonnet-high | todo | | |
@@ -94,3 +94,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 3.4 · done after 1 retry, verify + e2e (50, 5 clean runs) pass (50452ea)
 2026-10-30 · 3.5 · dispatched to build-sonnet-medium
 2026-10-30 · 3.5 · done, verify + e2e (51) pass (2be67fd)
+2026-10-30 · 3.6 · dispatched to build-sonnet-high
+2026-10-30 · 3.6 · done, verify + e2e (54) pass (927a5d4)
