@@ -1,4 +1,4 @@
-import { expect as baseExpect, test } from "@playwright/test";
+import { expect as baseExpect, test } from "./helpers/test";
 import { admin } from "./helpers/supabase";
 
 // A crawl of ~60 server-rendered pages that shares the dev server with three other workers;
@@ -34,11 +34,13 @@ test("every demo member and committee is reachable by link; chairs and vice chai
     await expect(
       page.getByRole("heading", { level: 1, name: c.name }),
     ).toBeVisible();
-    const marks = await page.getByTestId("committee-role").allInnerTexts();
+    const marks = await page
+      .locator('[data-testid="committee-role"]:visible')
+      .allInnerTexts();
     chairs += marks.filter((m) => m === "Chair").length;
     viceChairs += marks.filter((m) => m === "Vice Chair").length;
     // committee page -> first listed member's profile
-    const first = page.locator('a[href^="/members/"]').first();
+    const first = page.locator('a[href^="/members/"]:visible').first();
     if (await first.count()) {
       const name = (await first.innerText()).trim();
       await first.click();

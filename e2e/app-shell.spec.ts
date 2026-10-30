@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./helpers/test";
+import type { Page } from "@playwright/test";
 
 /**
  * Task 2.3: each tier sees exactly its tabs, forbidden URLs show the access page, and

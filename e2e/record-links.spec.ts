@@ -1,4 +1,5 @@
-import { expect as baseExpect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test } from "./helpers/test";
+import type { Page } from "@playwright/test";
 import { admin, unique } from "./helpers/supabase";
 
 // Signs in as a demo user no other spec uses (concurrent sign-ins of one user clash).
@@ -90,7 +91,9 @@ test("linking from either side shows on both pages; removing removes both", asyn
   await expect(linked(page)).not.toContainText(contact!.full_name);
   await expect(linked(page)).toContainText(other!.full_name);
   await page.goto(`/contacts/${contact!.ref}`);
-  await expect(page.getByText("Nothing linked yet").first()).toBeVisible();
+  await expect(
+    page.getByText("Nothing linked yet").and(page.locator(":visible")),
+  ).toBeVisible();
 
   const { count } = await db
     .from("record_links")

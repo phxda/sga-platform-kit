@@ -1,4 +1,5 @@
-import { expect as baseExpect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test } from "./helpers/test";
+import type { Page } from "@playwright/test";
 import { admin, unique } from "./helpers/supabase";
 
 // Each test signs in as a demo user no other spec uses (concurrent sign-ins of one user clash).
@@ -75,7 +76,9 @@ test("adding a contact takes under 20 seconds", async ({ page }) => {
   const elapsed = Date.now() - started;
   expect(elapsed).toBeLessThan(20_000);
 
-  await expect(page.getByText("Director of Dining")).toBeVisible();
+  await expect(
+    page.getByText("Director of Dining").and(page.locator(":visible")),
+  ).toBeVisible();
   await expect(
     page.locator('[data-testid="last-interaction"]:visible'),
   ).toHaveText("No interactions yet");
@@ -111,11 +114,13 @@ test("last interaction updates when a communication is logged; history and open 
   await expect(
     page.locator('[data-testid="last-interaction"]:visible'),
   ).toContainText("Apr 14, 2026");
-  await expect(page.getByTestId("communication-history")).toContainText(
-    com.ref,
-  );
   await expect(
-    page.getByText("Can the dining hall open earlier?"),
+    page.locator('[data-testid="communication-history"]:visible'),
+  ).toContainText(com.ref);
+  await expect(
+    page
+      .getByText("Can the dining hall open earlier?")
+      .and(page.locator(":visible")),
   ).toBeVisible();
 
   await logCommunication(contact!.id, "2026-06-02T15:00:00Z");
@@ -179,13 +184,13 @@ test("directory search, filters and relationship owners", async ({ page }) => {
   await page.getByRole("option").first().click();
   await page.getByLabel("Role").fill("Student Services Liaison");
   await page.getByRole("button", { name: "Assign owner" }).click();
-  await expect(page.getByTestId("relationship-owners")).toContainText(
-    "Student Services Liaison",
-  );
+  await expect(
+    page.locator('[data-testid="relationship-owners"]:visible'),
+  ).toContainText("Student Services Liaison");
   await page.goto(`/contacts/${contact!.ref}`);
-  await expect(page.getByTestId("relationship-owners")).toContainText(
-    "through the department",
-  );
+  await expect(
+    page.locator('[data-testid="relationship-owners"]:visible'),
+  ).toContainText("through the department");
   await expect(page.getByRole("button", { name: "Copy phone" })).toBeVisible();
 });
 
@@ -197,7 +202,9 @@ test("a Viewer reads the directory but cannot add", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Add contact" })).toHaveCount(0);
   await page.goto("/contacts/new");
   await expect(
-    page.getByText("You don't have access to this page"),
+    page
+      .getByText("You don't have access to this page")
+      .and(page.locator(":visible")),
   ).toBeVisible();
 });
 
@@ -222,12 +229,16 @@ test("add a department, edit a contact, archive and restore", async ({
   await page.goto(`/contacts/${contact!.ref}/edit`);
   await page.locator('input[name="title"]:visible').fill("Associate Dean");
   await page.getByRole("button", { name: /Save contact/ }).click();
-  await expect(page.getByText("Associate Dean")).toBeVisible({
+  await expect(
+    page.getByText("Associate Dean").and(page.locator(":visible")),
+  ).toBeVisible({
     timeout: 15_000,
   });
 
   await page.getByRole("button", { name: "Archive" }).click();
-  await expect(page.getByText("Archived", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Archived", { exact: true }).and(page.locator(":visible")),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByRole("button", { name: "Archive" })).toBeVisible();
 });
