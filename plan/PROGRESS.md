@@ -11,7 +11,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 2.1 | Design direction and key-screen prototypes | build-opus-high | awaiting-approval | 381ba02 | Approval gate |
 | 1.1 | Architecture and schema design | build-opus-xhigh | done | 5816483 | |
 | 1.2 | Migrations, IDs and changelog | build-sonnet-medium | done | ace8acd | |
-| 1.3 | Roles, permissions and Row-Level Security | build-opus-xhigh | todo | | |
+| 1.3 | Roles, permissions and Row-Level Security | build-opus-xhigh | done | fb55cf9 | 3.10: confirm Storage uploads work; map SG008/SG009 in db-errors.ts | |
 | 1.4 | Invitations and accounts | build-sonnet-medium | todo | | |
 | 1.5 | Seed and demo data | build-haiku-low | todo | | |
 | 1.R | Phase 1 review | phase-reviewer | todo | | |
@@ -67,3 +67,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 1.1 · done, verify passes (5816483)
 2026-10-30 · 1.2 · dispatched to build-sonnet-medium
 2026-10-30 · 1.2 · done, db:reset + verify pass (ace8acd)
+2026-10-30 · 1.3 · dispatched to build-opus-xhigh
+2026-10-30 · 1.3 · done, verify passes (924 pgTAP) (fb55cf9)
