@@ -75,3 +75,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 1.5 · done after 1 retry, verify + e2e pass (ab2399d)
 2026-10-30 · 1.R · dispatched to phase-reviewer
 2026-10-30 · 1.R · review: 0 must-fix, 5 should-fix fixed, verify + e2e + seed check pass (82f21ae); tagged phase-1-done
+2026-10-30 · 2.1 · SGA feedback (American date format); dispatched revision to build-opus-high
