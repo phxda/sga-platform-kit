@@ -14,7 +14,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 1.3 | Roles, permissions and Row-Level Security | build-opus-xhigh | done | fb55cf9 | 3.10: confirm Storage uploads work; map SG008/SG009 in db-errors.ts |
 | 1.4 | Invitations and accounts | build-sonnet-medium | done | ff8d2e7 | 1.5: demo users on @demo.sga.test. 2.3: delete OPEN_UNTIL_APP_SHELL. 10.6: hosted magic-link template + signup off |
 | 1.5 | Seed and demo data | build-haiku-low | done | ab2399d | 1 retry (pgTAP fixture with demo data) |
-| 1.R | Phase 1 review | phase-reviewer | todo | | |
+| 1.R | Phase 1 review | phase-reviewer | done | 82f21ae | Fixes 82f21ae. Nice-to-have: sign_in_check ignores expires_at; invitations insert needs email=member email check; task owner can rewrite whole task (limit to status); documents insert can claim un-attached upload by UUID; proxy.ts signs out on my_access error; invited members' positions count as current (filter members.status=active in 5.2, 6.4) |
 | 2.2 | Component library | build-sonnet-medium | todo | | |
 | 2.3 | App shell and navigation | build-sonnet-medium | todo | | |
 | 2.4 | Form engine | build-sonnet-medium | todo | | |
@@ -73,3 +73,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 1.4 · done, verify + e2e pass (ff8d2e7)
 2026-10-30 · 1.5 · dispatched to build-haiku-low
 2026-10-30 · 1.5 · done after 1 retry, verify + e2e pass (ab2399d)
+2026-10-30 · 1.R · dispatched to phase-reviewer
+2026-10-30 · 1.R · review: 0 must-fix, 5 should-fix fixed, verify + e2e + seed check pass (82f21ae); tagged phase-1-done
