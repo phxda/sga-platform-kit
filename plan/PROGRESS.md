@@ -19,7 +19,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 2.3 | App shell and navigation | build-sonnet-medium | done | 3fa6435 | |
 | 2.4 | Form engine | build-sonnet-medium | done | a0451b5 | 1 retry (draft lost on fast failed save) |
 | 3.1 | Custom fields and configurable lists engine | build-opus-high | done | 2990184 | Demo ids are not RFC 4122: use z.guid() not z.uuid() in schemas (3.6+) |
-| 3.2 | Members and committees | build-sonnet-low | todo | | |
+| 3.2 | Members and committees | build-sonnet-low | done | 5f2bfaa | 1 retry (link-based test). people.spec.ts failed once on first-hit compile timeout, then passed 3x: watch for flake |
 | 3.3 | Contacts and Departments directory | build-sonnet-medium | todo | | |
 | 3.4 | Record linking and entity picker | build-sonnet-medium | todo | | |
 | 3.5 | Tasks and follow-ups | build-sonnet-medium | todo | | |
@@ -86,3 +86,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 2.4 · done after 1 retry, verify passes (a0451b5)
 2026-10-30 · 3.1 · dispatched to build-opus-high
 2026-10-30 · 3.1 · done, verify + e2e (43) pass (2990184)
+2026-10-30 · 3.2 · dispatched to build-sonnet-low
+2026-10-30 · 3.2 · done after 1 retry, verify + e2e (44) pass (5f2bfaa)
