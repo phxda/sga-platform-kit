@@ -11,6 +11,7 @@ import {
   EditableTitle,
   InitiativeProperties,
 } from "@/components/initiatives/initiative-fields";
+import { LogCommunicationButton } from "@/components/communications/log-button";
 import { PostUpdate } from "@/components/initiatives/post-update";
 import { LinkedRecords } from "@/components/links/linked-records";
 import { NextActionList } from "@/components/tasks/next-action-list";
@@ -249,8 +250,14 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
             </p>
           )}
         </div>
-        {(canEdit || (mayAbandon && !closed)) && (
+        {(canEdit || canLink || (mayAbandon && !closed)) && (
           <div className="flex flex-wrap gap-2 lg:shrink-0 lg:pt-7">
+            {canLink && (
+              <LogCommunicationButton
+                variant="secondary"
+                label="Log communication"
+              />
+            )}
             {canEdit && (
               <Link
                 href={`/initiatives/${record.ref}/edit`}

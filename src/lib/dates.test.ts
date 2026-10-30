@@ -6,6 +6,8 @@ import {
   formatDateShort,
   formatDateTime,
   formatDateWeekday,
+  localToIso,
+  timeHm,
   todayIso,
 } from "./dates";
 
@@ -78,5 +80,22 @@ describe("todayIso", () => {
     // 01:30 UTC on Oct 31 is still the evening of Oct 30 in Baltimore.
     expect(todayIso(new Date("2026-10-31T01:30:00Z"))).toBe("2026-10-30");
     expect(todayIso(new Date("2026-10-31T05:00:00Z"))).toBe("2026-10-31");
+  });
+});
+
+describe("localToIso and timeHm", () => {
+  it("reads a wall-clock time in Baltimore (EST and EDT)", () => {
+    expect(localToIso("2026-03-04", "14:30")).toBe("2026-03-04T19:30:00.000Z");
+    expect(localToIso("2026-07-04", "14:30")).toBe("2026-07-04T18:30:00.000Z");
+  });
+
+  it("round-trips with todayIso and timeHm", () => {
+    const iso = localToIso("2026-10-30", "23:15");
+    expect(todayIso(new Date(iso))).toBe("2026-10-30");
+    expect(timeHm(iso)).toBe("23:15");
+  });
+
+  it("shows midnight as 00:00, not 24:00", () => {
+    expect(timeHm(localToIso("2026-10-30", "00:05"))).toBe("00:05");
   });
 });

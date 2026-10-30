@@ -2421,6 +2421,13 @@ export type Database = {
         Args: { p_token_hash: string; p_user_id: string };
         Returns: boolean;
       };
+      add_communication_response: {
+        Args: { p: Json };
+        Returns: {
+          id: string;
+          status_changed: boolean;
+        }[];
+      };
       confirm_profile: {
         Args: { p_full_name: string; p_preferred_name: string };
         Returns: undefined;
@@ -2442,6 +2449,38 @@ export type Database = {
           period_from: string;
           period_to: string;
         }[];
+      };
+      filter_communications: {
+        Args: { p_custom?: Json; p_extra?: Json; p_filters?: Json };
+        Returns: {
+          channel_id: string;
+          closed_at: string | null;
+          closure_notes: string | null;
+          contact_id: string;
+          created_at: string;
+          created_by: string | null;
+          custom_fields: NonNullable<Json>;
+          department_id: string | null;
+          id: string;
+          occurred_at: string;
+          outcome: string | null;
+          questions_raised: string | null;
+          ref: string;
+          responsible_member_id: string;
+          search_vector: unknown;
+          source_url: string | null;
+          status_id: string;
+          subject: string;
+          summary: string;
+          updated_at: string;
+          updated_by: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "communications";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       filter_initiatives: {
         Args: { p_custom?: Json; p_filters?: Json; p_scope?: string };
@@ -2489,6 +2528,14 @@ export type Database = {
           expires_at: string;
           invitation_id: string;
           member_id: string;
+        }[];
+      };
+      log_communication: {
+        Args: { p: Json };
+        Returns: {
+          id: string;
+          ref: string;
+          task_id: string;
         }[];
       };
       lookup_invitation: {

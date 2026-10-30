@@ -4,7 +4,9 @@
 //   members   @demo.sga.test (test users) and @e2e.example.edu (invitees)
 //             except seed.* addresses, which are the demo seed (supabase/seed/demo.sql)
 //   positions and committees whose names start with "E2E "
-//   contacts, departments and their communications whose names start with "E2E "
+//   contacts, departments and their communications whose names start with "E2E ", and
+//             communications made by (or logged by) the test members, with their responses,
+//             commitments, participants, follow-up tasks, links and history
 //   tasks whose titles start with "E2E "
 //   initiatives whose titles start with "E2E ", with their owners, links, updates, blockers
 //             and history
@@ -14,6 +16,24 @@ import { execFileSync } from "node:child_process";
 const SQL = `
 begin;
 set local session_replication_role = replica;
+-- Communications made by e2e members or with E2E contacts, with everything under them.
+create temp table e2e_test_members on commit drop as
+  select id from public.members where (email like '%@demo.sga.test' and email not like 'seed.%') or email like '%@e2e.example.edu';
+create temp table e2e_member_comms on commit drop as
+  select id from public.communications
+  where responsible_member_id in (select id from e2e_test_members)
+     or created_by in (select id from e2e_test_members)
+     or contact_id in (select id from public.contacts where full_name like 'E2E %');
+delete from public.audit_log where entity_type = 'communication' and entity_id in (select id from e2e_member_comms);
+delete from public.record_links where (a_type = 'communication' and a_id in (select id from e2e_member_comms))
+  or (b_type = 'communication' and b_id in (select id from e2e_member_comms));
+delete from public.tasks where communication_id in (select id from e2e_member_comms);
+delete from public.communication_participants where communication_id in (select id from e2e_member_comms);
+delete from public.communication_responses where communication_id in (select id from e2e_member_comms);
+delete from public.communication_commitments where communication_id in (select id from e2e_member_comms);
+delete from public.communications where id in (select id from e2e_member_comms);
+delete from public.communication_participants where member_id in (select id from e2e_test_members);
+delete from public.communication_responses where recorded_by in (select id from e2e_test_members);
 create temp table e2e_initiatives on commit drop as
   select id from public.initiatives where title like 'E2E %';
 delete from public.audit_log where entity_type = 'initiative' and entity_id in (select id from e2e_initiatives);

@@ -26,6 +26,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
+import { LogCommunicationSheet } from "@/components/communications/log-sheet";
 import { Avatar, initialsOf } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -77,6 +78,7 @@ export function AppShell({
   unreadNotifications,
   canCreate,
   canCreateInitiative = false,
+  canLogCommunication = false,
   children,
 }: {
   /** Only the tabs this member may open. */
@@ -86,6 +88,8 @@ export function AppShell({
   canCreate: boolean;
   /** Senators, Committee Leads and Leadership (D2): offers "New initiative". */
   canCreateInitiative?: boolean;
+  /** Everyone who can log records: offers "Log communication" in a side sheet. */
+  canLogCommunication?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -95,6 +99,7 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const chord = useRef<number | null>(null);
@@ -466,8 +471,8 @@ export function AppShell({
       </Sheet>
 
       <Sheet open={newOpen} onOpenChange={setNewOpen} title="New">
-        {canCreateInitiative && (
-          <ul className="mb-4">
+        <ul className="mb-4 flex flex-col gap-1">
+          {canCreateInitiative && (
             <li>
               <MenuLink
                 href="/initiatives/new"
@@ -476,13 +481,35 @@ export function AppShell({
                 New initiative
               </MenuLink>
             </li>
-          </ul>
-        )}
+          )}
+          {canLogCommunication && (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewOpen(false);
+                  setLogOpen(true);
+                }}
+                className="flex h-9 w-full items-center rounded-control px-3 text-left text-table hover:bg-surface-hover"
+              >
+                Log communication
+              </button>
+            </li>
+          )}
+        </ul>
         <EmptyState title="More is on its way">
-          Communications and follow-ups can be created here once their screens
-          are built.
+          Follow-ups and decisions can be created here once their screens are
+          built.
         </EmptyState>
       </Sheet>
+
+      {canLogCommunication && (
+        <LogCommunicationSheet
+          open={logOpen}
+          onOpenChange={setLogOpen}
+          pathname={pathname}
+        />
+      )}
 
       <Dialog open={searchOpen} onOpenChange={setSearchOpen} title="Search">
         <EmptyState title="Search is on its way">

@@ -26,6 +26,15 @@ import { useUrlState } from "./use-url-state";
 
 export type FilterBarOptions = Record<FilterList, FilterOption[]>;
 
+/** A list-specific dimension next to the shared ones (communications: status, channel). */
+export type ExtraFilter = {
+  /** The URL param. */
+  param: string;
+  label: string;
+  options: FilterOption[];
+  value: string[];
+};
+
 const LABELS: Record<FilterList, string> = {
   committee: "Committee",
   member: "Member",
@@ -56,6 +65,8 @@ export function FilterBar({
   options,
   notApplicable = {},
   custom,
+  periodHelp = "Initiatives active in this period: started on or before the end and not closed before the start.",
+  extra = [],
 }: {
   /** The search string the page rendered with. */
   query: string;
@@ -69,11 +80,17 @@ export function FilterBar({
     value: CustomFieldFilters;
     members: MemberChoice[];
   };
+  /** What the period means for the list on screen. */
+  periodHelp?: string;
+  /** Dimensions only this list has; they sit after the shared ones. */
+  extra?: ExtraFilter[];
 }) {
   const { apply, pending } = useUrlState(query);
   const periodIsDefault = !filters.from && !filters.to;
   const active =
-    filterCount(filters) + (custom ? Object.keys(custom.value).length : 0);
+    filterCount(filters) +
+    (custom ? Object.keys(custom.value).length : 0) +
+    extra.filter((f) => f.value.length > 0).length;
 
   // Custom field filters are typed into; they reach the URL once typing pauses.
   const [customValue, setCustomValue] = useState(custom?.value ?? {});
@@ -131,10 +148,7 @@ export function FilterBar({
             aria-label="Period"
             className="z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-sheet border border-line bg-surface-raised p-3 shadow-popover"
           >
-            <p className="text-caption text-ink-muted">
-              Initiatives active in this period: started on or before the end
-              and not closed before the start.
-            </p>
+            <p className="text-caption text-ink-muted">{periodHelp}</p>
             <div className="grid grid-cols-2 gap-2">
               <DatePicker
                 label="From"
@@ -195,6 +209,22 @@ export function FilterBar({
         />
       ))}
 
+      {extra.map((filter) => (
+        <MultiFilter
+          key={filter.param}
+          label={filter.label}
+          options={filter.options}
+          value={filter.value}
+          onValueChange={(next) =>
+            apply((p) => {
+              if (next.length) p.set(filter.param, next.join(","));
+              else p.delete(filter.param);
+              p.delete("page");
+            })
+          }
+        />
+      ))}
+
       {hasCustom && (
         <Popover.Root>
           <Popover.Trigger asChild>
@@ -244,6 +274,7 @@ export function FilterBar({
           onClick={() =>
             apply((p) => {
               for (const name of FILTER_PARAMS) p.delete(name);
+              for (const filter of extra) p.delete(filter.param);
               writeCustomFieldFilters(p, {});
               p.delete("page");
             })

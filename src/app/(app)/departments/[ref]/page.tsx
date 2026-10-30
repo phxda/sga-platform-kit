@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomFieldList } from "@/components/custom-fields/custom-field-value";
+import { LogCommunicationButton } from "@/components/communications/log-button";
 import { ArchiveButton } from "@/components/directory/archive-button";
 import { CopyableText } from "@/components/directory/copyable-text";
 import { RelationshipOwners } from "@/components/directory/relationship-owners";
@@ -81,7 +82,8 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
           </p>
         </div>
         {canEdit && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <LogCommunicationButton variant="secondary" />
             <Link
               href={`/departments/${d.ref}/edit`}
               className={buttonClass("secondary")}

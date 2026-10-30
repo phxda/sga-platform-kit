@@ -2,6 +2,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelHeading } from "@/components/ui/panel";
 import { RecordRef } from "@/components/ui/record-ref";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { COMM_KIND } from "@/lib/communications";
+import Link from "next/link";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import type { StatusKind } from "@/lib/status-kinds";
 import type {
@@ -10,14 +12,6 @@ import type {
   DocumentItem,
   InitiativeItem,
 } from "@/server/queries/directory";
-
-// Communication statuses map onto the shared status glyphs; the label is always shown.
-export const COMM_KIND: Record<CommunicationItem["statusKind"], StatusKind> = {
-  awaiting_response: "paused",
-  responded: "active",
-  follow_up: "attention",
-  closed: "done",
-};
 
 export function CommunicationHistory({
   items,
@@ -43,8 +37,13 @@ export function CommunicationHistory({
           {items.map((c) => (
             <li key={c.id} className="flex flex-col gap-1 px-4 py-3 sm:px-5">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <RecordRef id={c.ref} />
-                <span className="font-semibold text-ink">{c.subject}</span>
+                <RecordRef id={c.ref} href={`/communications/${c.ref}`} />
+                <Link
+                  href={`/communications/${c.ref}`}
+                  className="font-semibold text-ink hover:underline"
+                >
+                  {c.subject}
+                </Link>
                 <StatusBadge
                   size="sm"
                   kind={COMM_KIND[c.statusKind]}
@@ -90,7 +89,12 @@ export function OutstandingItems({
               <p className="text-caption text-ink-muted">
                 {c.party === "sga" ? "SGA committed" : "They committed"}
                 {c.dueDate ? `, due ${formatDate(c.dueDate)}` : ""} ·{" "}
-                {c.communicationRef}
+                <Link
+                  href={`/communications/${c.communicationRef}`}
+                  className="text-ink-link hover:underline"
+                >
+                  {c.communicationRef}
+                </Link>
               </p>
             </li>
           ))}
@@ -100,7 +104,14 @@ export function OutstandingItems({
                 {q.questionsRaised}
               </p>
               <p className="text-caption text-ink-muted">
-                Open question · {q.ref}, {formatDate(q.occurredAt)}
+                Open question ·{" "}
+                <Link
+                  href={`/communications/${q.ref}`}
+                  className="text-ink-link hover:underline"
+                >
+                  {q.ref}
+                </Link>
+                , {formatDate(q.occurredAt)}
               </p>
             </li>
           ))}

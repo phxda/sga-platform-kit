@@ -3,8 +3,9 @@ import {
   EnvelopeClosedIcon,
   PersonIcon,
 } from "@radix-ui/react-icons";
-import { COMM_KIND } from "@/components/directory/related-sections";
+import { COMM_KIND } from "@/lib/communications";
 import { EmptyState } from "@/components/ui/empty-state";
+import Link from "next/link";
 import { RecordRef } from "@/components/ui/record-ref";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs } from "@/components/ui/tabs";
@@ -61,7 +62,10 @@ function Timeline({ entries, empty }: { entries: Entry[]; empty: string }) {
             </span>
             {entry.kind === "communication" ? (
               <>
-                <RecordRef id={entry.communication.ref} />
+                <RecordRef
+                  id={entry.communication.ref}
+                  href={`/communications/${entry.communication.ref}`}
+                />
                 <span>{entry.communication.channel}</span>
               </>
             ) : (
@@ -71,7 +75,12 @@ function Timeline({ entries, empty }: { entries: Entry[]; empty: string }) {
           {entry.kind === "communication" ? (
             <div className="mt-0.5 flex flex-col gap-1">
               <p className="text-body font-medium text-ink">
-                {entry.communication.subject}
+                <Link
+                  href={`/communications/${entry.communication.ref}`}
+                  className="hover:underline"
+                >
+                  {entry.communication.subject}
+                </Link>
               </p>
               <p className="text-table text-ink-muted">
                 {[

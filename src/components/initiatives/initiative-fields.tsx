@@ -148,7 +148,13 @@ export function EditableProse({
   );
 }
 
-function Property({ label, children }: { label: string; children: ReactNode }) {
+export function Property({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
   return (
     <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-start gap-3 py-1.5 lg:grid-cols-1 lg:gap-0.5 xl:grid-cols-[8.5rem_minmax(0,1fr)] xl:gap-3">
       <dt className="pt-1 text-table text-ink-muted">{label}</dt>

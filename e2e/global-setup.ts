@@ -17,6 +17,8 @@ const ROUTES = [
   "/initiatives/INI-0000/edit",
   "/initiatives/INI-0000",
   "/communications",
+  "/communications?q=warm-up",
+  "/communications/COM-0000",
   "/committees",
   "/committees/00000000-0000-0000-0000-000000000000",
   "/members",

@@ -81,3 +81,63 @@ export function todayIso(now: Date = new Date()): string {
     day: "2-digit",
   }).format(now);
 }
+
+/** The time of day in Baltimore as "14:30" (24-hour), the form value of a time input. */
+export function timeHm(input: DateInput = new Date()): string {
+  const date = input instanceof Date ? input : new Date(input);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: DISPLAY_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+}
+
+/** How far Baltimore's clock is ahead of UTC at an instant, in milliseconds (negative). */
+function zoneOffsetMs(at: Date): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: DISPLAY_TIME_ZONE,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(at)
+      .map((p) => [p.type, p.value]),
+  );
+  const asUtc = Date.UTC(
+    +parts.year!,
+    +parts.month! - 1,
+    +parts.day!,
+    +parts.hour!,
+    +parts.minute!,
+    +parts.second!,
+  );
+  return asUtc - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/**
+ * The instant of a Baltimore wall-clock time: "2026-03-04" and "14:30" become the ISO
+ * timestamp for 2:30 PM there. The TypeScript twin of reading a local time in SQL.
+ */
+export function localToIso(day: string, hm: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const [h, min] = hm.split(":").map(Number);
+  const naive = Date.UTC(y!, m! - 1, d!, h!, min!);
+  // Two passes settle the offset across a daylight-saving change.
+  let guess = naive - zoneOffsetMs(new Date(naive));
+  guess = naive - zoneOffsetMs(new Date(guess));
+  return new Date(guess).toISOString();
+}
+
+/** "14:30" -> "2:30 PM". */
+export function formatTimeHm(hm: string): string {
+  const [h, m] = hm.split(":").map(Number);
+  if (h === undefined || m === undefined || Number.isNaN(h + m)) return hm;
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${hour}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}

@@ -53,10 +53,15 @@ export type RecordFormProps<In extends DraftValues, Out, T> = {
   /** Reverses a saved change. Offered as Undo on the toast. */
   onUndo?: (data: T) => Promise<ActionResult<unknown>>;
   onSaved?: (data: T) => void;
-  savedMessage: string;
+  /** The toast after a save; a function can name what was saved. */
+  savedMessage: string | ((data: T) => string);
   submitLabel?: string;
   /** Milliseconds between the last keystroke and the draft being stored. */
   draftDelay?: number;
+  /** Adds a Cancel button beside the submit button. */
+  onCancel?: () => void;
+  /** Keeps the buttons at the bottom of a scrolling container (a sheet). */
+  stickyActions?: boolean;
   children: (form: FormApi<In>) => ReactNode;
 };
 
@@ -73,6 +78,8 @@ export function RecordForm<In extends DraftValues, Out, T>({
   savedMessage,
   submitLabel = "Save",
   draftDelay = 500,
+  onCancel,
+  stickyActions = false,
   children,
 }: RecordFormProps<In, Out, T>) {
   const toast = useToast();
@@ -228,7 +235,8 @@ export function RecordForm<In extends DraftValues, Out, T>({
     setRestored(false);
     const data = result.data;
     toast.show({
-      title: savedMessage,
+      title:
+        typeof savedMessage === "function" ? savedMessage(data) : savedMessage,
       onUndo: onUndo
         ? async () => {
             const undone = await onUndo(data);
@@ -295,10 +303,21 @@ export function RecordForm<In extends DraftValues, Out, T>({
           {formError}
         </p>
       )}
-      <div className="flex items-center gap-3">
+      <div
+        className={
+          stickyActions
+            ? "sticky bottom-0 z-10 -mx-4 -mb-4 flex items-center gap-3 border-t border-line bg-surface-raised px-4 py-3 sm:-mx-5 sm:px-5"
+            : "flex items-center gap-3"
+        }
+      >
         <Button type="submit" variant="primary" disabled={saving} kbd="⌘↵">
           {saving ? "Saving" : submitLabel}
         </Button>
+        {onCancel && (
+          <Button variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
         <span
           role="status"
           aria-live="polite"

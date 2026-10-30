@@ -40,6 +40,7 @@ async function Shell({ children }: { children: ReactNode }) {
         }}
         unreadNotifications={count ?? 0}
         canCreateInitiative={access.capabilities.includes("create_initiative")}
+        canLogCommunication={access.capabilities.includes("log_records")}
         canCreate={
           access.capabilities.includes("create_initiative") ||
           access.capabilities.includes("log_records")
