@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import type { MemberChoice } from "@/lib/custom-fields/engine";
 import { parseAccess, type Access, NO_ACCESS } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -137,3 +138,22 @@ export async function listMembers() {
       .map(labelFor),
   }));
 }
+
+/**
+ * Every member who has accepted an invitation, by name: active members are the ones a
+ * picker offers; deactivated ones stay so stored values (a member custom field, an owner)
+ * still show a name. Invited-but-not-accepted members are left out.
+ */
+export const getMemberDirectory = cache(async (): Promise<MemberChoice[]> => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("members")
+    .select("id, display_name, status")
+    .neq("status", "invited")
+    .order("display_name");
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    name: row.display_name,
+    active: row.status === "active",
+  }));
+});

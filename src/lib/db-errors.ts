@@ -44,7 +44,17 @@ export function toActionError(error: DbError): ActionError {
 
   const domain = DOMAIN_ERRORS[code];
   if (domain) {
-    return { code: domain, message: message || FALLBACK[domain] };
+    const result: ActionError = {
+      code: domain,
+      message: message || FALLBACK[domain],
+    };
+    // The custom field trigger names the field's key in DETAIL, so forms can mark it.
+    if (domain === "invalid_custom_field" && error.details) {
+      result.fieldErrors = {
+        [`customFields.${error.details}`]: [result.message],
+      };
+    }
+    return result;
   }
   switch (code) {
     case "42501":
@@ -57,7 +67,7 @@ export function toActionError(error: DbError): ActionError {
     case "23503":
       return {
         code: "invalid",
-        message: "That refers to a record that no longer exists.",
+        message: shown ?? "That refers to a record that no longer exists.",
       };
     case "23514":
     case "22P02":

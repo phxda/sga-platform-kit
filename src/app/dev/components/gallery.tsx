@@ -11,6 +11,8 @@ import { useState, type ReactNode } from "react";
 import { Avatar, CommitteeChip, PersonChip } from "@/components/ui/avatar";
 import { Button, IconButton } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxGroup } from "@/components/ui/checkbox-group";
+import { ColumnPicker } from "@/components/ui/column-picker";
 import {
   Combobox,
   MemberOrCommitteePicker,
@@ -158,6 +160,8 @@ export function Gallery() {
   const [date, setDate] = useState<string | null>("2026-11-06");
   const [channel, setChannel] = useState("email");
   const [status, setStatus] = useState("awaiting");
+  const [campuses, setCampuses] = useState<string[]>(["homewood"]);
+  const [columns, setColumns] = useState<string[]>(["ref", "title", "status"]);
   const [sheet, setSheet] = useState(false);
   const [dialog, setDialog] = useState(false);
 
@@ -311,7 +315,10 @@ export function Gallery() {
           </div>
         </Section>
 
-        <Section id="choices" title="Checkbox, SegmentedControl and Tabs">
+        <Section
+          id="choices"
+          title="Checkbox, CheckboxGroup, ColumnPicker, SegmentedControl and Tabs"
+        >
           <Sample label="Checkbox">
             <div className="flex flex-col gap-2">
               <Checkbox label="Unchecked" />
@@ -322,6 +329,42 @@ export function Gallery() {
                 hint="Sends a reminder 3 days before."
               />
             </div>
+          </Sample>
+          <Sample label="CheckboxGroup">
+            <div className="flex flex-col gap-4">
+              <CheckboxGroup
+                label="Campuses"
+                options={[
+                  { value: "homewood", label: "Homewood" },
+                  { value: "peabody", label: "Peabody" },
+                  { value: "east", label: "East Baltimore" },
+                ]}
+                value={campuses}
+                onValueChange={setCampuses}
+                hint="Choose every campus it affects."
+              />
+              <CheckboxGroup
+                label="Funding"
+                required
+                options={[{ value: "fees", label: "Student fees" }]}
+                value={[]}
+                onValueChange={() => {}}
+                error="Funding is required."
+              />
+            </div>
+          </Sample>
+          <Sample label="ColumnPicker">
+            <ColumnPicker
+              choices={[
+                { id: "ref", label: "ID", locked: true },
+                { id: "title", label: "Title", locked: true },
+                { id: "status", label: "Status" },
+                { id: "target", label: "Target date" },
+                { id: "cf.budget", label: "Budget", group: "Custom fields" },
+              ]}
+              visible={columns}
+              onVisibleChange={setColumns}
+            />
           </Sample>
           <Sample label="SegmentedControl (channel)">
             <SegmentedControl

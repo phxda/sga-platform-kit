@@ -89,6 +89,7 @@ src/
     dev/components, dev/sign-in                                 APP_ENV=local only (2.2, 1.4)
     prototypes/                                                 static prototypes (2.1)
   components/ui/                                                design-system components (2.2)
+  components/custom-fields/                                     custom field inputs, values, columns, filters (3.1)
   components/<feature>/                                         feature components
   lib/
     env.ts                       APP_ENV and email transport checks
@@ -96,6 +97,8 @@ src/
     status-kinds.ts              the seven status kinds (exists)
     refs.ts                      INI-/COM-/DEC-/CON-/DEP-/TSK- parsing and formatting
     filters.ts                   shared filter contract: URL <-> object (section 7)
+    custom-fields/               custom field engine (3.1): types, engine (format, sort, descriptors), filters
+    config-lists.ts              registry of the editable lists (3.1)
     dates.ts                     app time zone helpers (America/New_York)
     db-errors.ts                 SQLSTATE -> ActionError mapping (section 6.6)
     action-result.ts             ActionResult type
@@ -389,6 +392,8 @@ Trigger `initiative_statuses_lock_kind` (`SG003`). Seed: Proposed (proposed, def
 | `created_by`               | uuid                  | → `members`, default current member                                                                                            |
 
 Trigger `custom_field_defs_lock_identity` (`SG007`).
+
+**The engine (task 3.1).** Every surface goes through one set of functions, so a field added in Settings appears everywhere on the next request with no code change: `getCustomFieldDefs(entity)` reads definitions per request (`src/server/queries/custom-fields.ts`); `describeCustomField`, `formatCustomFieldValue` and `customFieldSortValue` (`src/lib/custom-fields/engine.ts`) say how a value reads, sorts and filters, and give the report builder (7.2) its whitelist entry (`cf.<key>`); `src/components/custom-fields/` renders forms (`CustomFieldInputs`), detail pages (`CustomFieldList`), table columns and column-picker choices (`customFieldColumns`, `customFieldColumnChoices`) and filters (`CustomFieldFilterControls`). Archived fields leave forms, columns and filters; detail pages still show their stored values. The editable lists (statuses, outcomes, categories, channels, communication statuses) share one registry (`src/lib/config-lists.ts`), one query (`getConfigList`) and one set of Server Actions (`src/server/actions/config-lists.ts`: create, update, archive, delete if unused, reorder, set default). `/dev/custom-fields` (local only) shows every initiative surface fed by live definitions.
 
 #### Initiatives
 
@@ -732,7 +737,7 @@ Later tasks add metric views and functions (6.1) on top of these, never a second
 | `*_audit` (`private.audit_changes`)                              | initiatives, initiative_owners, communications, members (update), member_positions, positions | Field-level audit rows                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 1.2        |
 | `*_stamp` (`private.stamp_updated`)                              | every table with `updated_at`                                                                 | `updated_at` (and `updated_by`)                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 1.2        |
 | `initiatives_abandon_guard` (`private.guard_initiative_changes`) | initiatives                                                                                   | Entering or leaving a `discontinued` kind needs abandon rights (`SG008`); only Leadership changes `originating_member_id` (`SG009`). Security invoker. Decided by the session's JWT, not `current_user` (which is `postgres` inside any security definer function): a session with no signed-in user (seeds, migrations) or the `service_role` is trusted; any request carrying a user's JWT is checked, including inside security definer functions and triggers (migration 10) | 1.3        |
-| custom field validation                                          | initiatives, communications, contacts, departments                                            | Values match definitions (`SG004`)                                                                                                                                                                                                                                                                                                                                                                                                                                               | 3.1        |
+| `*_custom_fields` (`private.validate_custom_fields`)             | initiatives, communications, contacts, departments                                            | Values match definitions (`SG004`, DETAIL = the key); empty values (null, blank, `[]`) removed; only changed values checked, so a value whose option was removed or whose field was archived stays until changed. `custom_field_defs_guard_delete`: a definition with values can't be deleted (`23503`, archive instead); `custom_field_defs_options_valid`: 1-100 `{value, label}` options, unique slug values, select types only                                               | 3.1        |
 | notification triggers (`private.notify`)                         | initiative_owners, tasks, update_requests, initiatives                                        | Section 9                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 5.1        |
 | update request resolution                                        | progress_updates                                                                              | Resolve pending requests on the initiative                                                                                                                                                                                                                                                                                                                                                                                                                                       | 5.3        |
 
@@ -1046,7 +1051,7 @@ export type InitiativeCreate = z.infer<typeof initiativeCreateSchema>;
 - Field names are camelCase in TypeScript; the action maps them to snake_case columns or RPC payload keys in one place.
 - Messages are plain sentences shown inline by the form engine (2.4).
 - Rules the database also enforces (outcome on close, closure notes) are mirrored with `.superRefine` so users see them before submitting; the database stays the authority.
-- Custom fields: `customFieldsSchema(defs)` (3.1) builds a schema from definitions at runtime.
+- Custom fields: `customFieldsSchema(defs, { initial })` (3.1, `src/lib/schemas/custom-fields.ts`) builds a schema from definitions at runtime. Forms keep custom fields under `customFields` (`toFormValues(defs, record.custom_fields)`), render them with `CustomFieldInputs`, and save the output (every active key, `null` to clear) in the record's insert/RPC or with `setCustomFieldValues`. Ids from the database are validated with `z.guid()`: the demo seed's ids are valid Postgres uuids but not RFC 4122 variants, which `z.uuid()` refuses.
 - Filters: `src/lib/schemas/filters.ts` (section 7).
 
 ### 6.3 Server Actions
@@ -1107,6 +1112,10 @@ Postgres functions in `public`, `security invoker` (so RLS applies) unless noted
 | `invite_member(...)`, `set_member_status(...)`                | 1.4  | Section 4                                                                                                        |
 | `confirm_profile(p_full_name, p_preferred_name)`              | 1.4  | Security definer; own row only; names + `profile_confirmed_at`                                                   |
 | `reset_calendar_token()` → text                               | 5.4  | Security definer; returns the raw token once                                                                     |
+| `set_custom_field_values(p_entity, p_record_id, p_values)`    | 3.1  | Merge custom field values into one record (`null` clears); RLS decides who may edit; `P0002` when none updated   |
+| `match_custom_fields(p_entity, p_filter)` → setof uuid        | 3.1  | Ids the caller can read matching custom field filters (section 7)                                                |
+| `reorder_config_list(p_list, p_ids)` → integer                | 3.1  | `sort_order` = position, for the editable lists and `custom_field_defs` (whitelisted table names)                |
+| `set_config_list_default(p_list, p_id)`                       | 3.1  | Move a list's single default (statuses, channels, communication statuses)                                        |
 | `search(p_query, p_types, p_limit)`                           | 4.2  | Section 10                                                                                                       |
 | metric functions                                              | 6.1  | Section 8                                                                                                        |
 | `run_reminders(p_now)`, `claim_pending_emails(p_limit)`       | 5.x  | Granted to `service_role` only                                                                                   |
@@ -1176,6 +1185,8 @@ How each dimension applies:
 | Stakeholder | Linked to the contact, or to a communication whose contact it is                           | `contact_id`, or linked to the contact                                                                                                    | Linked initiative or communication matches                                            |
 
 When a filter doesn't apply to a card or list, the filter bar says so ("Status and outcome apply to initiatives only") instead of silently ignoring it. Directory pages have their own filters (kind, subject area, search); the shared filters apply to the timelines and counts on them.
+
+**Custom field filters** (task 3.1) extend the contract for the entity a list shows. In the URL each field is one `cf.<key>` param whose form follows the field's type: select, multi-select and member fields `cf.season=fall,spring` (any of); text and URL fields `cf.code=sga` (case-insensitive contains); number and date fields `cf.budget=10..500`, `cf.vote_on=2026-11-01..` (inclusive range, either end optional); checkboxes `cf.public=yes|no` (unset counts as no). `src/lib/custom-fields/filters.ts` parses and writes them (`parseCustomFieldFilters(params, defs)`, `writeCustomFieldFilters`); only active fields count. In SQL the same object is `p_filter` (`{"season": {"op": "any", "values": [...]}, ...}`) for `public.custom_fields_match(custom_fields, p_filter)`, the one definition every list, metric and report uses; PostgREST lists narrow with `matchCustomFieldIds(entity, filters)` (`public.match_custom_fields`) and `.in("id", ids)`. Conditions on different fields are ANDed, like the other dimensions.
 
 Initiative views also take `scope` (task 3.8): `led` (member lead is me), `involving` (originator, member owner, affiliated with an owner committee, or owner of a task on it), `committee` (in a committee I lead), `all`.
 

@@ -4,6 +4,7 @@
 //   members   @demo.sga.test (test users) and @e2e.example.edu (invitees)
 //             except seed.* addresses, which are the demo seed (supabase/seed/demo.sql)
 //   positions and committees whose names start with "E2E "
+//   custom field definitions whose labels start with "E2E ", and their values on records
 import { execFileSync } from "node:child_process";
 
 const SQL = `
@@ -25,6 +26,18 @@ delete from public.member_positions where id in (select id from e2e_assignments)
 delete from public.members where id in (select id from e2e_members);
 delete from auth.users where (email like '%@demo.sga.test' and email not like 'seed.%') or email like '%@e2e.example.edu';
 delete from public.positions where name like 'E2E %';
+create temp table e2e_fields on commit drop as
+  select entity::text as entity, key from public.custom_field_defs where label like 'E2E %';
+update public.initiatives set custom_fields = custom_fields - array(select key from e2e_fields where entity = 'initiative')
+  where custom_fields ?| array(select key from e2e_fields where entity = 'initiative');
+update public.communications set custom_fields = custom_fields - array(select key from e2e_fields where entity = 'communication')
+  where custom_fields ?| array(select key from e2e_fields where entity = 'communication');
+update public.contacts set custom_fields = custom_fields - array(select key from e2e_fields where entity = 'contact')
+  where custom_fields ?| array(select key from e2e_fields where entity = 'contact');
+update public.departments set custom_fields = custom_fields - array(select key from e2e_fields where entity = 'department')
+  where custom_fields ?| array(select key from e2e_fields where entity = 'department');
+delete from public.audit_log where field in (select 'custom_fields.' || key from e2e_fields);
+delete from public.custom_field_defs where label like 'E2E %';
 delete from public.committees where name like 'E2E %';
 commit;
 `;

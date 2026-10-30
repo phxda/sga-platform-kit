@@ -47,4 +47,30 @@ describe("toActionError", () => {
       message: "Something went wrong. Your input is kept; try again.",
     });
   });
+
+  it("marks the custom field the trigger named in DETAIL (task 3.1)", () => {
+    expect(
+      toActionError({
+        code: "SG004",
+        message: "Choose one of the options for Season.",
+        details: "season",
+      }),
+    ).toEqual({
+      code: "invalid_custom_field",
+      message: "Choose one of the options for Season.",
+      fieldErrors: {
+        "customFields.season": ["Choose one of the options for Season."],
+      },
+    });
+  });
+
+  it("shows the delete guard's sentence for a definition in use", () => {
+    expect(
+      toActionError({
+        code: "23503",
+        message: "Budget has a value on 3 records. Archive it instead.",
+        hint: "show",
+      }).message,
+    ).toBe("Budget has a value on 3 records. Archive it instead.");
+  });
 });

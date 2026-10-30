@@ -38,3 +38,16 @@ export function fail(
 ): ActionResult<never> {
   return { ok: false, error: { code, message, fieldErrors } };
 }
+
+/** A Zod failure as an "invalid" result: the first message, plus every message by field path. */
+export function invalidInput(error: {
+  issues: readonly { path: readonly PropertyKey[]; message: string }[];
+}): ActionResult<never> {
+  const fieldErrors: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.map(String).join(".") || "form";
+    (fieldErrors[key] ??= []).push(issue.message);
+  }
+  const first = error.issues[0]?.message ?? "Check the form and try again.";
+  return fail("invalid", first, fieldErrors);
+}

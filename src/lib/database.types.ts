@@ -2414,6 +2414,10 @@ export type Database = {
         Args: { p_full_name: string; p_preferred_name: string };
         Returns: undefined;
       };
+      custom_fields_match: {
+        Args: { p_filter: Json; p_values: Json };
+        Returns: boolean;
+      };
       invite_member: {
         Args: {
           p_email: string;
@@ -2437,8 +2441,19 @@ export type Database = {
           state: string;
         }[];
       };
+      match_custom_fields: {
+        Args: {
+          p_entity: Database["public"]["Enums"]["custom_field_entity"];
+          p_filter: Json;
+        };
+        Returns: string[];
+      };
       my_access: { Args: Record<PropertyKey, never>; Returns: Json };
       public_branding: { Args: Record<PropertyKey, never>; Returns: string };
+      reorder_config_list: {
+        Args: { p_ids: string[]; p_list: string };
+        Returns: number;
+      };
       resend_invitation: {
         Args: { p_invitation_id: string; p_token_hash: string };
         Returns: {
@@ -2450,6 +2465,18 @@ export type Database = {
       revoke_invitation: {
         Args: { p_invitation_id: string };
         Returns: undefined;
+      };
+      set_config_list_default: {
+        Args: { p_id: string; p_list: string };
+        Returns: undefined;
+      };
+      set_custom_field_values: {
+        Args: {
+          p_entity: Database["public"]["Enums"]["custom_field_entity"];
+          p_record_id: string;
+          p_values: Json;
+        };
+        Returns: Json;
       };
       set_member_status: {
         Args: {
