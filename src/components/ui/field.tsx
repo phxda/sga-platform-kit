@@ -9,8 +9,9 @@ import {
 } from "react";
 import { cx } from "@/lib/cx";
 
-export const inputClass =
-  "w-full rounded-control border border-line-strong bg-surface px-3 text-body text-ink placeholder:text-ink-subtle hover:border-ink-muted disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-ink-danger";
+import { inputClass } from "./field-styles";
+
+export { inputClass };
 
 /** Label above, control, then hint and error below. Wires the ids for you. */
 export function Field({

@@ -1,0 +1,261 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CustomFieldList } from "@/components/custom-fields/custom-field-value";
+import { ArchiveButton } from "@/components/directory/archive-button";
+import { CopyableText } from "@/components/directory/copyable-text";
+import { RelationshipOwners } from "@/components/directory/relationship-owners";
+import {
+  AssociatedInitiatives,
+  CommunicationHistory,
+  LinkedDocuments,
+  NotesPanel,
+  OutstandingItems,
+} from "@/components/directory/related-sections";
+import { buttonClass } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Panel, PanelHeading } from "@/components/ui/panel";
+import { RecordRef } from "@/components/ui/record-ref";
+import { memberNames } from "@/lib/custom-fields/engine";
+import { formatDate } from "@/lib/dates";
+import { can } from "@/lib/permissions";
+import { DEPARTMENT_KIND_LABELS } from "@/lib/schemas/directory";
+import { getCustomFieldDefs } from "@/server/queries/custom-fields";
+import { getDepartmentPage } from "@/server/queries/directory";
+import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+
+export const metadata: Metadata = { title: "Department · SGA Platform" };
+
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="contents">
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="min-w-0 text-ink">{children}</dd>
+    </div>
+  );
+}
+
+const NOT_SET = <span className="text-ink-subtle">Not set</span>;
+const linkClass = "text-ink-link underline-offset-2 hover:underline";
+
+async function Content({ params }: { params: Promise<{ ref: string }> }) {
+  await connection();
+  const { ref } = await params;
+  const [page, access, defs, members] = await Promise.all([
+    getDepartmentPage(ref.toUpperCase()),
+    getMyAccess(),
+    getCustomFieldDefs("department", true),
+    getMemberDirectory(),
+  ]);
+  if (!page) notFound();
+  const { department: d, parent } = page;
+  const canEdit = can(access, "log_records");
+
+  return (
+    <>
+      <Link
+        href="/contacts?view=organizations"
+        className="text-ink-link underline"
+      >
+        Contacts and Departments
+      </Link>
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-title font-extrabold">{d.name}</h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">
+            <RecordRef id={d.ref} copyable />
+            <span>{DEPARTMENT_KIND_LABELS[d.kind]}</span>
+            {d.is_archived && <span className="font-semibold">Archived</span>}
+          </p>
+        </div>
+        {canEdit && (
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/departments/${d.ref}/edit`}
+              className={buttonClass("secondary")}
+            >
+              Edit
+            </Link>
+            <ArchiveButton
+              kind="department"
+              id={d.id}
+              archived={d.is_archived}
+            />
+          </div>
+        )}
+      </div>
+      {d.description && (
+        <p className="mt-3 max-w-[68ch] whitespace-pre-line text-ink-muted">
+          {d.description}
+        </p>
+      )}
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="flex flex-col gap-5">
+          <Panel aria-labelledby="details">
+            <PanelHeading id="details">Details</PanelHeading>
+            <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-4 gap-y-2.5 px-4 py-3 text-table sm:px-5">
+              <Row label="Part of">
+                {parent ? (
+                  <Link
+                    href={`/departments/${parent.ref}`}
+                    className={linkClass}
+                  >
+                    {parent.name}
+                  </Link>
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Website">
+                {d.website ? (
+                  <a
+                    href={d.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    {d.website.replace(/^https?:\/\//i, "")}
+                  </a>
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Email">
+                {d.email ? (
+                  <CopyableText label="email" value={d.email} />
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Phone">
+                {d.phone ? (
+                  <CopyableText label="phone" value={d.phone} />
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Location">
+                {d.location ? (
+                  <CopyableText label="location" value={d.location} />
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Subject areas">
+                {d.subject_areas.length ? (
+                  <ul className="flex flex-wrap gap-1">
+                    {d.subject_areas.map((s) => (
+                      <li
+                        key={s}
+                        className="rounded-control border border-line bg-surface-sunken px-1.5 py-px text-caption"
+                      >
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Last interaction">
+                <span data-testid="last-interaction">
+                  {page.lastInteractionAt
+                    ? formatDate(page.lastInteractionAt)
+                    : "No interactions yet"}
+                </span>
+                {page.communicationCount > 0 && (
+                  <span className="text-ink-muted">
+                    {" "}
+                    ({page.communicationCount} communication
+                    {page.communicationCount === 1 ? "" : "s"})
+                  </span>
+                )}
+              </Row>
+            </dl>
+            <CustomFieldList
+              defs={defs}
+              values={d.customFields}
+              members={memberNames(members)}
+              className="border-t border-line px-4 py-3 sm:px-5"
+            />
+          </Panel>
+
+          <Panel aria-labelledby="owners">
+            <PanelHeading id="owners">Relationship owner</PanelHeading>
+            <RelationshipOwners
+              owners={page.owners}
+              members={members.filter((m) => m.active)}
+              target={{ departmentId: d.id }}
+              canAssign={can(access, "assign_relationship_owners")}
+            />
+          </Panel>
+
+          <Panel aria-labelledby="contacts">
+            <PanelHeading id="contacts" aside={`${page.contacts.length}`}>
+              Contacts
+            </PanelHeading>
+            {page.contacts.length === 0 ? (
+              <EmptyState title="No contacts yet">
+                People who work in this department appear here.
+              </EmptyState>
+            ) : (
+              <ul className="divide-y divide-line">
+                {page.contacts.map((c) => (
+                  <li key={c.id} className="px-4 py-3 sm:px-5">
+                    <Link href={`/contacts/${c.ref}`} className={linkClass}>
+                      {c.full_name}
+                    </Link>
+                    {c.title && (
+                      <span className="text-ink-muted"> · {c.title}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+          {page.children.length > 0 && (
+            <Panel aria-labelledby="children">
+              <PanelHeading id="children">Within this department</PanelHeading>
+              <ul className="divide-y divide-line">
+                {page.children.map((c) => (
+                  <li key={c.id} className="px-4 py-3 sm:px-5">
+                    <Link href={`/departments/${c.ref}`} className={linkClass}>
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+          <NotesPanel notes={d.notes} />
+          <LinkedDocuments items={page.documents} />
+        </div>
+        <div className="flex flex-col gap-5">
+          <OutstandingItems
+            commitments={page.commitments}
+            questions={page.openQuestions}
+          />
+          <AssociatedInitiatives items={page.initiatives} />
+          <CommunicationHistory items={page.communications} showContact />
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function Page(props: { params: Promise<{ ref: string }> }) {
+  return (
+    <Suspense fallback={null}>
+      <Content params={props.params} />
+    </Suspense>
+  );
+}

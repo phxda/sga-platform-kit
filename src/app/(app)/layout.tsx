@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { PageLoading } from "@/components/auth/auth-shell";
 import { AppShell } from "@/components/shell/app-shell";
+import { ToastProvider } from "@/components/ui/toast";
 import { TIER_LABELS, TIERS } from "@/lib/permissions";
 import { visibleTabs } from "@/lib/nav";
 import { createClient } from "@/lib/supabase/server";
@@ -25,25 +26,27 @@ async function Shell({ children }: { children: ReactNode }) {
   const top = [...TIERS].reverse().find((tier) => access.tiers.includes(tier));
 
   return (
-    <AppShell
-      tabs={visibleTabs(access).map(({ key, label, href, shortcut }) => ({
-        key,
-        label,
-        href,
-        shortcut,
-      }))}
-      user={{
-        name: member.display_name,
-        role: top ? TIER_LABELS[top] : "",
-      }}
-      unreadNotifications={count ?? 0}
-      canCreate={
-        access.capabilities.includes("create_initiative") ||
-        access.capabilities.includes("log_records")
-      }
-    >
-      {children}
-    </AppShell>
+    <ToastProvider>
+      <AppShell
+        tabs={visibleTabs(access).map(({ key, label, href, shortcut }) => ({
+          key,
+          label,
+          href,
+          shortcut,
+        }))}
+        user={{
+          name: member.display_name,
+          role: top ? TIER_LABELS[top] : "",
+        }}
+        unreadNotifications={count ?? 0}
+        canCreate={
+          access.capabilities.includes("create_initiative") ||
+          access.capabilities.includes("log_records")
+        }
+      >
+        {children}
+      </AppShell>
+    </ToastProvider>
   );
 }
 

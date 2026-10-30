@@ -4,6 +4,7 @@
 //   members   @demo.sga.test (test users) and @e2e.example.edu (invitees)
 //             except seed.* addresses, which are the demo seed (supabase/seed/demo.sql)
 //   positions and committees whose names start with "E2E "
+//   contacts, departments and their communications whose names start with "E2E "
 //   custom field definitions whose labels start with "E2E ", and their values on records
 import { execFileSync } from "node:child_process";
 
@@ -39,6 +40,21 @@ update public.departments set custom_fields = custom_fields - array(select key f
 delete from public.audit_log where field in (select 'custom_fields.' || key from e2e_fields);
 delete from public.custom_field_defs where label like 'E2E %';
 delete from public.committees where name like 'E2E %';
+create temp table e2e_contacts on commit drop as
+  select id from public.contacts where full_name like 'E2E %';
+create temp table e2e_departments on commit drop as
+  select id from public.departments where name like 'E2E %';
+create temp table e2e_comms on commit drop as
+  select id from public.communications where contact_id in (select id from e2e_contacts);
+delete from public.audit_log where table_name = 'communications' and row_id in (select id from e2e_comms);
+delete from public.record_links where (a_type = 'communication' and a_id in (select id from e2e_comms))
+  or (a_type = 'contact' and a_id in (select id from e2e_contacts)) or (b_type = 'contact' and b_id in (select id from e2e_contacts))
+  or (b_type = 'department' and b_id in (select id from e2e_departments));
+delete from public.communications where id in (select id from e2e_comms);
+delete from public.relationship_owners where contact_id in (select id from e2e_contacts)
+  or department_id in (select id from e2e_departments);
+delete from public.contacts where id in (select id from e2e_contacts);
+delete from public.departments where id in (select id from e2e_departments);
 commit;
 `;
 

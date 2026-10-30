@@ -1,0 +1,208 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CustomFieldList } from "@/components/custom-fields/custom-field-value";
+import { ArchiveButton } from "@/components/directory/archive-button";
+import { CopyableText } from "@/components/directory/copyable-text";
+import { RelationshipOwners } from "@/components/directory/relationship-owners";
+import {
+  AssociatedInitiatives,
+  CommunicationHistory,
+  LinkedDocuments,
+  NotesPanel,
+  OutstandingItems,
+} from "@/components/directory/related-sections";
+import { buttonClass } from "@/components/ui/button";
+import { Panel, PanelHeading } from "@/components/ui/panel";
+import { RecordRef } from "@/components/ui/record-ref";
+import { memberNames } from "@/lib/custom-fields/engine";
+import { formatDate } from "@/lib/dates";
+import { can } from "@/lib/permissions";
+import { getCustomFieldDefs } from "@/server/queries/custom-fields";
+import { getContactPage } from "@/server/queries/directory";
+import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+
+export const metadata: Metadata = { title: "Contact · SGA Platform" };
+
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="contents">
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="min-w-0 text-ink">{children}</dd>
+    </div>
+  );
+}
+
+const NOT_SET = <span className="text-ink-subtle">Not set</span>;
+
+async function Content({ params }: { params: Promise<{ ref: string }> }) {
+  await connection();
+  const { ref } = await params;
+  const [page, access, defs, members] = await Promise.all([
+    getContactPage(ref.toUpperCase()),
+    getMyAccess(),
+    getCustomFieldDefs("contact", true),
+    getMemberDirectory(),
+  ]);
+  if (!page) notFound();
+  const { contact: c, department } = page;
+  const canEdit = can(access, "log_records");
+
+  return (
+    <>
+      <Link href="/contacts" className="text-ink-link underline">
+        Contacts and Departments
+      </Link>
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-title font-extrabold">
+            {c.full_name}
+          </h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">
+            <RecordRef id={c.ref} copyable />
+            {c.title && <span>{c.title}</span>}
+            {c.is_archived && <span className="font-semibold">Archived</span>}
+          </p>
+        </div>
+        {canEdit && (
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/contacts/${c.ref}/edit`}
+              className={buttonClass("secondary")}
+            >
+              Edit
+            </Link>
+            <ArchiveButton kind="contact" id={c.id} archived={c.is_archived} />
+          </div>
+        )}
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="flex flex-col gap-5">
+          <Panel aria-labelledby="details">
+            <PanelHeading id="details">Details</PanelHeading>
+            <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-4 gap-y-2.5 px-4 py-3 text-table sm:px-5">
+              <Row label="Department or organization">
+                {department ? (
+                  <Link
+                    href={`/departments/${department.ref}`}
+                    className="text-ink-link underline-offset-2 hover:underline"
+                  >
+                    {department.name}
+                  </Link>
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Email">
+                {c.email ? (
+                  <CopyableText label="email" value={c.email} />
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Phone">
+                {c.phone ? (
+                  <CopyableText label="phone" value={c.phone} />
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Office">
+                {c.office_location ? (
+                  <CopyableText
+                    label="office location"
+                    value={c.office_location}
+                  />
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Other contact info">
+                {c.other_contact_info ? (
+                  <span className="whitespace-pre-line">
+                    {c.other_contact_info}
+                  </span>
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Subject areas">
+                {c.subject_areas.length ? (
+                  <ul className="flex flex-wrap gap-1">
+                    {c.subject_areas.map((s) => (
+                      <li
+                        key={s}
+                        className="rounded-control border border-line bg-surface-sunken px-1.5 py-px text-caption"
+                      >
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  NOT_SET
+                )}
+              </Row>
+              <Row label="Last interaction">
+                <span data-testid="last-interaction">
+                  {page.lastInteractionAt
+                    ? formatDate(page.lastInteractionAt)
+                    : "No interactions yet"}
+                </span>
+                {page.communicationCount > 0 && (
+                  <span className="text-ink-muted">
+                    {" "}
+                    ({page.communicationCount} communication
+                    {page.communicationCount === 1 ? "" : "s"})
+                  </span>
+                )}
+              </Row>
+            </dl>
+            <CustomFieldList
+              defs={defs}
+              values={c.customFields}
+              members={memberNames(members)}
+              className="border-t border-line px-4 py-3 sm:px-5"
+            />
+          </Panel>
+
+          <Panel aria-labelledby="owners">
+            <PanelHeading id="owners">Relationship owner</PanelHeading>
+            <RelationshipOwners
+              owners={page.owners}
+              members={members.filter((m) => m.active)}
+              target={{ contactId: c.id }}
+              canAssign={can(access, "assign_relationship_owners")}
+            />
+          </Panel>
+          <NotesPanel notes={c.notes} />
+          <LinkedDocuments items={page.documents} />
+        </div>
+        <div className="flex flex-col gap-5">
+          <OutstandingItems
+            commitments={page.commitments}
+            questions={page.openQuestions}
+          />
+          <AssociatedInitiatives items={page.initiatives} />
+          <CommunicationHistory items={page.communications} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function Page(props: { params: Promise<{ ref: string }> }) {
+  return (
+    <Suspense fallback={null}>
+      <Content params={props.params} />
+    </Suspense>
+  );
+}
