@@ -2467,6 +2467,15 @@ export type Database = {
         Returns: string[];
       };
       my_access: { Args: Record<PropertyKey, never>; Returns: Json };
+      post_progress_update: {
+        Args: { p: Json };
+        Returns: {
+          id: string;
+          ref: string;
+          task_id: string;
+          update_id: string;
+        }[];
+      };
       public_branding: { Args: Record<PropertyKey, never>; Returns: string };
       reorder_config_list: {
         Args: { p_ids: string[]; p_list: string };

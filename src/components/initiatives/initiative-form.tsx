@@ -81,7 +81,7 @@ export type InitiativeFormRecord = {
 const DETAIL_FIELDS = ["supporters", "startDate", "notes"] as const;
 
 /** Chips for the people and committees chosen, each removable. */
-function OwnerList({
+export function OwnerList({
   label,
   keys,
   assignees,

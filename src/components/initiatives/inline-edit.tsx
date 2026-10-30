@@ -1,0 +1,186 @@
+"use client";
+
+import { Pencil1Icon } from "@radix-ui/react-icons";
+import { useRouter } from "next/navigation";
+import {
+  useState,
+  useTransition,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
+import type { ActionResult } from "@/lib/action-result";
+import { cx } from "@/lib/cx";
+
+export type EditorApi<V> = {
+  value: V;
+  set: (value: V) => void;
+  /** The message for a field (server field errors are keyed by path), or the first one. */
+  error: (name?: string) => string | undefined;
+  saving: boolean;
+};
+
+/**
+ * One value on a detail page, edited where it sits (DESIGN.md "Edit in place"): the value
+ * is its own click target; hover or focus shows the pencil. Saving is immediate and the
+ * toast offers Undo, which saves the previous value back. People who can't edit see the
+ * value only. Escape cancels; Cmd/Ctrl+Enter saves.
+ */
+export function InlineEdit<V>({
+  label,
+  canEdit,
+  initial,
+  display,
+  editor,
+  save,
+  savedMessage,
+  className,
+  block = true,
+}: {
+  /** Names the field: "Edit {label}". */
+  label: string;
+  canEdit: boolean;
+  initial: V;
+  display: ReactNode;
+  editor: (api: EditorApi<V>) => ReactNode;
+  save: (value: V) => Promise<ActionResult<unknown>>;
+  savedMessage: string;
+  className?: string;
+  /** false: the trigger hugs its content (badges). */
+  block?: boolean;
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState<V>(initial);
+  const [message, setMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [saving, startSaving] = useTransition();
+
+  if (!canEdit) return <div className={className}>{display}</div>;
+
+  function open() {
+    setValue(initial);
+    setMessage(null);
+    setFieldErrors({});
+    setEditing(true);
+  }
+
+  function cancel() {
+    setEditing(false);
+    setMessage(null);
+    setFieldErrors({});
+  }
+
+  function submit() {
+    const previous = initial;
+    startSaving(async () => {
+      const result = await save(value);
+      if (!result.ok) {
+        setMessage(result.error.message);
+        setFieldErrors(result.error.fieldErrors ?? {});
+        return;
+      }
+      setEditing(false);
+      router.refresh();
+      toast.show({
+        title: savedMessage,
+        onUndo: async () => {
+          const undone = await save(previous);
+          if (!undone.ok) {
+            toast.show({
+              title: "Couldn't undo",
+              description: undone.error.message,
+            });
+            return;
+          }
+          router.refresh();
+        },
+      });
+    });
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    } else if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      submit();
+    }
+  }
+
+  if (editing) {
+    return (
+      <form
+        aria-label={`Edit ${label}`}
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+        onKeyDown={onKeyDown}
+        noValidate
+        className={cx(
+          "flex flex-col gap-3 rounded-control border border-line bg-surface-sunken p-3",
+          className,
+        )}
+      >
+        {editor({
+          value,
+          set: (next) => {
+            setValue(next);
+            setFieldErrors({});
+          },
+          error: (name) =>
+            name
+              ? fieldErrors[name]?.[0]
+              : (Object.values(fieldErrors)[0]?.[0] ?? undefined),
+          saving,
+        })}
+        {message && (
+          <p role="alert" className="text-table text-ink-danger">
+            {message}
+          </p>
+        )}
+        <div className="flex items-center gap-2">
+          <Button type="submit" size="sm" variant="primary" disabled={saving}>
+            {saving ? "Saving" : "Save"}
+          </Button>
+          <Button size="sm" variant="quiet" onClick={cancel}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          open();
+        }
+      }}
+      className={cx(
+        "group relative -mx-2 cursor-pointer rounded-control px-2 py-1 pr-7 transition-colors duration-150 hover:bg-surface-hover focus-visible:bg-surface-hover",
+        block ? "block" : "inline-flex",
+        className,
+      )}
+    >
+      {/* The accessible name is "Edit status: In Progress": the action, then the value. */}
+      <span className="sr-only">Edit {label}: </span>
+      {display}
+      <Pencil1Icon
+        aria-hidden="true"
+        className="absolute top-1.5 right-1.5 text-ink-subtle opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+      />
+    </div>
+  );
+}

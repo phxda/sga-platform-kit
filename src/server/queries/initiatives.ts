@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Assignee } from "@/components/ui/combobox";
+import type { AuditEntry } from "@/lib/changelog";
 import { valuesOf, type CustomFieldValues } from "@/lib/custom-fields/types";
 import { ownerKey, type OwnerRef } from "@/lib/schemas/initiative";
 import type { StatusKind } from "@/lib/status-kinds";
@@ -8,8 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getConfigList } from "@/server/queries/config-lists";
 import { getMemberDirectory } from "@/server/queries/members";
 
-// Reads for the initiative form and the pages that link to it (task 3.6). Task 3.7 adds the
-// full initiative page; `getInitiativeRecord` is the smallest read both can share.
+// Reads for the initiative form (task 3.6) and the initiative page (task 3.7).
+// `getInitiativeRecord` is the one read of the initiative row both share.
 
 export type InitiativeRecord = {
   id: string;
@@ -25,6 +26,11 @@ export type InitiativeRecord = {
   outcomeId: string | null;
   outcomeExplanation: string | null;
   customFields: CustomFieldValues;
+  progressSummary: string | null;
+  lessonsLearned: string | null;
+  handoffNotes: string | null;
+  createdAt: string;
+  lastUpdateAt: string;
   closedAt: string | null;
   owners: (OwnerRef & { role: "lead" | "supporter" })[];
   /** `initiative_committees`: the category's committee plus committee owners. */
@@ -38,7 +44,7 @@ export const getInitiativeRecord = cache(
     const { data } = await supabase
       .from("initiatives")
       .select(
-        "id, ref, title, description, originating_member_id, category_id, status_id, start_date, target_date, notes, outcome_id, outcome_explanation, custom_fields, closed_at, initiative_owners(role, member_id, committee_id)",
+        "id, ref, title, description, originating_member_id, category_id, status_id, start_date, target_date, notes, outcome_id, outcome_explanation, custom_fields, progress_summary, lessons_learned, handoff_notes, created_at, last_update_at, closed_at, initiative_owners(role, member_id, committee_id)",
       )
       .eq("ref", ref)
       .maybeSingle();
@@ -68,6 +74,11 @@ export const getInitiativeRecord = cache(
       outcomeId: data.outcome_id,
       outcomeExplanation: data.outcome_explanation,
       customFields: valuesOf(data.custom_fields),
+      progressSummary: data.progress_summary,
+      lessonsLearned: data.lessons_learned,
+      handoffNotes: data.handoff_notes,
+      createdAt: data.created_at,
+      lastUpdateAt: data.last_update_at,
       closedAt: data.closed_at,
       owners,
       committeeIds: [
@@ -157,4 +168,122 @@ export async function getInitiativeFormOptions(
         })),
     ],
   };
+}
+
+// ---------------------------------------------------------------------------------------
+// The initiative page (task 3.7)
+// ---------------------------------------------------------------------------------------
+
+export type ProgressUpdateItem = {
+  id: string;
+  body: string;
+  createdAt: string;
+  editedAt: string | null;
+  authorName: string | null;
+  /** The status this update moved the initiative to, when it changed it. */
+  statusId: string | null;
+};
+
+/** Progress updates, newest first. */
+export async function listProgressUpdates(
+  initiativeId: string,
+): Promise<ProgressUpdateItem[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("progress_updates")
+    .select(
+      "id, body, created_at, edited_at, status_id, author:members!progress_updates_author_id_fkey(display_name)",
+    )
+    .eq("initiative_id", initiativeId)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    body: r.body,
+    createdAt: r.created_at,
+    editedAt: r.edited_at,
+    authorName: r.author?.display_name ?? null,
+    statusId: r.status_id,
+  }));
+}
+
+export type BlockerItem = {
+  id: string;
+  description: string;
+  supportNeeded: string | null;
+  needsLeadershipAttention: boolean;
+  raisedAt: string;
+  raisedByName: string | null;
+  resolvedAt: string | null;
+  resolvedByName: string | null;
+  resolutionNote: string | null;
+};
+
+/** Blockers and support needed: open ones first, then resolved, newest first within each. */
+export async function listBlockers(
+  initiativeId: string,
+): Promise<BlockerItem[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("blockers")
+    .select(
+      "id, description, support_needed, needs_leadership_attention, raised_at, resolved_at, resolution_note, raiser:members!blockers_raised_by_fkey(display_name), resolver:members!blockers_resolved_by_fkey(display_name)",
+    )
+    .eq("initiative_id", initiativeId)
+    .order("raised_at", { ascending: false });
+  const rows = (data ?? []).map((r) => ({
+    id: r.id,
+    description: r.description,
+    supportNeeded: r.support_needed,
+    needsLeadershipAttention: r.needs_leadership_attention,
+    raisedAt: r.raised_at,
+    raisedByName: r.raiser?.display_name ?? null,
+    resolvedAt: r.resolved_at,
+    resolvedByName: r.resolver?.display_name ?? null,
+    resolutionNote: r.resolution_note,
+  }));
+  return [
+    ...rows.filter((b) => !b.resolvedAt),
+    ...rows.filter((b) => b.resolvedAt),
+  ];
+}
+
+/** The initiative's audit rows (its changelog), newest first. */
+export async function listInitiativeAudit(
+  initiativeId: string,
+): Promise<AuditEntry[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("audit_log")
+    .select(
+      "id, occurred_at, table_name, row_id, action, field, old_value, new_value, old_display, new_display, actor:members!audit_log_actor_id_fkey(display_name)",
+    )
+    .eq("entity_type", "initiative")
+    .eq("entity_id", initiativeId)
+    .order("occurred_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(500);
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    occurredAt: r.occurred_at,
+    actorName: r.actor?.display_name ?? null,
+    tableName: r.table_name,
+    rowId: r.row_id,
+    action: r.action,
+    field: r.field,
+    oldValue: r.old_value,
+    newValue: r.new_value,
+    oldDisplay: r.old_display,
+    newDisplay: r.new_display,
+  }));
+}
+
+/** D6: days without a progress update before an initiative's update is overdue. */
+export async function getOverdueUpdateDays(): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("settings")
+    .select("overdue_update_days")
+    .maybeSingle();
+  return data?.overdue_update_days ?? 14;
 }

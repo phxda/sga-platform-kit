@@ -296,6 +296,20 @@ function toCommItem(r: CommRow): CommunicationItem {
   };
 }
 
+/** Communications by id (those linked to a record), newest first. Unreadable ids are absent. */
+export async function listCommunicationsByIds(
+  ids: string[],
+): Promise<CommunicationItem[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("communications")
+    .select(COMM_SELECT)
+    .in("id", ids)
+    .order("occurred_at", { ascending: false });
+  return ((data ?? []) as unknown as CommRow[]).map(toCommItem);
+}
+
 /** Records linked to a directory record, in either direction. */
 async function linkedIds(
   type: "contact" | "department",

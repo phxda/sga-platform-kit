@@ -1103,23 +1103,23 @@ An update that matches no row returns zero rows rather than an error under RLS; 
 
 Postgres functions in `public`, `security invoker` (so RLS applies) unless noted, `set search_path = ''`, payload `p jsonb` already validated by Zod, `EXECUTE` granted to `authenticated` and revoked from `anon`:
 
-| Function                                                      | Task | Does                                                                                                                         |
-| ------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_initiative(p jsonb)` → `(id, ref)`                    | 3.6  | Initiative + lead + supporters                                                                                               |
-| `abandon_initiative(p_initiative_id, p_outcome_id, p_reason)` | 3.6  | Security definer; checks `can_abandon_initiative`; sets the first `discontinued` status, outcome and explanation             |
-| `update_initiative(p jsonb)` → `(id, ref)`                    | 3.6  | Security invoker; changes only the keys present; replaces lead, further leads and supporters as a set when `lead` is present |
-| `post_progress_update(p jsonb)`                               | 3.7  | Update + optional status/outcome + `progress_summary` + optional next-action task                                            |
-| `log_communication(p jsonb)` → `(id, ref)`                    | 3.9  | Communication + participants + commitments + follow-up task + links                                                          |
-| `invite_member(...)`, `set_member_status(...)`                | 1.4  | Section 4                                                                                                                    |
-| `confirm_profile(p_full_name, p_preferred_name)`              | 1.4  | Security definer; own row only; names + `profile_confirmed_at`                                                               |
-| `reset_calendar_token()` → text                               | 5.4  | Security definer; returns the raw token once                                                                                 |
-| `set_custom_field_values(p_entity, p_record_id, p_values)`    | 3.1  | Merge custom field values into one record (`null` clears); RLS decides who may edit; `P0002` when none updated               |
-| `match_custom_fields(p_entity, p_filter)` → setof uuid        | 3.1  | Ids the caller can read matching custom field filters (section 7)                                                            |
-| `reorder_config_list(p_list, p_ids)` → integer                | 3.1  | `sort_order` = position, for the editable lists and `custom_field_defs` (whitelisted table names)                            |
-| `set_config_list_default(p_list, p_id)`                       | 3.1  | Move a list's single default (statuses, channels, communication statuses)                                                    |
-| `search(p_query, p_types, p_limit)`                           | 4.2  | Section 10                                                                                                                   |
-| metric functions                                              | 6.1  | Section 8                                                                                                                    |
-| `run_reminders(p_now)`, `claim_pending_emails(p_limit)`       | 5.x  | Granted to `service_role` only                                                                                               |
+| Function                                                          | Task | Does                                                                                                                                                                   |
+| ----------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_initiative(p jsonb)` → `(id, ref)`                        | 3.6  | Initiative + lead + supporters                                                                                                                                         |
+| `abandon_initiative(p_initiative_id, p_outcome_id, p_reason)`     | 3.6  | Security definer; checks `can_abandon_initiative`; sets the first `discontinued` status, outcome and explanation                                                       |
+| `update_initiative(p jsonb)` → `(id, ref)`                        | 3.6  | Security invoker; changes only the keys present; replaces lead, further leads and supporters as a set when `lead` is present                                           |
+| `post_progress_update(p jsonb)` → `(id, ref, update_id, task_id)` | 3.7  | Security invoker; update + new `progress_summary` + optional status/outcome + optional next-action task; editors only (RLS), SG001 and the abandon guard (SG008) apply |
+| `log_communication(p jsonb)` → `(id, ref)`                        | 3.9  | Communication + participants + commitments + follow-up task + links                                                                                                    |
+| `invite_member(...)`, `set_member_status(...)`                    | 1.4  | Section 4                                                                                                                                                              |
+| `confirm_profile(p_full_name, p_preferred_name)`                  | 1.4  | Security definer; own row only; names + `profile_confirmed_at`                                                                                                         |
+| `reset_calendar_token()` → text                                   | 5.4  | Security definer; returns the raw token once                                                                                                                           |
+| `set_custom_field_values(p_entity, p_record_id, p_values)`        | 3.1  | Merge custom field values into one record (`null` clears); RLS decides who may edit; `P0002` when none updated                                                         |
+| `match_custom_fields(p_entity, p_filter)` → setof uuid            | 3.1  | Ids the caller can read matching custom field filters (section 7)                                                                                                      |
+| `reorder_config_list(p_list, p_ids)` → integer                    | 3.1  | `sort_order` = position, for the editable lists and `custom_field_defs` (whitelisted table names)                                                                      |
+| `set_config_list_default(p_list, p_id)`                           | 3.1  | Move a list's single default (statuses, channels, communication statuses)                                                                                              |
+| `search(p_query, p_types, p_limit)`                               | 4.2  | Section 10                                                                                                                                                             |
+| metric functions                                                  | 6.1  | Section 8                                                                                                                                                              |
+| `run_reminders(p_now)`, `claim_pending_emails(p_limit)`           | 5.x  | Granted to `service_role` only                                                                                                                                         |
 
 ### 6.5 Queries
 

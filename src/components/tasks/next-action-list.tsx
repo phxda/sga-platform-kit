@@ -1,0 +1,176 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { PersonChip } from "@/components/ui/avatar";
+import { Panel, PanelHeading } from "@/components/ui/panel";
+import { RecordRef } from "@/components/ui/record-ref";
+import { StatusGlyph } from "@/components/ui/status-glyph";
+import { useToast } from "@/components/ui/toast";
+import { formatDateWeekday } from "@/lib/dates";
+import { daysBetween } from "@/lib/initiative-page";
+import { isOverdue } from "@/lib/tasks";
+import { setTaskStatus } from "@/server/actions/tasks";
+import type { TaskRow } from "@/server/queries/tasks";
+import { AddNextAction } from "./add-next-action";
+
+/**
+ * A record's next actions with the person responsible and the deadline (spec: "Next
+ * action(s) – Persons responsible for each and deadlines"). Open ones first by due date,
+ * overdue ones marked; done ones counted and listed after. A checkbox marks one done, with
+ * Undo. `canToggle(task)` decides who sees the checkbox; RLS decides regardless.
+ */
+export function NextActionList({
+  tasks,
+  today,
+  members,
+  defaultOwnerId,
+  link,
+  canAdd,
+  editableIds,
+}: {
+  tasks: TaskRow[];
+  today: string;
+  members: { id: string; name: string }[];
+  defaultOwnerId: string | null;
+  link: { initiativeId?: string; communicationId?: string };
+  canAdd: boolean;
+  /** Tasks this person may mark done or reopen. */
+  editableIds: string[];
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [showDone, setShowDone] = useState(false);
+
+  const open = tasks
+    .filter((t) => t.status === "open")
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const done = tasks
+    .filter((t) => t.status === "done")
+    .sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
+
+  function set(task: TaskRow, status: "open" | "done", undo = true) {
+    start(async () => {
+      const result = await setTaskStatus({ id: task.id, status });
+      if (!result.ok) return setError(result.error.message);
+      setError(null);
+      router.refresh();
+      if (undo)
+        toast.show({
+          title:
+            status === "done" ? `${task.ref} done` : `${task.ref} reopened`,
+          onUndo: () => set(task, status === "done" ? "open" : "done", false),
+        });
+    });
+  }
+
+  const item = (task: TaskRow) => {
+    const late = isOverdue(task, today);
+    const isDone = task.status === "done";
+    const editable = editableIds.includes(task.id);
+    return (
+      <li
+        key={task.id}
+        data-testid="next-action"
+        className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 px-4 py-2.5 sm:grid-cols-[auto_1fr_auto] sm:px-5"
+      >
+        <input
+          type="checkbox"
+          checked={isDone}
+          disabled={!editable || pending}
+          onChange={() => set(task, isDone ? "open" : "done")}
+          aria-label={`${isDone ? "Reopen" : "Mark done"}: ${task.title}`}
+          className="mt-1 size-4 accent-brand disabled:opacity-40"
+        />
+        <div className="min-w-0">
+          <p
+            className={
+              isDone
+                ? "text-body leading-snug text-ink-muted line-through"
+                : "text-body leading-snug text-ink"
+            }
+          >
+            {task.title}
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <PersonChip name={task.ownerName} />
+            <RecordRef id={task.ref} />
+          </p>
+        </div>
+        <div className="col-start-2 text-table sm:col-start-3 sm:text-right">
+          <span className="font-medium text-ink tabular-nums">
+            {formatDateWeekday(task.dueDate)}
+          </span>
+          {late && (
+            <span className="flex items-center gap-1 font-semibold text-status-attention sm:justify-end">
+              <StatusGlyph kind="attention" size={13} />
+              {daysBetween(task.dueDate, today)}{" "}
+              {daysBetween(task.dueDate, today) === 1 ? "day" : "days"} late
+            </span>
+          )}
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <Panel aria-labelledby="next-actions">
+      <PanelHeading
+        id="next-actions"
+        aside={
+          <span className="tabular-nums">
+            {open.length} open, {done.length} done
+          </span>
+        }
+      >
+        Next actions
+      </PanelHeading>
+      {error && (
+        <p
+          role="alert"
+          className="px-4 pt-3 text-table text-ink-danger sm:px-5"
+        >
+          {error}
+        </p>
+      )}
+      {open.length === 0 && (
+        <p className="px-4 pt-3 text-table text-ink-muted sm:px-5">
+          No open next actions. Add what needs to happen next, who does it and
+          by when.
+        </p>
+      )}
+      {open.length > 0 && (
+        <ul className="divide-y divide-line">{open.map(item)}</ul>
+      )}
+      {done.length > 0 && (
+        <div className="border-t border-line">
+          <button
+            type="button"
+            aria-expanded={showDone}
+            onClick={() => setShowDone((v) => !v)}
+            className="w-full px-4 py-2 text-left text-table font-medium text-ink-link hover:bg-surface-hover sm:px-5"
+          >
+            {showDone ? "Hide" : "Show"} {done.length} done
+          </button>
+          {showDone && (
+            <ul className="divide-y divide-line border-t border-line">
+              {done.map(item)}
+            </ul>
+          )}
+        </div>
+      )}
+      {canAdd && (
+        <div className="border-t border-line">
+          <AddNextAction
+            members={members}
+            defaultOwnerId={defaultOwnerId}
+            link={link}
+            canAdd={canAdd}
+          />
+        </div>
+      )}
+    </Panel>
+  );
+}

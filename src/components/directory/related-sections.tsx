@@ -12,7 +12,7 @@ import type {
 } from "@/server/queries/directory";
 
 // Communication statuses map onto the shared status glyphs; the label is always shown.
-const COMM_KIND: Record<CommunicationItem["statusKind"], StatusKind> = {
+export const COMM_KIND: Record<CommunicationItem["statusKind"], StatusKind> = {
   awaiting_response: "paused",
   responded: "active",
   follow_up: "attention",

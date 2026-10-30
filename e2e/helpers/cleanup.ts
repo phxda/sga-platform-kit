@@ -6,7 +6,8 @@
 //   positions and committees whose names start with "E2E "
 //   contacts, departments and their communications whose names start with "E2E "
 //   tasks whose titles start with "E2E "
-//   initiatives whose titles start with "E2E ", with their owners, links and history
+//   initiatives whose titles start with "E2E ", with their owners, links, updates, blockers
+//             and history
 //   custom field definitions whose labels start with "E2E ", and their values on records
 import { execFileSync } from "node:child_process";
 
@@ -19,6 +20,8 @@ delete from public.audit_log where entity_type = 'initiative' and entity_id in (
 delete from public.record_links where (a_type = 'initiative' and a_id in (select id from e2e_initiatives))
   or (b_type = 'initiative' and b_id in (select id from e2e_initiatives));
 delete from public.tasks where initiative_id in (select id from e2e_initiatives);
+delete from public.progress_updates where initiative_id in (select id from e2e_initiatives);
+delete from public.blockers where initiative_id in (select id from e2e_initiatives);
 delete from public.initiative_owners where initiative_id in (select id from e2e_initiatives);
 delete from public.initiatives where id in (select id from e2e_initiatives);
 create temp table e2e_members on commit drop as

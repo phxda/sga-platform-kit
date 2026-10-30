@@ -29,7 +29,7 @@ export function Tabs({
     >
       <RadixTabs.List
         aria-label={label}
-        className="flex gap-1 border-b border-line"
+        className="flex flex-wrap gap-1 border-b border-line"
       >
         {items.map((item) => (
           <RadixTabs.Trigger

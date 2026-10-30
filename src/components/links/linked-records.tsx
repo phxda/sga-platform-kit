@@ -27,12 +27,23 @@ export function LinkedRecords({
   canLink,
   allowedTypes = RECORD_TYPES,
   id = "linked-records",
+  title = "Linked records",
+  empty = "Link initiatives, communications, decisions, documents, contacts and departments. The link shows on both records.",
+  addLabel = "Link records",
+  buttonText,
 }: {
   self: { type: RecordType; id: string };
   items: LinkedRecord[];
   canLink: boolean;
   allowedTypes?: readonly RecordType[];
   id?: string;
+  /** Panel heading, when a page shows links of some types in their own panel. */
+  title?: string;
+  /** What the empty panel says will appear. */
+  empty?: string;
+  addLabel?: string;
+  /** Shorter visible text for the add button in narrow columns; addLabel stays its name. */
+  buttonText?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -75,19 +86,20 @@ export function LinkedRecords({
             <Button
               size="sm"
               variant="secondary"
+              aria-label={buttonText ? addLabel : undefined}
               onClick={() => {
                 setError(null);
                 setOpen(true);
               }}
             >
-              Link records
+              {buttonText ?? addLabel}
             </Button>
           ) : (
             `${items.length} total`
           )
         }
       >
-        Linked records
+        {title}
       </PanelHeading>
       {error && (
         <p
@@ -98,12 +110,9 @@ export function LinkedRecords({
         </p>
       )}
       {items.length === 0 ? (
-        <EmptyState title="Nothing linked yet">
-          Link initiatives, communications, decisions, documents, contacts and
-          departments. The link shows on both records.
-        </EmptyState>
+        <EmptyState title="Nothing linked yet">{empty}</EmptyState>
       ) : (
-        <ul className="divide-y divide-line" data-testid="linked-records">
+        <ul className="divide-y divide-line" data-testid={id}>
           {items.map((item) => (
             <li
               key={item.linkId}
@@ -136,7 +145,7 @@ export function LinkedRecords({
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title="Link records"
+        title={addLabel}
         description="Find a record by type and title, or paste its ID."
         footer={
           <Button variant="secondary" onClick={() => setOpen(false)}>

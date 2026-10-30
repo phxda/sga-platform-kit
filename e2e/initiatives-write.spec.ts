@@ -138,7 +138,7 @@ test("a Senator creates an initiative in under a minute, then completes it with 
   await expect(outcome).toContainText("Successful");
   await expect(outcome).toContainText("Hours were extended for finals week.");
   // The status badge (a span), not the hidden native option a Select keeps for forms.
-  await expect(page.locator('span:text-is("Completed")')).toBeVisible();
+  await expect(page.locator('span:text-is("Completed")').first()).toBeVisible();
 });
 
 test("abandoning needs a reason and leaves the record visible; a lead who did not start it cannot", async ({
@@ -174,7 +174,7 @@ test("abandoning needs a reason and leaves the record visible; a lead who did no
 
   // Still there, now Abandoned, with the reason; nothing left to abandon.
   await expect(
-    page.locator('span:text-is("Abandoned / Discontinued")'),
+    page.locator('span:text-is("Abandoned / Discontinued")').first(),
   ).toBeVisible();
   const outcome = page.getByTestId("initiative-outcome");
   await expect(outcome).toContainText("The venue withdrew its support.");
