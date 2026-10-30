@@ -13,7 +13,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 1.2 | Migrations, IDs and changelog | build-sonnet-medium | done | ace8acd | |
 | 1.3 | Roles, permissions and Row-Level Security | build-opus-xhigh | done | fb55cf9 | 3.10: confirm Storage uploads work; map SG008/SG009 in db-errors.ts |
 | 1.4 | Invitations and accounts | build-sonnet-medium | done | ff8d2e7 | 1.5: demo users on @demo.sga.test. 2.3: delete OPEN_UNTIL_APP_SHELL. 10.6: hosted magic-link template + signup off |
-| 1.5 | Seed and demo data | build-haiku-low | todo | | |
+| 1.5 | Seed and demo data | build-haiku-low | done | ab2399d | 1 retry (pgTAP fixture with demo data) |
 | 1.R | Phase 1 review | phase-reviewer | todo | | |
 | 2.2 | Component library | build-sonnet-medium | todo | | |
 | 2.3 | App shell and navigation | build-sonnet-medium | todo | | |
@@ -71,3 +71,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 1.3 · done, verify passes (924 pgTAP) (fb55cf9)
 2026-10-30 · 1.4 · dispatched to build-sonnet-medium
 2026-10-30 · 1.4 · done, verify + e2e pass (ff8d2e7)
+2026-10-30 · 1.5 · dispatched to build-haiku-low
+2026-10-30 · 1.5 · done after 1 retry, verify + e2e pass (ab2399d)
