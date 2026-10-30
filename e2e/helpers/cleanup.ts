@@ -5,6 +5,7 @@
 //             except seed.* addresses, which are the demo seed (supabase/seed/demo.sql)
 //   positions and committees whose names start with "E2E "
 //   contacts, departments and their communications whose names start with "E2E "
+//   tasks whose titles start with "E2E "
 //   custom field definitions whose labels start with "E2E ", and their values on records
 import { execFileSync } from "node:child_process";
 
@@ -39,6 +40,10 @@ update public.departments set custom_fields = custom_fields - array(select key f
   where custom_fields ?| array(select key from e2e_fields where entity = 'department');
 delete from public.audit_log where field in (select 'custom_fields.' || key from e2e_fields);
 delete from public.custom_field_defs where label like 'E2E %';
+create temp table e2e_tasks on commit drop as
+  select id from public.tasks where title like 'E2E %';
+delete from public.audit_log where table_name = 'tasks' and row_id in (select id from e2e_tasks);
+delete from public.tasks where id in (select id from e2e_tasks);
 delete from public.committees where name like 'E2E %';
 create temp table e2e_contacts on commit drop as
   select id from public.contacts where full_name like 'E2E %';

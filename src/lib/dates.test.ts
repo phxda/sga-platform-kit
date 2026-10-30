@@ -6,6 +6,7 @@ import {
   formatDateShort,
   formatDateTime,
   formatDateWeekday,
+  todayIso,
 } from "./dates";
 
 // 2026-10-30 16:12 in Baltimore (EDT, UTC-4).
@@ -69,5 +70,13 @@ describe("inputs", () => {
 
   it("rejects invalid input", () => {
     expect(() => formatDate("not a date")).toThrow(RangeError);
+  });
+});
+
+describe("todayIso", () => {
+  it("is the Baltimore calendar day, not the UTC day", () => {
+    // 01:30 UTC on Oct 31 is still the evening of Oct 30 in Baltimore.
+    expect(todayIso(new Date("2026-10-31T01:30:00Z"))).toBe("2026-10-30");
+    expect(todayIso(new Date("2026-10-31T05:00:00Z"))).toBe("2026-10-31");
   });
 });

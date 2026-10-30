@@ -14,6 +14,7 @@ import {
   NotesPanel,
   OutstandingItems,
 } from "@/components/directory/related-sections";
+import { NextActionPanel } from "@/components/tasks/next-action-panel";
 import { LinkedRecords } from "@/components/links/linked-records";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -240,6 +241,11 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
             </Panel>
           )}
           <NotesPanel notes={d.notes} />
+          <NextActionPanel
+            members={members.filter((m) => m.active)}
+            defaultOwnerId={access.memberId}
+            canAdd={canEdit}
+          />
           <LinkedDocuments items={page.documents} />
           <LinkedRecords
             self={{ type: "department", id: page.department.id }}

@@ -68,3 +68,16 @@ export function formatDateTime(input: DateInput): string {
 export function formatDateNumeric(input: DateInput): string {
   return format(input, { month: "2-digit", day: "2-digit", year: "numeric" });
 }
+
+/**
+ * Today's calendar day in Baltimore as "2026-10-30", the TypeScript twin of
+ * `private.app_today(now)`. Pass `now` to fix the clock in tests.
+ */
+export function todayIso(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: DISPLAY_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
