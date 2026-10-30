@@ -410,7 +410,7 @@ export default function DashboardPrototype() {
               Home Dashboard
             </h1>
             <p className="text-table text-ink-muted">
-              All committees, through Friday 30 October
+              All committees, through Friday, October 30
             </p>
           </div>
           <FilterBar />

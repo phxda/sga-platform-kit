@@ -77,20 +77,20 @@ const nextActions = [
     id: "TSK-0261",
     title: "Get written confirmation of overnight staffing from Elena Vasquez",
     owner: people.maya,
-    due: "Fri 6 Nov",
+    due: "Fri, Nov 6",
   },
   {
     id: "TSK-0258",
     title: "Draft the late-night study demand survey",
     owner: people.grace,
-    due: "Wed 28 Oct",
+    due: "Wed, Oct 28",
     overdue: "2 days late",
   },
   {
     id: "TSK-0264",
-    title: "Raise funding at the 9 Nov meeting with the Provost's office",
+    title: "Raise funding at the Nov 9 meeting with the Provost's office",
     owner: people.owen,
-    due: "Mon 9 Nov",
+    due: "Mon, Nov 9",
   },
 ];
 
@@ -98,7 +98,7 @@ const timeline = [
   {
     kind: "communication" as const,
     id: "COM-0104",
-    date: "14 Oct",
+    date: "Oct 14",
     channel: "Email",
     title: "Funding for overnight library staffing",
     who: "Maya Okafor to Dr. Ruth Abernathy, Undergraduate Education",
@@ -107,15 +107,15 @@ const timeline = [
   },
   {
     kind: "update" as const,
-    date: "12 Oct",
+    date: "Oct 12",
     title: "Status changed from Planned to In Progress",
     who: "Maya Okafor",
-    body: "Met Elena Vasquez. Brody can stay open 24 hours from 5 to 18 Dec if two overnight security staff are funded, about $6,400 for the period.",
+    body: "Met Elena Vasquez. Brody can stay open 24 hours from Dec 5 to Dec 18 if two overnight security staff are funded, about $6,400 for the period.",
   },
   {
     kind: "communication" as const,
     id: "COM-0101",
-    date: "9 Oct",
+    date: "Oct 9",
     channel: "Meeting",
     title: "Extended finals hours: what the library needs",
     who: "Maya Okafor and Grace Liu with Elena Vasquez, Sheridan Libraries",
@@ -124,24 +124,24 @@ const timeline = [
   {
     kind: "communication" as const,
     id: "COM-0097",
-    date: "2 Oct",
+    date: "Oct 2",
     channel: "Email",
     title: "Request for 24-hour Brody access during finals",
     who: "Maya Okafor to Elena Vasquez, Sheridan Libraries",
-    state: "Responded 6 Oct",
+    state: "Responded Oct 6",
   },
 ];
 
 const changelog = [
-  ["26 Oct, 4:12 PM", "Maya Okafor", "changed Progress summary"],
-  ["22 Oct, 9:40 AM", "Maya Okafor", "flagged a blocker for Leadership"],
+  ["Oct 26, 4:12 PM", "Maya Okafor", "changed Progress summary"],
+  ["Oct 22, 9:40 AM", "Maya Okafor", "flagged a blocker for Leadership"],
   [
-    "12 Oct, 6:05 PM",
+    "Oct 12, 6:05 PM",
     "Maya Okafor",
     "changed Status from Planned to In Progress",
   ],
-  ["5 Oct, 11:18 AM", "Maya Okafor", "added Grace Liu as a supporter"],
-  ["2 Oct, 3:31 PM", "Maya Okafor", "created the initiative"],
+  ["Oct 5, 11:18 AM", "Maya Okafor", "added Grace Liu as a supporter"],
+  ["Oct 2, 3:31 PM", "Maya Okafor", "created the initiative"],
 ];
 
 function Property({ label, children }: { label: string; children: ReactNode }) {
@@ -194,17 +194,17 @@ function Properties() {
       </Property>
       <Property label="Created">
         <span className="block py-1 text-table text-ink tabular-nums">
-          2 Oct 2026
+          Oct 2, 2026
         </span>
       </Property>
       <Property label="Start date">
         <Editable label="start date">
-          <span className="text-table text-ink tabular-nums">12 Oct 2026</span>
+          <span className="text-table text-ink tabular-nums">Oct 12, 2026</span>
         </Editable>
       </Property>
       <Property label="Target date">
         <Editable label="target completion date">
-          <span className="text-table text-ink tabular-nums">11 Dec 2026</span>
+          <span className="text-table text-ink tabular-nums">Dec 11, 2026</span>
           <span className="block text-caption text-ink-muted">in 6 weeks</span>
         </Editable>
       </Property>
@@ -305,11 +305,11 @@ function Blocker() {
             label="Needs Leadership attention"
             size="sm"
           />
-          <span className="text-ink-muted">Open since 22 Oct</span>
+          <span className="text-ink-muted">Open since Oct 22</span>
         </p>
         <p className="mt-2 text-body text-ink">
           Sheridan Libraries has not funded two overnight security staff for 5
-          to 18 Dec (about $6,400). Without them Brody closes at 1 AM.
+          to Dec 18 (about $6,400). Without them Brody closes at 1 AM.
         </p>
         <p className="mt-1 text-table text-ink-muted">
           Support needed: Exec VP to raise it with the Provost&apos;s office.
@@ -486,7 +486,7 @@ export function InitiativeView() {
             Extend Brody Learning Commons hours during finals
           </h1>
           <p className="mt-2 text-table text-ink-muted">
-            Led by Maya Okafor. Last update 4 days ago, target 11 Dec.
+            Led by Maya Okafor. Last update 4 days ago, target Dec 11.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 lg:shrink-0 lg:pt-7">
@@ -514,9 +514,9 @@ export function InitiativeView() {
             <Editable label="objective">
               <p className="max-w-[68ch] text-body text-ink">
                 Keep Brody Learning Commons open 24 hours from the start of
-                reading period through the last day of finals (5 to 18 Dec),
+                reading period through the last day of finals (Dec 5 to Dec 18),
                 with J-Card entry after 11 PM. Success means Sheridan Libraries
-                commits in writing by 13 Nov and posts the hours by 20 Nov.
+                commits in writing by Nov 13 and posts the hours by Nov 20.
               </p>
             </Editable>
           </section>
@@ -526,7 +526,7 @@ export function InitiativeView() {
               id="progress"
               aside={
                 <span className="text-table text-ink-muted">
-                  Updated 26 Oct by Maya Okafor
+                  Updated Oct 26 by Maya Okafor
                 </span>
               }
             >

@@ -99,7 +99,7 @@ function BeforeYouReachOut() {
         <li className="flex gap-2">
           <span className="w-24 shrink-0 text-ink-muted">Last contact</span>
           <span>
-            9 Oct, meeting with you and Grace Liu. <RecordId id="COM-0101" />
+            Oct 9, meeting with you and Grace Liu. <RecordId id="COM-0101" />
           </span>
         </li>
         <li className="flex gap-2">
@@ -108,7 +108,7 @@ function BeforeYouReachOut() {
             <span>Elena to send the overnight staffing cost estimate.</span>
             <span className="inline-flex items-center gap-1 font-semibold text-status-attention">
               <StatusGlyph kind="attention" size={13} />
-              Was due 23 Oct
+              Was due Oct 23
             </span>
           </span>
         </li>
@@ -182,7 +182,7 @@ function DetailsDisclosure() {
           <input
             id="follow-up"
             type="text"
-            defaultValue="Fri 6 Nov"
+            defaultValue="Fri, Nov 6"
             className={cx(inputClass, "h-10")}
           />
         </Field>
@@ -267,7 +267,7 @@ function LogSheet() {
             <textarea
               id="summary"
               rows={3}
-              defaultValue="Asked Elena for the staffing cost estimate she offered on 9 Oct, so Owen has a number for the Provost meeting on 9 Nov."
+              defaultValue="Asked Elena for the staffing cost estimate she offered on Oct 9, so Owen has a number for the Provost meeting on Nov 9."
               className={cx(inputClass, "py-2 leading-snug")}
             />
           </Field>

@@ -107,8 +107,32 @@ Radix Icons (`@radix-ui/react-icons`, 15px grid) only. Icons not in that set are
 
 - Name things the way SGA does: initiative, communication, follow-up, Senator, committee, department.
 - Buttons say exactly what happens: "Request update", "Log response", "Assign owner".
-- Ages and dates are concrete: "No update for 23 days", "Due 26 Oct, 4 days late", "Escalated 20 Oct".
+- Ages and dates are concrete: "No update for 23 days", "Due Oct 26, 4 days late", "Escalated Oct 20".
 - Errors say what went wrong and how to fix it. No apologies, no "Oops".
+
+### Dates
+
+Every date a user sees is American: month name first, then day, then year. This holds for pages, emails, PDFs, CSV exports and placeholder copy alike.
+
+| Form    | Example          | Use for                                                     | Helper              |
+| ------- | ---------------- | ----------------------------------------------------------- | ------------------- |
+| Long    | October 30, 2026 | Headings, emails, letters, PDF reports                      | `formatDateLong`    |
+| Medium  | Oct 30, 2026     | Table cells and field values that need the year             | `formatDate`        |
+| Short   | Oct 30           | Lists and prose within the current term                     | `formatDateShort`   |
+| Weekday | Fri, Nov 6       | Due dates, upcoming deadlines, the DatePicker's text entry  | `formatDateWeekday` |
+| Time    | Oct 26, 4:12 PM  | Activity and audit entries                                  | `formatDateTime`    |
+| Numeric | 10/30/2026       | Only where a numeric date is unavoidable; always MM/DD/YYYY | `formatDateNumeric` |
+
+| Do                                     | Don't                                    |
+| -------------------------------------- | ---------------------------------------- |
+| October 30, 2026                       | 30 October 2026                          |
+| Oct 30                                 | 30 Oct                                   |
+| Fri, Nov 6                             | Fri 6 Nov                                |
+| Through Friday, October 30             | Through Friday 30 October                |
+| Dec 5 to Dec 18; Aug 24 – Dec 18, 2026 | 5 to 18 Dec; 24 Aug – 18 Dec 2026        |
+| 10/30/2026                             | 30/10/2026, 2026-10-30 in anything shown |
+
+Format dates with the helpers in `src/lib/dates.ts` (en-US, Baltimore time), never with `toLocaleDateString()` without a locale or with hand-built strings. The helpers treat a date-only value such as `"2026-10-30"` as a calendar day, so a Postgres `date` column never slips back a day. Times use a 12-hour clock with AM/PM.
 
 ## Do and don't
 
@@ -136,7 +160,7 @@ Build these in `src/components/ui` on Radix primitives and the tokens above. The
 | Select                     | Native-feeling trigger matching TextField with a chevron; Radix Select menu on `surface-raised`.                                                                                          |
 | Combobox                   | Search icon left, clear button right, results list; contact combobox shows title and ID under the value.                                                                                  |
 | MemberOrCommitteePicker    | Mixed list: people as `PersonChip`, committees as `CommitteeChip` (initials in a square).                                                                                                 |
-| DatePicker                 | Text entry ("Fri 6 Nov") plus calendar popover.                                                                                                                                           |
+| DatePicker                 | Text entry ("Fri, Nov 6") plus calendar popover.                                                                                                                                          |
 | Checkbox                   | 16px, brand when checked.                                                                                                                                                                 |
 | Segmented control          | Channel picker: equal segments in a bordered track, selected segment brand-filled. (Part of the form set; build alongside Tabs.)                                                          |
 | Tabs                       | Compact text tabs, selected on `surface-selected`.                                                                                                                                        |
