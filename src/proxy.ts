@@ -3,21 +3,19 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 
 // Paths anyone can open. Everything else needs a signed-in, active member.
-const PUBLIC_PREFIXES = ["/sign-in", "/invite", "/auth", "/dev/sign-in"];
-// Placeholder pages from before the app shell (task 2.3). 2.3 deletes this list, which
-// makes the proxy deny by default.
-// /dev/components is the component gallery; the page itself answers 404 unless APP_ENV is "local".
-const OPEN_UNTIL_APP_SHELL = ["/", "/prototypes", "/dev/components"];
+const PUBLIC_PREFIXES = ["/sign-in", "/invite", "/auth"];
+// Developer-only pages. They are open only when APP_ENV is "local"; the pages and the
+// sign-in shortcut also refuse to run elsewhere.
+const LOCAL_ONLY_PREFIXES = ["/prototypes", "/dev"];
+
+const matches = (pathname: string, prefix: string) =>
+  pathname === prefix || pathname.startsWith(`${prefix}/`);
 
 function isPublic(pathname: string): boolean {
+  if (PUBLIC_PREFIXES.some((prefix) => matches(pathname, prefix))) return true;
   return (
-    OPEN_UNTIL_APP_SHELL.some(
-      (path) =>
-        pathname === path || (path !== "/" && pathname.startsWith(`${path}/`)),
-    ) ||
-    PUBLIC_PREFIXES.some(
-      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-    )
+    process.env.APP_ENV === "local" &&
+    LOCAL_ONLY_PREFIXES.some((prefix) => matches(pathname, prefix))
   );
 }
 

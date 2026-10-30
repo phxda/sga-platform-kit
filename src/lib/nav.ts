@@ -1,0 +1,90 @@
+import { can, type Access, type Capability } from "@/lib/permissions";
+
+/** The eight tabs, in the order the spec lists them (plan/SPEC.md, Structure and Navigation). */
+export type TabKey =
+  | "home"
+  | "initiatives"
+  | "communications"
+  | "committees"
+  | "contacts"
+  | "reports"
+  | "calendar"
+  | "settings";
+
+export type Tab = {
+  key: TabKey;
+  label: string;
+  href: string;
+  /** Second key of the `G` then letter shortcut. */
+  shortcut: string;
+  /** Capability needed to open the tab; absent means every active member. */
+  capability?: Capability;
+};
+
+export const TABS: readonly Tab[] = [
+  { key: "home", label: "Home Dashboard", href: "/", shortcut: "H" },
+  {
+    key: "initiatives",
+    label: "Initiatives",
+    href: "/initiatives",
+    shortcut: "I",
+  },
+  {
+    key: "communications",
+    label: "Communications",
+    href: "/communications",
+    shortcut: "C",
+  },
+  {
+    key: "committees",
+    label: "Committees",
+    href: "/committees",
+    shortcut: "M",
+  },
+  {
+    key: "contacts",
+    label: "Contacts and Departments",
+    href: "/contacts",
+    shortcut: "D",
+  },
+  {
+    key: "reports",
+    label: "Reports and Analytics",
+    href: "/reports",
+    shortcut: "R",
+    capability: "reports_tab",
+  },
+  {
+    key: "calendar",
+    label: "Calendar and Follow-Ups",
+    href: "/calendar",
+    shortcut: "F",
+  },
+  {
+    key: "settings",
+    label: "Settings and Administration",
+    href: "/settings",
+    shortcut: "S",
+    capability: "administer",
+  },
+];
+
+export const tabByKey = (key: TabKey): Tab =>
+  TABS.find((tab) => tab.key === key)!;
+
+/** The tabs this member may open. The database still enforces; this hides what it would refuse. */
+export function visibleTabs(access: Access): Tab[] {
+  return TABS.filter((tab) => !tab.capability || can(access, tab.capability));
+}
+
+/** The tab a path belongs to, or null for pages outside the tabs (My Work, account). */
+export function tabForPath(pathname: string): Tab | null {
+  if (pathname === "/") return tabByKey("home");
+  return (
+    TABS.find(
+      (tab) =>
+        tab.href !== "/" &&
+        (pathname === tab.href || pathname.startsWith(`${tab.href}/`)),
+    ) ?? null
+  );
+}

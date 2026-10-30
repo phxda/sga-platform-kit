@@ -16,9 +16,9 @@ import {
   getMyAccess,
 } from "@/server/queries/members";
 
-export const metadata: Metadata = { title: "Your account · SGA Platform" };
+export const metadata: Metadata = { title: "Profile · SGA Platform" };
 
-// A placeholder landing page until the app shell (task 2.3): who you are and what you can do.
+// Profile: who you are and what you can do. The shell around it comes from the (app) layout.
 async function AccountPageContent() {
   await connection();
   const member = await getCurrentMember();
@@ -31,7 +31,7 @@ async function AccountPageContent() {
   ]);
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-12">
+    <div className="flex max-w-2xl flex-col gap-6">
       <header>
         <h1 className="font-display text-title font-extrabold">
           {member.display_name}
@@ -80,7 +80,7 @@ async function AccountPageContent() {
           </button>
         </form>
       </div>
-    </main>
+    </div>
   );
 }
 

@@ -16,7 +16,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 1.5 | Seed and demo data | build-haiku-low | done | ab2399d | 1 retry (pgTAP fixture with demo data) |
 | 1.R | Phase 1 review | phase-reviewer | done | 82f21ae | Fixes 82f21ae. Nice-to-have: sign_in_check ignores expires_at; invitations insert needs email=member email check; task owner can rewrite whole task (limit to status); documents insert can claim un-attached upload by UUID; proxy.ts signs out on my_access error; invited members' positions count as current (filter members.status=active in 5.2, 6.4) |
 | 2.2 | Component library | build-sonnet-medium | done | b28ff78 | |
-| 2.3 | App shell and navigation | build-sonnet-medium | todo | | |
+| 2.3 | App shell and navigation | build-sonnet-medium | in-progress | | |
 | 2.4 | Form engine | build-sonnet-medium | todo | | |
 | 3.1 | Custom fields and configurable lists engine | build-opus-high | todo | | |
 | 3.2 | Members and committees | build-sonnet-low | todo | | |
@@ -80,3 +80,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 2.1 · approved by SGA, done
 2026-10-30 · 2.2 · dispatched to build-sonnet-medium
 2026-10-30 · 2.2 · done, verify + e2e (34) pass (b28ff78)
+2026-10-30 · 2.3 · dispatched to build-sonnet-medium

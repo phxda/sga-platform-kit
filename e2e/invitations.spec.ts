@@ -161,9 +161,9 @@ test("invite, accept and land with exactly the positions' access", async ({
 
   // Not an administrator: the members page refuses.
   await guest.goto("/settings/members");
-  await expect(guest.locator("main").getByRole("alert")).toContainText(
-    "Only SGA administrators",
-  );
+  await expect(
+    guest.getByRole("heading", { name: "You don't have access to this page" }),
+  ).toBeVisible();
 
   // The link is single-use.
   await guest.context().clearCookies();
