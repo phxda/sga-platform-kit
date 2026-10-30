@@ -1,0 +1,2 @@
+-- Demo data for reviewers, loaded by pnpm db:seed:demo. Never loaded automatically.
+-- Task 1.5 adds the demo records.

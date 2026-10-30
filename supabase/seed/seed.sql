@@ -1,0 +1,2 @@
+-- Base seed data, loaded by pnpm db:reset and pnpm db:seed.
+-- Task 1.5 adds the reference data (positions, committees, tiers).

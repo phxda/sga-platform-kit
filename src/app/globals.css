@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Design tokens (colours, type scale, spacing) are defined in src/styles/tokens.css in task 2.1.
+   Until then the app uses only the browser defaults and Tailwind utilities. */
+
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}

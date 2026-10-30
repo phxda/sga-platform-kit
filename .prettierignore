@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+supabase/.temp
+next-env.d.ts
+plan
+.claude
+CLAUDE.md
+START-HERE.md
+AGENTS.md

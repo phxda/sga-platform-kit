@@ -7,7 +7,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | Task | Title | Agent | Status | Commit | Notes |
 |---|---|---|---|---|---|
 | 0.1 | Confirm open decisions | human | done | | See DECISIONS.md |
-| 0.2 | Scaffold repository and environments | build-haiku-medium | todo | | |
+| 0.2 | Scaffold repository and environments | build-haiku-medium | in-progress | | |
 | 2.1 | Design direction and key-screen prototypes | build-opus-high | todo | | Approval gate |
 | 1.1 | Architecture and schema design | build-opus-xhigh | todo | | |
 | 1.2 | Migrations, IDs and changelog | build-sonnet-medium | todo | | |
@@ -59,3 +59,4 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 ## Log
 
 One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`.
+2026-10-30 · 0.2 · dispatched to build-haiku-medium (supabase CLI is at /opt/homebrew/bin, not on default PATH)
