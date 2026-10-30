@@ -4,10 +4,12 @@ import { ArrowDownIcon, ArrowUpIcon } from "@radix-ui/react-icons";
 import {
   flexRender,
   getCoreRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
   type SortingState,
+  type Updater,
 } from "@tanstack/react-table";
 import { Fragment, useState, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
@@ -24,6 +26,9 @@ export function DataTable<T>({
   getRowId,
   groupBy,
   empty,
+  sorting: controlledSorting,
+  onSortingChange,
+  pagination,
 }: {
   columns: ColumnDef<T, unknown>[];
   data: T[];
@@ -33,17 +38,32 @@ export function DataTable<T>({
   /** Rows with the same value sit under one sunken header, in data order. */
   groupBy?: (row: T) => string;
   empty?: ReactNode;
+  /**
+   * Sort order kept by the caller (a feature table keeps it in the URL). Without it the
+   * table sorts on its own state.
+   */
+  sorting?: SortingState;
+  onSortingChange?: (sorting: SortingState) => void;
+  /** Show one page of the sorted rows (`pageIndex` starts at 0). */
+  pagination?: { pageIndex: number; pageSize: number };
 }) {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [ownSorting, setOwnSorting] = useState<SortingState>([]);
+  const sorting = controlledSorting ?? ownSorting;
+  const setSorting = (updater: Updater<SortingState>) => {
+    const next = typeof updater === "function" ? updater(sorting) : updater;
+    if (controlledSorting === undefined) setOwnSorting(next);
+    onSortingChange?.(next);
+  };
   // TanStack's table object isn't memoizable; React Compiler skips this component, which is fine.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,
-    state: { sorting },
+    state: pagination ? { sorting, pagination } : { sorting },
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    ...(pagination ? { getPaginationRowModel: getPaginationRowModel() } : {}),
     getRowId: getRowId ? (row) => getRowId(row) : undefined,
   });
 

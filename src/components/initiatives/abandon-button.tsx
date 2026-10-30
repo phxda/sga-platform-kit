@@ -15,12 +15,37 @@ import { abandonInitiative } from "@/server/actions/initiatives";
  * `canAbandonInitiative(access, initiative)` is true and the initiative is open; the
  * database enforces it either way.
  */
-export function AbandonButton({
+export function AbandonButton(props: {
+  initiativeId: string;
+  initiativeRef: string;
+  title: string;
+  outcomes: { id: string; label: string }[];
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Abandon
+      </Button>
+      <AbandonDialog {...props} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+/**
+ * The Abandon dialog on its own, for callers that open it from elsewhere (the kanban asks
+ * for the same reason and outcome when a card is dropped on the Abandoned column).
+ */
+export function AbandonDialog({
+  open,
+  onOpenChange: setOpen,
   initiativeId,
   initiativeRef,
   title,
   outcomes,
 }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   initiativeId: string;
   initiativeRef: string;
   title: string;
@@ -28,7 +53,6 @@ export function AbandonButton({
 }) {
   const router = useRouter();
   const toast = useToast();
-  const [open, setOpen] = useState(false);
   const [outcomeId, setOutcomeId] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -66,9 +90,6 @@ export function AbandonButton({
 
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
-        Abandon
-      </Button>
       <Dialog
         open={open}
         onOpenChange={onOpenChange}

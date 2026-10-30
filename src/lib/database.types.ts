@@ -2436,6 +2436,48 @@ export type Database = {
         Args: { p_filter: Json; p_values: Json };
         Returns: boolean;
       };
+      default_period: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          period_from: string;
+          period_to: string;
+        }[];
+      };
+      filter_initiatives: {
+        Args: { p_custom?: Json; p_filters?: Json; p_scope?: string };
+        Returns: {
+          category_id: string;
+          closed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          custom_fields: NonNullable<Json>;
+          description: string;
+          handoff_notes: string | null;
+          id: string;
+          last_update_at: string;
+          lessons_learned: string | null;
+          notes: string | null;
+          originating_member_id: string;
+          outcome_explanation: string | null;
+          outcome_id: string | null;
+          progress_summary: string | null;
+          ref: string;
+          search_vector: unknown;
+          start_date: string | null;
+          status_changed_at: string;
+          status_id: string;
+          target_date: string;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "initiatives";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       invite_member: {
         Args: {
           p_email: string;
