@@ -1,0 +1,61 @@
+# Progress
+
+Maintained by the `/build` orchestrator. Rows are in run order: the orchestrator takes the first `todo` row whose dependencies (in `TASKS.md`) are all `done`.
+
+Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
+
+| Task | Title | Agent | Status | Commit | Notes |
+|---|---|---|---|---|---|
+| 0.1 | Confirm open decisions | human | done | | See DECISIONS.md |
+| 0.2 | Scaffold repository and environments | build-haiku-medium | todo | | |
+| 2.1 | Design direction and key-screen prototypes | build-opus-high | todo | | Approval gate |
+| 1.1 | Architecture and schema design | build-opus-xhigh | todo | | |
+| 1.2 | Migrations, IDs and changelog | build-sonnet-medium | todo | | |
+| 1.3 | Roles, permissions and Row-Level Security | build-opus-xhigh | todo | | |
+| 1.4 | Invitations and accounts | build-sonnet-medium | todo | | |
+| 1.5 | Seed and demo data | build-haiku-low | todo | | |
+| 1.R | Phase 1 review | phase-reviewer | todo | | |
+| 2.2 | Component library | build-sonnet-medium | todo | | |
+| 2.3 | App shell and navigation | build-sonnet-medium | todo | | |
+| 2.4 | Form engine | build-sonnet-medium | todo | | |
+| 3.1 | Custom fields and configurable lists engine | build-opus-high | todo | | |
+| 3.2 | Members and committees | build-sonnet-low | todo | | |
+| 3.3 | Contacts and Departments directory | build-sonnet-medium | todo | | |
+| 3.4 | Record linking and entity picker | build-sonnet-medium | todo | | |
+| 3.5 | Tasks and follow-ups | build-sonnet-medium | todo | | |
+| 3.6 | Initiative create, edit and abandon | build-sonnet-high | todo | | |
+| 3.7 | Initiative page | build-opus-high | todo | | |
+| 3.8 | Initiative views | build-sonnet-high | todo | | |
+| 3.9 | Communications log | build-sonnet-high | todo | | |
+| 3.10 | Decisions and documents | build-sonnet-medium | todo | | |
+| 3.11 | Communication timelines | build-sonnet-medium | todo | | |
+| 3.12 | "Before you reach out" panel | build-sonnet-high | todo | | |
+| 3.13 | Related-record suggestions | build-sonnet-medium | todo | | |
+| 3.R | Phase 3 review | phase-reviewer | todo | | |
+| 4.1 | +New quick actions | build-opus-high | todo | | |
+| 4.2 | Global search and command palette | build-sonnet-high | todo | | |
+| 5.1 | Notifications | build-sonnet-medium | todo | | |
+| 5.2 | Reminders and escalation | build-sonnet-high | todo | | |
+| 5.3 | Request an update | build-haiku-medium | todo | | |
+| 5.4 | Calendar and calendar feed | build-sonnet-medium | todo | | |
+| 6.1 | Metrics layer | build-opus-high | todo | | |
+| 6.2 | Home Dashboard | build-opus-high | todo | | |
+| 6.3 | My Work | build-sonnet-high | todo | | |
+| 6.4 | Committees tab | build-sonnet-medium | todo | | |
+| 6.R | Phase 6 review | phase-reviewer | todo | | |
+| 7.1 | Standard reports | build-sonnet-high | todo | | |
+| 7.2 | Custom report builder | build-opus-high | todo | | |
+| 7.3 | Exports and transition package | build-sonnet-medium | todo | | |
+| 7.R | Phase 7 review | phase-reviewer | todo | | |
+| 8.1 | Settings and administration | build-sonnet-medium | todo | | |
+| 9.1 | Autofill a communication from an upload | build-sonnet-medium | todo | | |
+| 10.1 | End-to-end permission tests | build-sonnet-medium | todo | | |
+| 10.2 | Accessibility audit and fixes | build-sonnet-high | todo | | |
+| 10.4 | Performance pass | build-sonnet-medium | todo | | |
+| 10.5 | Guides | build-haiku-low | todo | | |
+| 10.3 | Design QA and usability pass | build-opus-high | todo | | Approval gate |
+| 10.6 | Launch preparation | build-sonnet-low | todo | | Approval gate |
+
+## Log
+
+One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`.
