@@ -10,15 +10,12 @@ import {
 } from "@radix-ui/react-icons";
 import type { ReactNode } from "react";
 import { StatusGlyph } from "@/components/ui/status-glyph";
-import {
-  CommitteeChip,
-  Kbd,
-  PersonChip,
-  RecordId,
-  Status,
-  buttonClass,
-  cx,
-} from "./bits";
+import { CommitteeChip, PersonChip } from "@/components/ui/avatar";
+import { buttonClass } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
+import { RecordRef } from "@/components/ui/record-ref";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { cx } from "@/lib/cx";
 import { people } from "./data";
 
 /** A field that edits in place: the whole value is the click target. */
@@ -159,7 +156,7 @@ function Properties() {
       <Property label="Status">
         <Editable label="status" className="inline-flex">
           <span className="inline-flex items-center gap-1">
-            <Status kind="active" />
+            <StatusBadge kind="active" />
             <ChevronDownIcon aria-hidden="true" className="text-ink-subtle" />
           </span>
         </Editable>
@@ -226,7 +223,7 @@ function Properties() {
       </Property>
       <Property label="Linked">
         <a href="#" className="group flex flex-col py-1">
-          <RecordId id="INI-0031" />
+          <RecordRef id="INI-0031" />
           <span className="text-table text-ink group-hover:underline">
             Quiet study space in the Mattin Center
           </span>
@@ -264,7 +261,7 @@ function NextActions() {
               <p className="text-body leading-snug text-ink">{action.title}</p>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <PersonChip {...action.owner} />
-                <RecordId id={action.id} />
+                <RecordRef id={action.id} />
               </p>
             </div>
             <div className="col-start-2 text-table sm:col-start-3 sm:text-right">
@@ -300,7 +297,7 @@ function Blocker() {
       <SectionTitle id="blockers">Blockers and support needed</SectionTitle>
       <div className="rounded-panel border border-line border-l-[3px] border-l-status-attention bg-surface px-4 py-3">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
-          <Status
+          <StatusBadge
             kind="attention"
             label="Needs Leadership attention"
             size="sm"
@@ -372,7 +369,7 @@ function Timeline() {
               </span>
               {entry.kind === "communication" ? (
                 <>
-                  <RecordId id={entry.id} />
+                  <RecordRef id={entry.id} />
                   <span>{entry.channel}</span>
                 </>
               ) : (
@@ -478,8 +475,8 @@ export function InitiativeView() {
       <header className="flex flex-col gap-4 border-b border-line pb-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <RecordId id="INI-0042" copy />
-            <Status kind="active" />
+            <RecordRef id="INI-0042" copyable />
+            <StatusBadge kind="active" />
             <span className="text-table text-ink-muted">Academic Affairs</span>
           </div>
           <h1 className="mt-2 max-w-[34ch] font-display text-title font-extrabold tracking-[-0.015em] text-balance text-ink">

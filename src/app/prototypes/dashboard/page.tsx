@@ -10,14 +10,11 @@ import {
 import type { Metadata } from "next";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { STATUS_KIND_CLASSES } from "@/lib/status-kinds";
-import {
-  Panel,
-  PanelHeading,
-  RecordId,
-  Status,
-  buttonClass,
-  cx,
-} from "../_components/bits";
+import { buttonClass } from "@/components/ui/button";
+import { Panel, PanelHeading } from "@/components/ui/panel";
+import { RecordRef } from "@/components/ui/record-ref";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { cx } from "@/lib/cx";
 import {
   needsAttention,
   outcomeDistribution,
@@ -182,7 +179,7 @@ function NeedsAttention() {
                   key={row.id + row.title}
                   className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-hover sm:px-5 lg:grid-cols-[5.5rem_1fr_auto_auto]"
                 >
-                  <RecordId id={row.id} className="col-span-2 lg:col-span-1" />
+                  <RecordRef id={row.id} className="col-span-2 lg:col-span-1" />
                   <div className="col-span-2 min-w-0 lg:col-span-1">
                     <a
                       href="#"
@@ -251,7 +248,7 @@ function StatusChart() {
                 href="#"
                 className="-mx-2 grid grid-cols-[1fr_auto_3rem] items-center gap-3 rounded-control px-2 py-1.5 hover:bg-surface-hover"
               >
-                <Status kind={s.kind} label={s.label} bare />
+                <StatusBadge kind={s.kind} label={s.label} bare />
                 <span className="text-right text-table font-semibold text-ink tabular-nums">
                   {s.count}
                 </span>
@@ -338,7 +335,7 @@ function RecentlyCompleted() {
                 {item.title}
               </a>
               <p className="flex flex-wrap gap-x-3 text-table text-ink-muted">
-                <RecordId id={item.id} />
+                <RecordRef id={item.id} />
                 <span>{item.lead}</span>
                 <span>Outcome: {item.outcome}</span>
               </p>
@@ -383,7 +380,7 @@ function UpcomingDeadlines() {
                 {item.title}
               </a>
               <p className="flex flex-wrap gap-x-3 text-table text-ink-muted">
-                <RecordId id={item.id} />
+                <RecordRef id={item.id} />
                 <span>{item.kind}</span>
                 <span>{item.owner}</span>
               </p>

@@ -3,7 +3,7 @@
 import { DesktopIcon, MoonIcon, SunIcon } from "@radix-ui/react-icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { cx } from "./bits";
+import { cx } from "@/lib/cx";
 
 type ThemeChoice = "system" | "light" | "dark";
 

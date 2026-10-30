@@ -6,7 +6,8 @@ import type { Database } from "@/lib/database.types";
 const PUBLIC_PREFIXES = ["/sign-in", "/invite", "/auth", "/dev/sign-in"];
 // Placeholder pages from before the app shell (task 2.3). 2.3 deletes this list, which
 // makes the proxy deny by default.
-const OPEN_UNTIL_APP_SHELL = ["/", "/prototypes"];
+// /dev/components is the component gallery; the page itself answers 404 unless APP_ENV is "local".
+const OPEN_UNTIL_APP_SHELL = ["/", "/prototypes", "/dev/components"];
 
 function isPublic(pathname: string): boolean {
   return (

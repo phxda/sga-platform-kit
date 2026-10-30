@@ -9,7 +9,10 @@ import {
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { StatusGlyph } from "@/components/ui/status-glyph";
-import { Kbd, RecordId, buttonClass, cx } from "../_components/bits";
+import { buttonClass } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
+import { RecordRef } from "@/components/ui/record-ref";
+import { cx } from "@/lib/cx";
 import { people } from "../_components/data";
 import { InitiativeView } from "../_components/initiative-view";
 import { PrototypeShell } from "../_components/shell";
@@ -79,7 +82,7 @@ function ContactField() {
       </div>
       <p className="-mt-0.5 text-table text-ink-muted">
         Associate Director, Access Services
-        <RecordId id="CON-0031" className="ml-2" />
+        <RecordRef id="CON-0031" className="ml-2" />
       </p>
     </Field>
   );
@@ -99,7 +102,7 @@ function BeforeYouReachOut() {
         <li className="flex gap-2">
           <span className="w-24 shrink-0 text-ink-muted">Last contact</span>
           <span>
-            Oct 9, meeting with you and Grace Liu. <RecordId id="COM-0101" />
+            Oct 9, meeting with you and Grace Liu. <RecordRef id="COM-0101" />
           </span>
         </li>
         <li className="flex gap-2">
@@ -294,7 +297,7 @@ function LogSheet() {
             <span className="text-table font-semibold text-ink">Linked to</span>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex max-w-full items-center gap-2 rounded-control border border-line bg-surface-sunken py-1 pr-1 pl-2.5 text-table">
-                <RecordId id="INI-0042" />
+                <RecordRef id="INI-0042" />
                 <span className="truncate text-ink">
                   Extend Brody Learning Commons hours during finals
                 </span>

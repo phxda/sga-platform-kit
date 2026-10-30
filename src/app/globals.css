@@ -91,6 +91,28 @@
   --shadow-popover: 0 8px 24px -6px var(--sga-shadow);
 
   --ease-standard: var(--sga-ease);
+
+  --animate-fade-in: fade-in var(--sga-duration-sheet) var(--sga-ease);
+  --animate-sheet-in: sheet-in var(--sga-duration-sheet) var(--sga-ease);
+  --animate-toast-in: toast-in var(--sga-duration-sheet) var(--sga-ease);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateX(2rem);
+      opacity: 0;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      transform: translateY(0.5rem);
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {

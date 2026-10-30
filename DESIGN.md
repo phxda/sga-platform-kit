@@ -177,6 +177,8 @@ Build these in `src/components/ui` on Radix primitives and the tokens above. The
 | Skeleton                   | `surface-sunken` blocks, no shimmer under reduced motion.                                                                                                                                 |
 | Avatar                     | Initials on `surface-selected`, or an image.                                                                                                                                              |
 
+Built in 2.2: every component above in `src/components/ui` (one file each, `cx` in `src/lib/cx.ts`), shown in every state at `/dev/components` (only when `APP_ENV=local`; any other value answers 404). The prototype-only `bits.tsx` is gone; the prototypes use the real components.
+
 Already built in 2.1: `StatusGlyph`, `Logo`, `CommitteeIcon`, the tokens, the Tailwind theme and the fonts.
 
 ## Checks

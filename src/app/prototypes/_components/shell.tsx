@@ -19,7 +19,10 @@ import {
 import type { ComponentType, ReactNode } from "react";
 import { CommitteeIcon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
-import { Avatar, Kbd, buttonClass, cx } from "./bits";
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClass } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
+import { cx } from "@/lib/cx";
 import type { Person } from "./data";
 
 type IconComponent = ComponentType<{
