@@ -1,0 +1,451 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import {
+  buttonClass,
+  fieldClass,
+  secondaryButtonClass,
+} from "@/components/auth/auth-shell";
+import type { ActionResult } from "@/lib/action-result";
+import {
+  inviteMember,
+  resendInvitation,
+  revokeInvitation,
+  setMemberStatus,
+  type InviteResult,
+} from "@/server/actions/invitations";
+
+type PositionOption = {
+  id: string;
+  name: string;
+  tier: string;
+  requires_committee: boolean;
+  requires_class_year: boolean;
+};
+type CommitteeOption = { id: string; name: string };
+type InvitationRow = {
+  id: string;
+  email: string;
+  expiresAt: string;
+  lastSentAt: string;
+  sendCount: number;
+  status: "pending" | "expired" | "accepted" | "revoked";
+  positions: string[];
+};
+type MemberRow = {
+  id: string;
+  email: string;
+  name: string | null;
+  status: "invited" | "active" | "deactivated";
+  positions: string[];
+};
+
+const STATUS_LABEL: Record<InvitationRow["status"], string> = {
+  pending: "Pending",
+  expired: "Expired",
+  accepted: "Accepted",
+  revoked: "Revoked",
+};
+
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "America/New_York",
+});
+
+type Selection = { committeeId: string; classYear: string };
+
+export function MembersManager({
+  options,
+  invitations,
+  members,
+  currentMemberId,
+}: {
+  options: { positions: PositionOption[]; committees: CommitteeOption[] };
+  invitations: InvitationRow[];
+  members: MemberRow[];
+  currentMemberId: string;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [selected, setSelected] = useState<Record<string, Selection>>({});
+  const [notice, setNotice] = useState<{
+    kind: "ok" | "error";
+    text: string;
+    link?: string;
+  } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  function report(
+    result: ActionResult<InviteResult | unknown>,
+    okText: string,
+  ) {
+    if (!result.ok) {
+      setNotice({ kind: "error", text: result.error.message });
+      setFieldErrors(result.error.fieldErrors ?? {});
+      return false;
+    }
+    setFieldErrors({});
+    const data = result.data as Partial<InviteResult>;
+    setNotice({
+      kind: "ok",
+      text:
+        data.emailSent === false
+          ? `${okText} The email could not be sent, so use Resend to try again.`
+          : okText,
+      link: data.devLink,
+    });
+    return true;
+  }
+
+  function onInvite(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const positions = Object.entries(selected).map(([positionId, s]) => ({
+      positionId,
+      committeeId: s.committeeId || undefined,
+      classYear: s.classYear || undefined,
+    }));
+    startTransition(async () => {
+      const result = await inviteMember({
+        email: data.get("email"),
+        fullName: data.get("fullName"),
+        positions,
+      });
+      if (report(result, `Invitation sent to ${String(data.get("email"))}.`)) {
+        form.reset();
+        setSelected({});
+      }
+    });
+  }
+
+  function toggle(position: PositionOption, checked: boolean) {
+    setSelected((current) => {
+      const next = { ...current };
+      if (checked) next[position.id] = { committeeId: "", classYear: "" };
+      else delete next[position.id];
+      return next;
+    });
+  }
+
+  function update(id: string, patch: Partial<Selection>) {
+    setSelected((current) => ({
+      ...current,
+      [id]: { ...current[id], ...patch },
+    }));
+  }
+
+  return (
+    <>
+      <div aria-live="polite">
+        {notice && (
+          <p
+            role={notice.kind === "error" ? "alert" : "status"}
+            data-testid="notice"
+            className={`rounded-control border px-3 py-2 text-body ${
+              notice.kind === "error"
+                ? "border-danger text-ink-danger"
+                : "border-line-strong text-ink"
+            }`}
+          >
+            {notice.text}
+            {notice.link && (
+              <>
+                {" "}
+                Local only:{" "}
+                <a
+                  data-testid="dev-invite-link"
+                  href={notice.link}
+                  className="break-all text-ink-link underline"
+                >
+                  {notice.link}
+                </a>
+              </>
+            )}
+          </p>
+        )}
+      </div>
+
+      <section
+        aria-labelledby="invite-heading"
+        className="rounded-panel border border-line bg-surface p-5"
+      >
+        <h2 id="invite-heading" className="font-display text-section font-bold">
+          Invite someone
+        </h2>
+        <form
+          onSubmit={onInvite}
+          className="mt-4 flex flex-col gap-4"
+          noValidate
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="invite-email"
+                className="text-table font-semibold"
+              >
+                Email
+              </label>
+              <input
+                id="invite-email"
+                name="email"
+                type="email"
+                required
+                className={fieldClass}
+              />
+              {fieldErrors.email && (
+                <p className="text-table text-ink-danger">
+                  {fieldErrors.email[0]}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="invite-name" className="text-table font-semibold">
+                Name (optional)
+              </label>
+              <input
+                id="invite-name"
+                name="fullName"
+                autoComplete="off"
+                className={fieldClass}
+              />
+            </div>
+          </div>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-table font-semibold">Positions</legend>
+            {options.positions.map((position) => {
+              const choice = selected[position.id];
+              return (
+                <div
+                  key={position.id}
+                  className="flex flex-wrap items-center gap-3"
+                >
+                  <label className="flex items-center gap-2 text-body">
+                    <input
+                      type="checkbox"
+                      checked={!!choice}
+                      onChange={(e) => toggle(position, e.target.checked)}
+                    />
+                    {position.name}
+                  </label>
+                  {choice && position.requires_committee && (
+                    <select
+                      aria-label={`Committee for ${position.name}`}
+                      value={choice.committeeId}
+                      onChange={(e) =>
+                        update(position.id, { committeeId: e.target.value })
+                      }
+                      className={`${fieldClass} w-auto`}
+                    >
+                      <option value="">Choose a committee</option>
+                      {options.committees.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {choice && position.requires_class_year && (
+                    <input
+                      aria-label={`Class year for ${position.name}`}
+                      inputMode="numeric"
+                      placeholder="Class year, e.g. 2028"
+                      value={choice.classYear}
+                      onChange={(e) =>
+                        update(position.id, { classYear: e.target.value })
+                      }
+                      className={`${fieldClass} w-auto`}
+                    />
+                  )}
+                </div>
+              );
+            })}
+            {options.positions.length === 0 && (
+              <p className="text-body text-ink-muted">
+                No positions exist yet. Add positions in Settings first.
+              </p>
+            )}
+            {fieldErrors.positions && (
+              <p className="text-table text-ink-danger">
+                {fieldErrors.positions[0]}
+              </p>
+            )}
+          </fieldset>
+
+          <div>
+            <button type="submit" disabled={pending} className={buttonClass}>
+              {pending ? "Sending…" : "Send invitation"}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="invitations-heading">
+        <h2
+          id="invitations-heading"
+          className="font-display text-section font-bold"
+        >
+          Invitations
+        </h2>
+        {invitations.length === 0 ? (
+          <p className="mt-2 text-body text-ink-muted">No invitations yet.</p>
+        ) : (
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full text-left text-table">
+              <thead>
+                <tr className="border-b border-line-strong">
+                  <th scope="col" className="py-2 pr-3">
+                    Email
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    Positions
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    Status
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    Expires
+                  </th>
+                  <th scope="col" className="py-2">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {invitations.map((inv) => (
+                  <tr
+                    key={inv.id}
+                    className="border-b border-line align-top"
+                    data-testid={`invitation-${inv.email}`}
+                  >
+                    <td className="py-2 pr-3">{inv.email}</td>
+                    <td className="py-2 pr-3">{inv.positions.join("; ")}</td>
+                    <td className="py-2 pr-3">{STATUS_LABEL[inv.status]}</td>
+                    <td className="py-2 pr-3">
+                      {dateFormat.format(new Date(inv.expiresAt))}
+                    </td>
+                    <td className="flex gap-2 py-2">
+                      {(inv.status === "pending" ||
+                        inv.status === "expired") && (
+                        <>
+                          <button
+                            type="button"
+                            className={secondaryButtonClass}
+                            disabled={pending}
+                            onClick={() =>
+                              startTransition(async () => {
+                                report(
+                                  await resendInvitation({
+                                    invitationId: inv.id,
+                                  }),
+                                  `Invitation resent to ${inv.email}.`,
+                                );
+                              })
+                            }
+                          >
+                            Resend
+                          </button>
+                          <button
+                            type="button"
+                            className={secondaryButtonClass}
+                            disabled={pending}
+                            onClick={() =>
+                              startTransition(async () => {
+                                report(
+                                  await revokeInvitation({
+                                    invitationId: inv.id,
+                                  }),
+                                  `Invitation to ${inv.email} revoked.`,
+                                );
+                              })
+                            }
+                          >
+                            Revoke
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="members-heading">
+        <h2
+          id="members-heading"
+          className="font-display text-section font-bold"
+        >
+          Members
+        </h2>
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full text-left text-table">
+            <thead>
+              <tr className="border-b border-line-strong">
+                <th scope="col" className="py-2 pr-3">
+                  Name
+                </th>
+                <th scope="col" className="py-2 pr-3">
+                  Positions
+                </th>
+                <th scope="col" className="py-2 pr-3">
+                  Status
+                </th>
+                <th scope="col" className="py-2">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((m) => (
+                <tr
+                  key={m.id}
+                  className="border-b border-line align-top"
+                  data-testid={`member-${m.email}`}
+                >
+                  <td className="py-2 pr-3">
+                    {m.name}
+                    <span className="block text-caption text-ink-muted">
+                      {m.email}
+                    </span>
+                  </td>
+                  <td className="py-2 pr-3">{m.positions.join("; ")}</td>
+                  <td className="py-2 pr-3">
+                    {m.status === "active" ? "Active" : "Deactivated"}
+                  </td>
+                  <td className="py-2">
+                    {m.id !== currentMemberId && (
+                      <button
+                        type="button"
+                        className={secondaryButtonClass}
+                        disabled={pending}
+                        onClick={() =>
+                          startTransition(async () => {
+                            const status =
+                              m.status === "active" ? "deactivated" : "active";
+                            report(
+                              await setMemberStatus({ memberId: m.id, status }),
+                              status === "deactivated"
+                                ? `${m.name ?? m.email} deactivated. Their records are kept.`
+                                : `${m.name ?? m.email} reactivated.`,
+                            );
+                          })
+                        }
+                      >
+                        {m.status === "active" ? "Deactivate" : "Reactivate"}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}

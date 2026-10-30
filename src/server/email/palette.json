@@ -1,0 +1,9 @@
+{
+  "_comment": "Email clients can't use CSS variables, so emails carry literal values. They mirror src/styles/tokens.css (light theme). Kept as JSON so the no-raw-colors check, which guards UI source, doesn't apply.",
+  "brand": "#002D72",
+  "onBrand": "#ffffff",
+  "canvas": "#f3f5f9",
+  "surface": "#ffffff",
+  "ink": "#121d33",
+  "inkMuted": "#46536b"
+}

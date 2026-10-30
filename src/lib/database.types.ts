@@ -2406,7 +2406,59 @@ export type Database = {
       };
     };
     Functions: {
+      accept_invitation: {
+        Args: { p_token_hash: string; p_user_id: string };
+        Returns: boolean;
+      };
+      confirm_profile: {
+        Args: { p_full_name: string; p_preferred_name: string };
+        Returns: undefined;
+      };
+      invite_member: {
+        Args: {
+          p_email: string;
+          p_full_name: string;
+          p_positions: Json;
+          p_token_hash: string;
+        };
+        Returns: {
+          expires_at: string;
+          invitation_id: string;
+          member_id: string;
+        }[];
+      };
+      lookup_invitation: {
+        Args: { p_token_hash: string };
+        Returns: {
+          auth_user_id: string;
+          email: string;
+          invitation_id: string;
+          member_id: string;
+          state: string;
+        }[];
+      };
       my_access: { Args: Record<PropertyKey, never>; Returns: Json };
+      public_branding: { Args: Record<PropertyKey, never>; Returns: string };
+      resend_invitation: {
+        Args: { p_invitation_id: string; p_token_hash: string };
+        Returns: {
+          email: string;
+          expires_at: string;
+          invitation_id: string;
+        }[];
+      };
+      revoke_invitation: {
+        Args: { p_invitation_id: string };
+        Returns: undefined;
+      };
+      set_member_status: {
+        Args: {
+          p_member_id: string;
+          p_status: Database["public"]["Enums"]["member_status"];
+        };
+        Returns: undefined;
+      };
+      sign_in_check: { Args: { p_email: string }; Returns: string };
     };
     Enums: {
       audit_action: "insert" | "update" | "delete";
