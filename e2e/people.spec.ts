@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { admin } from "./helpers/supabase";
 
-test("every demo member and committee has a page; chairs and vice chairs are marked", async ({
+test("every demo member and committee is reachable by link; chairs and vice chairs are marked", async ({
   page,
 }) => {
   const db = admin();
@@ -25,19 +25,30 @@ test("every demo member and committee has a page; chairs and vice chairs are mar
   let chairs = 0;
   let viceChairs = 0;
   for (const c of committees!) {
-    await page.goto(`/committees/${c.id}`);
+    await page.getByRole("link", { name: c.name, exact: true }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: c.name }),
     ).toBeVisible();
     const marks = await page.getByTestId("committee-role").allInnerTexts();
     chairs += marks.filter((m) => m === "Chair").length;
     viceChairs += marks.filter((m) => m === "Vice Chair").length;
+    // committee page -> first listed member's profile
+    const first = page.locator('a[href^="/members/"]').first();
+    if (await first.count()) {
+      const name = (await first.innerText()).trim();
+      await first.click();
+      await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    }
+    await page.goto("/committees");
   }
   expect(chairs).toBeGreaterThan(0);
   expect(viceChairs).toBeGreaterThan(0);
 
+  // Every demo member via committees index -> members index -> profile.
   for (const m of members!) {
-    await page.goto(`/members/${m.id}`);
+    await page.goto("/committees");
+    await page.getByRole("link", { name: "All members" }).click();
+    await page.getByRole("link", { name: m.display_name, exact: true }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: m.display_name }),
     ).toBeVisible();

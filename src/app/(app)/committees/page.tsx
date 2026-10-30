@@ -39,6 +39,11 @@ export default function Page() {
   return (
     <>
       <h1 className="font-display text-title font-extrabold">Committees</h1>
+      <p className="mt-2">
+        <Link href="/members" className="text-ink-link underline">
+          All members
+        </Link>
+      </p>
       <Suspense fallback={null}>
         <Committees />
       </Suspense>
