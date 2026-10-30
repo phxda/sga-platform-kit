@@ -9,7 +9,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 0.1 | Confirm open decisions | human | done | | See DECISIONS.md |
 | 0.2 | Scaffold repository and environments | build-haiku-medium | done | 7de3f1d | Needs /opt/homebrew/bin on PATH for supabase |
 | 2.1 | Design direction and key-screen prototypes | build-opus-high | awaiting-approval | 381ba02 | Approval gate |
-| 1.1 | Architecture and schema design | build-opus-xhigh | todo | | |
+| 1.1 | Architecture and schema design | build-opus-xhigh | in-progress | | |
 | 1.2 | Migrations, IDs and changelog | build-sonnet-medium | todo | | |
 | 1.3 | Roles, permissions and Row-Level Security | build-opus-xhigh | todo | | |
 | 1.4 | Invitations and accounts | build-sonnet-medium | todo | | |
@@ -63,3 +63,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 0.2 · done, verify + e2e pass (7de3f1d)
 2026-10-30 · 2.1 · dispatched to build-opus-high
 2026-10-30 · 2.1 · built, verify + e2e pass (381ba02); awaiting SGA approval
+2026-10-30 · 1.1 · dispatched to build-opus-xhigh
