@@ -26,7 +26,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 3.6 | Initiative create, edit and abandon | build-sonnet-high | done | 927a5d4 | /initiatives/[ref] is a placeholder for 3.7 (keep AbandonButton and /edit route) |
 | 3.7 | Initiative page | build-opus-high | done | 00fc0c0 | Flake seen once: invitations.spec.ts:307 duplicate role=alert on /sign-in (strict mode). Blockers not audited |
 | 3.8 | Initiative views | build-sonnet-high | done | ffc9224 | All-initiatives scope offered to Leadership, Executive, Viewer. Only first discontinued status accepts kanban drops. Lists cap at 500 rows |
-| 3.9 | Communications log | build-sonnet-high | todo | | |
+| 3.9 | Communications log | build-sonnet-high | done | ec79fd4 | Quick-log sheet offered from New menu, lists and record pages. 3.12 panel not yet built |
 | 3.10 | Decisions and documents | build-sonnet-medium | todo | | |
 | 3.11 | Communication timelines | build-sonnet-medium | todo | | |
 | 3.12 | "Before you reach out" panel | build-sonnet-high | todo | | |
@@ -100,3 +100,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 3.7 · done, verify + e2e (57) pass (00fc0c0)
 2026-10-30 · 3.8 · dispatched to build-sonnet-high
 2026-10-30 · 3.8 · done, verify + e2e (66) pass (ffc9224); paused at SGA request before 3.9
+2026-10-30 · 3.9 · dispatched to build-sonnet-high
+2026-10-30 · 3.9 · done, verify + e2e (74) pass (ec79fd4)
