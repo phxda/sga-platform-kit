@@ -2,7 +2,7 @@
 -- deactivate, confirm_profile, sign_in_check, and the service-role redeem functions.
 begin;
 \ir fixtures/rls.psql
-select plan(66);
+select plan(70);
 
 create function tests.hash(p_seed text) returns text language sql immutable as
 $$ select encode(sha256(convert_to(p_seed, 'utf8')), 'hex') $$;
@@ -36,6 +36,24 @@ select is(
   (select count(*) from public.member_positions mp join public.members m on m.id = mp.member_id
    where m.email = 'new.person@example.edu' and m.status = 'active'), 0::bigint,
   'an invited member is not active, so their positions grant nothing');
+
+-- Re-inviting after expiry replaces the positions picked the first time.
+update public.invitations set expires_at = now() - interval '1 day' where email = 'new.person@example.edu';
+select tests.act_as('leadership');
+select lives_ok(
+  format($$select * from public.invite_member('new.person@example.edu', null,
+    jsonb_build_array(jsonb_build_object('positionId', %L)), %L)$$, tests.id('position:treasurer'), tests.hash('t1b')),
+  'a wrong position is fixed by re-inviting');
+select tests.act_as_owner();
+select is((select count(*) from public.member_positions mp join public.members m on m.id = mp.member_id
+  where m.email = 'new.person@example.edu' and mp.ended_at is null), 1::bigint,
+  're-invite leaves exactly one current position');
+select is((select mp.position_id from public.member_positions mp join public.members m on m.id = mp.member_id
+  where m.email = 'new.person@example.edu' and mp.ended_at is null), tests.id('position:treasurer'),
+  'and it is the newly chosen one, not the first');
+select is((select count(*) from public.member_positions mp join public.members m on m.id = mp.member_id
+  where m.email = 'new.person@example.edu' and mp.position_id = tests.id('position:caucus') and mp.ended_at is not null),
+  1::bigint, 'the first choice was ended, not deleted');
 
 -- Class senator and chair carry their scope.
 select tests.act_as('leadership');
@@ -178,7 +196,7 @@ select tests.act_as('leadership');
 select lives_ok(format($$select public.set_member_status(%L, 'deactivated')$$,
   (select id from public.members where email = 'new.person@example.edu')), 'an invited member can be deactivated');
 select tests.act_as_owner();
-select ok((select revoked_at is not null from public.invitations where email = 'new.person@example.edu'),
+select ok((select bool_and(revoked_at is not null) from public.invitations where email = 'new.person@example.edu'),
   'which revokes the open invitation');
 
 -- confirm_profile ------------------------------------------------------------------------------

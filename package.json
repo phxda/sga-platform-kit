@@ -22,6 +22,7 @@
     "db:reset": "supabase db reset",
     "db:seed": "docker exec -i supabase_db_sga-platform-kit psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q < supabase/seed/seed.sql",
     "db:seed:demo": "docker exec -i supabase_db_sga-platform-kit psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q < supabase/seed/demo.sql",
+    "test:seed": "node scripts/test-seed.mjs",
     "db:types": "supabase gen types typescript --local | prettier --stdin-filepath src/lib/database.types.ts > src/lib/database.types.ts"
   },
   "dependencies": {

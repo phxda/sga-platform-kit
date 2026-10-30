@@ -51,6 +51,53 @@ async function freshPage(browser: Browser) {
   return context.newPage();
 }
 
+test("re-inviting after expiry replaces the first positions", async ({
+  page,
+  browser,
+}) => {
+  await newAdmin(page);
+  const invitee = `${unique("reinvite")}@e2e.example.edu`;
+
+  // First invitation with the wrong position, then it expires.
+  await page.getByLabel("Email", { exact: true }).fill(invitee);
+  await page.getByLabel("E2E Advisor", { exact: true }).check();
+  await page.getByRole("button", { name: "Send invitation" }).click();
+  await expect(page.getByTestId("notice")).toContainText(
+    `Invitation sent to ${invitee}.`,
+  );
+  const { error } = await admin()
+    .from("invitations")
+    .update({ expires_at: new Date(Date.now() - 86_400_000).toISOString() })
+    .eq("email", invitee);
+  expect(error).toBeNull();
+
+  // Leadership fixes it by inviting again with the right position.
+  await page.goto("/settings/members");
+  await page.getByLabel("Email", { exact: true }).fill(invitee);
+  await page.getByLabel("E2E Class of YYYY Senator", { exact: true }).check();
+  await page
+    .getByLabel("Class year for E2E Class of YYYY Senator")
+    .fill("2027");
+  await page.getByRole("button", { name: "Send invitation" }).click();
+  await expect(page.getByTestId("notice")).toContainText(
+    `Invitation sent to ${invitee}.`,
+  );
+  const link = await page.getByTestId("dev-invite-link").getAttribute("href");
+
+  const guest = await freshPage(browser);
+  await guest.goto(link!);
+  await guest.getByRole("button", { name: "Accept invitation" }).click();
+  await expect(guest).toHaveURL(/\/welcome/);
+  await guest.getByLabel("Full name").fill("Rhea Reinvited");
+  await guest.getByRole("button", { name: "Confirm and continue" }).click();
+  await expect(guest).toHaveURL(/\/account/);
+  await expect(guest.getByTestId("positions")).toContainText(
+    "E2E Class of 2027 Senator",
+  );
+  await expect(guest.getByTestId("positions")).not.toContainText("E2E Advisor");
+  await expect(guest.getByTestId("tiers")).not.toContainText("Viewer");
+});
+
 test("invite, accept and land with exactly the positions' access", async ({
   page,
   browser,

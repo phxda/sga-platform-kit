@@ -29,6 +29,7 @@ Next.js App Router, TypeScript strict, pnpm. Supabase (Postgres with RLS, Auth, 
 - `pnpm dev` — app at http://localhost:3000
 - `pnpm verify` — lint, typecheck, unit tests, database tests. Must pass before every commit.
 - `pnpm test:e2e` — Playwright
+- `pnpm test:seed` — runs both seeds twice against the local database, compares row counts, and asserts every dashboard metric has non-zero demo data (not part of `verify`, which needs an empty catalog)
 - `pnpm db:reset` / `pnpm db:seed` / `pnpm db:seed:demo` / `pnpm db:types`
 
 ## Conventions

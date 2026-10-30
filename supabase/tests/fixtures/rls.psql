@@ -143,6 +143,9 @@ declare
 begin
   perform tests.act_as(p_key);
   reset role;
+  -- A trusted caller (the job, service role) that still knows who it acts for.
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', tests.id('user:' || p_key), 'role', 'service_role')::text, true);
   v_result := tests.can(p_sql);
   perform tests.act_as_owner();
   return v_result;

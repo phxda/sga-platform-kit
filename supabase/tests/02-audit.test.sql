@@ -15,6 +15,9 @@ values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000
 insert into public.members (user_id, email, full_name, status, activated_at)
 values ('00000000-0000-0000-0000-0000000000a1', 'actor@example.com', 'Alex Actor', 'active', now());
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+-- The audit actor comes from the JWT; the service role is trusted by the abandon guard, so the
+-- outcome rule below is what these checks reach.
+select set_config('request.jwt.claim.role', 'service_role', true);
 
 insert into public.initiatives (title, description, category_id, status_id, target_date)
 select 'Audited', 'd', (select id from public.categories where label = 'Test Category'),

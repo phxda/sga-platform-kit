@@ -3,7 +3,7 @@
 -- that follow their record, and files that follow their document.
 begin;
 \ir fixtures/rls.psql
-select plan(69);
+select plan(72);
 
 -- Directory -------------------------------------------------------------------------------------
 
@@ -190,6 +190,16 @@ select ok(not tests.can_as('senator', format($$delete from storage.objects where
   'another member cannot delete it, even though they can read it');
 select ok(tests.can_as('leadership', format($$delete from storage.objects where name like '%s/%%'$$, tests.id('doc_other'))),
   'Leadership can');
+
+-- Once attached to a record, a file is kept: only Leadership deletes or replaces it.
+select ok(not tests.can_as('other', format($$delete from storage.objects where name like '%s/%%'$$, tests.id('doc_other'))),
+  'the uploader cannot delete the file of a document attached to a record');
+select ok(not tests.can_as('other', format($$update storage.objects set metadata = '{"v": 3}' where name like '%s/%%'$$, tests.id('doc_other'))),
+  'nor replace it');
+insert into public.record_links (a_type, a_id, b_type, b_id, created_by)
+  values ('initiative', tests.id('ini_other'), 'document', tests.id('doc_private'), tests.id('member:other'));
+select ok(not tests.can_as('other', format($$delete from storage.objects where name like '%s/%%'$$, tests.id('doc_private'))),
+  'attaching a document locks its file for the uploader');
 
 -- Storage: branding bucket (D8) --------------------------------------------------------------------
 

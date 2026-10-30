@@ -15,21 +15,49 @@
 --
 -- Names are invented. Contact emails use example.test, which is reserved. Dates are set
 -- explicitly on every row (seeds run as postgres and may supply backdated system columns).
--- The "current" term is Fall 2026, so the default dashboard period has data.
+-- Every date is relative to the day the seed runs: it was written for 30 October 2026, and
+-- pg_temp.ts / pg_temp.dt move each literal by the days between then and today, so open work
+-- stays overdue or due soon and "closed in period" stays non-zero whenever you load it.
+-- Rows already present keep the dates they were first loaded with (re-run after db reset to
+-- refresh).
 
 begin;
+
+create function pg_temp.ts(p_literal text) returns timestamptz language sql stable as
+$$ select p_literal::timestamptz + (current_date - date '2026-10-30') * interval '1 day' $$;
+create function pg_temp.dt(p_literal text) returns date language sql stable as
+$$ select p_literal::date + (current_date - date '2026-10-30') $$;
 
 -- ---------------------------------------------------------------------------------------
 -- 1. Terms (default reporting period is the term containing today)
 -- ---------------------------------------------------------------------------------------
 
-insert into public.terms (name, starts_on, ends_on)
-select v.name, v.starts_on, v.ends_on
+-- Two demo terms placed around today, so the default period (the term containing today) always
+-- has data. Rows have fixed ids; each run moves them to stay current (moved out of the way
+-- first, because terms may not overlap), and names follow the dates.
+-- Terms from the first version of this seed (fixed dates) make way for the relative ones.
+delete from public.terms where name in ('Spring 2026', 'Fall 2026');
+
+insert into public.terms (id, name, starts_on, ends_on)
+values
+  (md5('demo-term:previous')::uuid, 'Demo previous term', date '2000-01-01', date '2000-04-01'),
+  (md5('demo-term:current')::uuid, 'Demo current term', date '2000-06-01', date '2000-09-01')
+on conflict (id) do nothing;
+
+update public.terms
+  set starts_on = date '2100-01-01' + (case when id = md5('demo-term:current')::uuid then 1000 else 0 end),
+      ends_on = date '2100-04-01' + (case when id = md5('demo-term:current')::uuid then 1000 else 0 end)
+  where id in (md5('demo-term:previous')::uuid, md5('demo-term:current')::uuid);
+
+update public.terms t
+  set starts_on = v.starts_on, ends_on = v.ends_on,
+      name = case when extract(month from v.starts_on) >= 7 then 'Fall ' else 'Spring ' end
+             || extract(year from v.starts_on)::int || ' (demo)'
 from (values
-  ('Spring 2026', date '2026-01-12', date '2026-05-08'),
-  ('Fall 2026', date '2026-08-24', date '2026-12-18')
-) as v(name, starts_on, ends_on)
-where not exists (select 1 from public.terms t where t.name = v.name);
+  (md5('demo-term:previous')::uuid, current_date - 291, current_date - 175),
+  (md5('demo-term:current')::uuid, current_date - 67, current_date + 49)
+) as v(id, starts_on, ends_on)
+where t.id = v.id;
 
 -- ---------------------------------------------------------------------------------------
 -- 2. People: 14 active demo members (one per position) and one invitation
@@ -48,21 +76,21 @@ select
   v.committee_name,
   v.class_year
 from (values
-  (1, 'seed.president@demo.sga.test', 'Avery Quinn', 'active', timestamptz '2026-08-17 10:00:00-04', 'President', null::text, null::int),
-  (2, 'seed.vp@demo.sga.test', 'Jordan Reyes', 'active', timestamptz '2026-08-17 10:05:00-04', 'Vice President (Exec VP)', null, null),
-  (3, 'seed.pots@demo.sga.test', 'Sam Okafor', 'active', timestamptz '2026-08-17 10:10:00-04', 'President of the Senate (POTS)', null, null),
-  (4, 'seed.treasurer@demo.sga.test', 'Lena Park', 'active', timestamptz '2026-08-24 09:00:00-04', 'Treasurer', null, null),
-  (5, 'seed.comms@demo.sga.test', 'Eli Marsh', 'active', timestamptz '2026-08-24 09:05:00-04', 'Director of Communications', null, null),
-  (6, 'seed.chair.academic@demo.sga.test', 'Noor Haddad', 'active', timestamptz '2026-08-24 09:10:00-04', 'Committee Chair', 'Academic Affairs', null),
-  (7, 'seed.vicechair.services@demo.sga.test', 'Caleb Brooks', 'active', timestamptz '2026-08-24 09:15:00-04', 'Committee Vice Chair', 'Student Services', null),
-  (8, 'seed.chair.finance@demo.sga.test', 'Rosa Delgado', 'active', timestamptz '2026-08-24 09:20:00-04', 'Committee Chair', 'Finance', null),
-  (9, 'seed.chair.civic@demo.sga.test', 'Tomas Berg', 'active', timestamptz '2026-08-24 09:25:00-04', 'Committee Chair', 'Civic Engagement', null),
-  (10, 'seed.senator.class@demo.sga.test', 'Tessa Lindqvist', 'active', timestamptz '2026-08-24 09:30:00-04', 'Class of YYYY Senator', null, 2028),
-  (11, 'seed.senator.ksas@demo.sga.test', 'Marcus Bell', 'active', timestamptz '2026-08-24 09:35:00-04', 'KSAS Senator', null, null),
-  (12, 'seed.senator.rso@demo.sga.test', 'Yuki Tanaka', 'active', timestamptz '2026-08-24 09:40:00-04', 'RSO Senator', null, null),
-  (13, 'seed.advisor@demo.sga.test', 'Helen Ward', 'active', timestamptz '2026-08-24 09:45:00-04', 'SGA Advisor', null, null),
-  (14, 'seed.leed@demo.sga.test', 'Grant Osei', 'active', timestamptz '2026-08-24 09:50:00-04', 'LEED Director', null, null),
-  (15, 'seed.invitee@demo.sga.test', 'Dana Whitfield', 'invited', timestamptz '2026-10-20 09:00:00-04', 'Caucus Senator', null, null)
+  (1, 'seed.president@demo.sga.test', 'Avery Quinn', 'active', pg_temp.ts('2026-08-17 10:00:00-04'), 'President', null::text, null::int),
+  (2, 'seed.vp@demo.sga.test', 'Jordan Reyes', 'active', pg_temp.ts('2026-08-17 10:05:00-04'), 'Vice President (Exec VP)', null, null),
+  (3, 'seed.pots@demo.sga.test', 'Sam Okafor', 'active', pg_temp.ts('2026-08-17 10:10:00-04'), 'President of the Senate (POTS)', null, null),
+  (4, 'seed.treasurer@demo.sga.test', 'Lena Park', 'active', pg_temp.ts('2026-08-24 09:00:00-04'), 'Treasurer', null, null),
+  (5, 'seed.comms@demo.sga.test', 'Eli Marsh', 'active', pg_temp.ts('2026-08-24 09:05:00-04'), 'Director of Communications', null, null),
+  (6, 'seed.chair.academic@demo.sga.test', 'Noor Haddad', 'active', pg_temp.ts('2026-08-24 09:10:00-04'), 'Committee Chair', 'Academic Affairs', null),
+  (7, 'seed.vicechair.services@demo.sga.test', 'Caleb Brooks', 'active', pg_temp.ts('2026-08-24 09:15:00-04'), 'Committee Vice Chair', 'Student Services', null),
+  (8, 'seed.chair.finance@demo.sga.test', 'Rosa Delgado', 'active', pg_temp.ts('2026-08-24 09:20:00-04'), 'Committee Chair', 'Finance', null),
+  (9, 'seed.chair.civic@demo.sga.test', 'Tomas Berg', 'active', pg_temp.ts('2026-08-24 09:25:00-04'), 'Committee Chair', 'Civic Engagement', null),
+  (10, 'seed.senator.class@demo.sga.test', 'Tessa Lindqvist', 'active', pg_temp.ts('2026-08-24 09:30:00-04'), 'Class of YYYY Senator', null, 2028),
+  (11, 'seed.senator.ksas@demo.sga.test', 'Marcus Bell', 'active', pg_temp.ts('2026-08-24 09:35:00-04'), 'KSAS Senator', null, null),
+  (12, 'seed.senator.rso@demo.sga.test', 'Yuki Tanaka', 'active', pg_temp.ts('2026-08-24 09:40:00-04'), 'RSO Senator', null, null),
+  (13, 'seed.advisor@demo.sga.test', 'Helen Ward', 'active', pg_temp.ts('2026-08-24 09:45:00-04'), 'SGA Advisor', null, null),
+  (14, 'seed.leed@demo.sga.test', 'Grant Osei', 'active', pg_temp.ts('2026-08-24 09:50:00-04'), 'LEED Director', null, null),
+  (15, 'seed.invitee@demo.sga.test', 'Dana Whitfield', 'invited', pg_temp.ts('2026-10-20 09:00:00-04'), 'Caucus Senator', null, null)
 ) as v(k, email, full_name, status, created_at, position_name, committee_name, class_year);
 
 -- Auth accounts for the active members, so the dev shortcut can start a session (it mints a
@@ -106,7 +134,7 @@ on conflict do nothing;
 
 insert into public.invitations (id, member_id, email, token_hash, expires_at, last_sent_at, send_count, created_at)
 select md5('demo-inv:' || p.k)::uuid, p.member_id, p.email, md5('demo-invitation-token'),
-  timestamptz '2026-11-13 00:00:00-05', p.created_at, 1, p.created_at
+  pg_temp.ts('2026-11-13 00:00:00-05'), p.created_at, 1, p.created_at
 from demo_people p
 where p.status = 'invited'
 on conflict do nothing;
@@ -119,8 +147,8 @@ insert into public.departments (id, name, kind, subject_areas, description, loca
 select md5('demo-dep:' || d.o)::uuid, d.name, d.kind::public.department_kind,
   array[(array['Dining', 'Health', 'Academics', 'Housing', 'Safety', 'Finance', 'Sustainability', 'Events', 'Advocacy', 'Transit'])[(d.o % 10) + 1]],
   'Demo record for planning and outreach.', 'Demo location',
-  timestamptz '2026-01-15 09:00:00-05' + make_interval(days => d.o::int),
-  timestamptz '2026-01-15 09:00:00-05' + make_interval(days => d.o::int)
+  pg_temp.ts('2026-01-15 09:00:00-05') + make_interval(days => d.o::int),
+  pg_temp.ts('2026-01-15 09:00:00-05') + make_interval(days => d.o::int)
 from unnest(
   array[
     'Dining Services', 'Office of the Registrar', 'Student Health and Wellness',
@@ -157,8 +185,8 @@ select md5('demo-con:' || c.n)::uuid,
   'Demo office, room ' || (100 + c.n),
   array[(array['Dining', 'Health', 'Academics', 'Housing', 'Safety', 'Finance', 'Sustainability', 'Events', 'Advocacy', 'Transit'])[(c.n % 10) + 1]],
   'Demo contact.',
-  timestamptz '2026-01-20 09:00:00-05' + make_interval(days => c.n),
-  timestamptz '2026-01-20 09:00:00-05' + make_interval(days => c.n)
+  pg_temp.ts('2026-01-20 09:00:00-05') + make_interval(days => c.n),
+  pg_temp.ts('2026-01-20 09:00:00-05') + make_interval(days => c.n)
 from (
   select n,
     (array['Ada', 'Ben', 'Carmen', 'Dev', 'Elena', 'Felix', 'Grace', 'Hiro', 'Isla', 'Jamal',
@@ -175,17 +203,17 @@ on conflict do nothing;
 -- Relationship owners: liaisons for three departments and one contact.
 insert into public.relationship_owners (id, member_id, department_id, contact_id, role_label, assigned_at, created_at)
 values
-  (md5('demo-rel:1')::uuid, md5('demo-mem:11')::uuid, md5('demo-dep:1')::uuid, null, 'Departmental liaison', timestamptz '2026-08-24 09:00:00-04', timestamptz '2026-08-24 09:00:00-04'),
-  (md5('demo-rel:2')::uuid, md5('demo-mem:10')::uuid, md5('demo-dep:2')::uuid, null, 'Departmental liaison', timestamptz '2026-08-24 09:00:00-04', timestamptz '2026-08-24 09:00:00-04'),
-  (md5('demo-rel:3')::uuid, md5('demo-mem:12')::uuid, md5('demo-dep:3')::uuid, null, 'Departmental liaison', timestamptz '2026-08-24 09:00:00-04', timestamptz '2026-08-24 09:00:00-04'),
-  (md5('demo-rel:4')::uuid, md5('demo-mem:6')::uuid, null, md5('demo-con:1')::uuid, 'Contact owner', timestamptz '2026-08-24 09:00:00-04', timestamptz '2026-08-24 09:00:00-04')
+  (md5('demo-rel:1')::uuid, md5('demo-mem:11')::uuid, md5('demo-dep:1')::uuid, null, 'Departmental liaison', pg_temp.ts('2026-08-24 09:00:00-04'), pg_temp.ts('2026-08-24 09:00:00-04')),
+  (md5('demo-rel:2')::uuid, md5('demo-mem:10')::uuid, md5('demo-dep:2')::uuid, null, 'Departmental liaison', pg_temp.ts('2026-08-24 09:00:00-04'), pg_temp.ts('2026-08-24 09:00:00-04')),
+  (md5('demo-rel:3')::uuid, md5('demo-mem:12')::uuid, md5('demo-dep:3')::uuid, null, 'Departmental liaison', pg_temp.ts('2026-08-24 09:00:00-04'), pg_temp.ts('2026-08-24 09:00:00-04')),
+  (md5('demo-rel:4')::uuid, md5('demo-mem:6')::uuid, null, md5('demo-con:1')::uuid, 'Contact owner', pg_temp.ts('2026-08-24 09:00:00-04'), pg_temp.ts('2026-08-24 09:00:00-04'))
 on conflict do nothing;
 
 insert into public.committee_memberships (id, committee_id, member_id, joined_at, created_at)
 select md5('demo-cm:' || x.k)::uuid,
   (select c.id from public.committees c where c.name = x.committee_name),
   md5('demo-mem:' || x.member_key)::uuid,
-  timestamptz '2026-08-24 09:00:00-04', timestamptz '2026-08-24 09:00:00-04'
+  pg_temp.ts('2026-08-24 09:00:00-04'), pg_temp.ts('2026-08-24 09:00:00-04')
 from (values
   (1, 'Student Services', 10),
   (2, 'Academic Affairs', 11),
@@ -207,14 +235,14 @@ select
   s.*,
   case when s.is_closed then s.closed_day_at end as closed_at,
   case when s.is_closed then s.closed_day_at - interval '1 day'
-       when s.n % 4 = 0 then timestamptz '2026-09-18 12:00:00-04'
-       else timestamptz '2026-10-22 12:00:00-04' end as last_update_at
+       when s.n % 4 = 0 then pg_temp.ts('2026-09-18 12:00:00-04')
+       else pg_temp.ts('2026-10-22 12:00:00-04') end as last_update_at
 from (
   select
     b.*,
     b.status_label in ('Completed', 'Abandoned / Discontinued') as is_closed,
     case when b.status_label in ('Completed', 'Abandoned / Discontinued')
-      then timestamptz '2026-09-01 15:00:00-04' + make_interval(days => (b.n * 3) % 50) end as closed_day_at
+      then pg_temp.ts('2026-09-01 15:00:00-04') + make_interval(days => (b.n * 3) % 50) end as closed_day_at
   from (
     select
       n,
@@ -234,7 +262,7 @@ from (
       case when n <= 5 then 'Proposed' when n <= 10 then 'Planned' when n <= 18 then 'In Progress'
            when n <= 24 then 'Requires Attention' when n <= 27 then 'On Hold' when n <= 36 then 'Completed'
            else 'Abandoned / Discontinued' end as status_label,
-      date '2026-02-02' + ((n * 7) % 150) as created_day
+      pg_temp.dt('2026-02-02') + ((n * 7) % 150) as created_day
     from generate_series(1, 40) as n
   ) b
 ) s;
@@ -246,7 +274,7 @@ select
   i.*,
   (i.created_day::text || ' 10:00:00-05')::timestamptz as created_at,
   case when i.n % 3 <> 0 then i.created_day + 14 end as start_date,
-  case when i.n % 5 = 0 then date '2026-10-15' else i.created_day + 180 end as target_date,
+  case when i.n % 5 = 0 then pg_temp.dt('2026-10-15') else i.created_day + 180 end as target_date,
   case when i.status_label = 'Completed' then 'Successful' when i.status_label = 'Abandoned / Discontinued'
        then (case when i.n = 37 then 'Useful outcome despite discontinuing' else 'Not successful' end) end as outcome_label,
   case when i.is_closed then
@@ -353,7 +381,7 @@ from (
     case when n % 5 = 3 then 'Meeting' when n % 5 = 4 then 'Call' else 'Email' end as channel_label,
     case when n % 6 in (0, 1) then 'Awaiting response' when n % 6 = 2 then 'Responded'
          when n % 6 = 3 then 'Follow-up needed' else 'Closed' end as status_label,
-    timestamptz '2026-08-03 09:00:00-04' + make_interval(hours => (n * 53) % 2100) as occurred_at,
+    pg_temp.ts('2026-08-03 09:00:00-04') + make_interval(hours => (n * 53) % 2100) as occurred_at,
     case when n % 4 = 0 then 'Can the office confirm timing before the next meeting?' end as questions
   from generate_series(1, 120) as n
 ) s;
@@ -417,9 +445,9 @@ from (
            'Check with the partner office', 'Update the initiative timeline', 'Book the info table',
            'Collect survey responses', 'Prepare the Senate briefing'])[(n % 8) + 1] as title,
     md5('demo-mem:' || (array[6, 7, 8, 9, 10, 11, 12, 5, 4, 2])[(n % 10) + 1])::uuid as owner_id,
-    case when n <= 10 then date '2026-09-18' + n * 3
-         when n <= 16 then date '2026-11-02' + (n - 11) * 4
-         else date '2026-10-01' + (n - 17) * 2 end as due_date,
+    case when n <= 10 then pg_temp.dt('2026-09-18') + n * 3
+         when n <= 16 then pg_temp.dt('2026-11-02') + (n - 11) * 4
+         else pg_temp.dt('2026-10-01') + (n - 17) * 2 end as due_date,
     case when n <= 16 then 'open' else 'done' end as status,
     case when n % 2 = 0 then md5('demo-ini:' || ((n % 40) + 1))::uuid end as initiative_id,
     case when n % 3 = 0 then md5('demo-com:' || ((n * 5) % 120 + 1))::uuid end as communication_id
@@ -436,20 +464,20 @@ select md5('demo-dec:' || d.n)::uuid, d.title, d.decided_on, d.decided_by, 'Demo
   d.decided_on::timestamp at time zone 'America/New_York',
   d.decided_on::timestamp at time zone 'America/New_York'
 from (values
-  (1, 'Pilot the late-night shuttle extension', date '2026-08-26', 'Senate vote, 18-3'),
-  (2, 'Fund the textbook rental pilot', date '2026-09-02', 'Finance Committee recommendation, adopted'),
-  (3, 'Adopt the allergen label standard', date '2026-09-16', 'Senate vote, 21-1'),
-  (4, 'Pause the bike share study', date '2026-10-07', 'Executive decision'),
-  (5, 'Endorse the study space app', date '2026-10-21', 'Senate vote, 16-4'),
-  (6, 'Approve the club fair redesign', date '2026-10-28', 'Executive decision')
+  (1, 'Pilot the late-night shuttle extension', pg_temp.dt('2026-08-26'), 'Senate vote, 18-3'),
+  (2, 'Fund the textbook rental pilot', pg_temp.dt('2026-09-02'), 'Finance Committee recommendation, adopted'),
+  (3, 'Adopt the allergen label standard', pg_temp.dt('2026-09-16'), 'Senate vote, 21-1'),
+  (4, 'Pause the bike share study', pg_temp.dt('2026-10-07'), 'Executive decision'),
+  (5, 'Endorse the study space app', pg_temp.dt('2026-10-21'), 'Senate vote, 16-4'),
+  (6, 'Approve the club fair redesign', pg_temp.dt('2026-10-28'), 'Executive decision')
 ) as d(n, title, decided_on, decided_by)
 on conflict (id) do nothing;
 
 insert into public.documents (id, title, kind, url, created_at, updated_at)
 values
-  (md5('demo-doc:1')::uuid, 'Partner office proposal (demo link)', 'link', 'https://example.test/demo/proposal', timestamptz '2026-09-10 09:00:00-04', timestamptz '2026-09-10 09:00:00-04'),
-  (md5('demo-doc:2')::uuid, 'Budget estimate (demo link)', 'link', 'https://example.test/demo/budget', timestamptz '2026-09-20 09:00:00-04', timestamptz '2026-09-20 09:00:00-04'),
-  (md5('demo-doc:3')::uuid, 'Accessibility checklist (demo link)', 'link', 'https://example.test/demo/checklist', timestamptz '2026-10-01 09:00:00-04', timestamptz '2026-10-01 09:00:00-04')
+  (md5('demo-doc:1')::uuid, 'Partner office proposal (demo link)', 'link', 'https://example.test/demo/proposal', pg_temp.ts('2026-09-10 09:00:00-04'), pg_temp.ts('2026-09-10 09:00:00-04')),
+  (md5('demo-doc:2')::uuid, 'Budget estimate (demo link)', 'link', 'https://example.test/demo/budget', pg_temp.ts('2026-09-20 09:00:00-04'), pg_temp.ts('2026-09-20 09:00:00-04')),
+  (md5('demo-doc:3')::uuid, 'Accessibility checklist (demo link)', 'link', 'https://example.test/demo/checklist', pg_temp.ts('2026-10-01 09:00:00-04'), pg_temp.ts('2026-10-01 09:00:00-04'))
 on conflict (id) do nothing;
 
 -- Canonical order: initiative < communication < decision < document (record_type enum order).
@@ -462,13 +490,13 @@ on conflict do nothing;
 
 insert into public.record_links (a_type, a_id, b_type, b_id, note, created_at)
 select 'initiative'::public.record_type, md5('demo-ini:' || (d.n * 6))::uuid, 'decision'::public.record_type, md5('demo-dec:' || d.n)::uuid, 'Demo link',
-  timestamptz '2026-09-01 09:00:00-04'
+  pg_temp.ts('2026-09-01 09:00:00-04')
 from generate_series(1, 6) as d(n)
 on conflict do nothing;
 
 insert into public.record_links (a_type, a_id, b_type, b_id, note, created_at)
 select 'initiative'::public.record_type, md5('demo-ini:' || l.ini)::uuid, 'document'::public.record_type, md5('demo-doc:' || l.doc)::uuid, 'Demo link',
-  timestamptz '2026-09-10 09:00:00-04'
+  pg_temp.ts('2026-09-10 09:00:00-04')
 from (values (28, 1), (12, 2), (19, 3)) as l(ini, doc)
 on conflict do nothing;
 

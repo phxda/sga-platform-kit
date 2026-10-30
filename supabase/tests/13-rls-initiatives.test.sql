@@ -3,7 +3,7 @@
 -- originator guard (SG009), owners, progress updates, blockers and update requests.
 begin;
 \ir fixtures/rls.psql
-select plan(61);
+select plan(63);
 
 -- Create (D2) ------------------------------------------------------------------------------
 
@@ -127,6 +127,21 @@ select throws_ok($$select tests.run_as('senator', $q$update public.initiatives s
 select lives_ok($$update public.initiatives set status_id = tests.id('status:abandoned'), outcome_id = tests.id('outcome:useful'),
   outcome_explanation = 'Imported' where id = tests.id('ini_led:viewer')$$,
   'postgres (seeds, imports, security definer RPCs) is not blocked by the guard');
+
+-- A security definer function runs as postgres but for the signed-in caller: the guard must
+-- still see the caller (task 1.R), whether it updates or inserts.
+create function tests.definer_abandon(p_id uuid) returns void language plpgsql security definer
+set search_path = '' as $$
+begin
+  update public.initiatives set status_id = tests.id('status:abandoned'), outcome_id = tests.id('outcome:useful'),
+    outcome_explanation = 'Via definer' where id = p_id;
+end
+$$;
+grant execute on function tests.definer_abandon(uuid) to authenticated;
+select throws_ok($$select tests.run_as('senator', $q$select tests.definer_abandon(tests.id('ini_ss'))$q$)$$,
+  'SG008', null, 'a security definer function cannot abandon for a non-owner Senator');
+select lives_ok($$select tests.run_as('leadership', $q$select tests.definer_abandon(tests.id('ini_ss'))$q$)$$,
+  'but the same function works for Leadership');
 
 -- Originator guard (SG009) ------------------------------------------------------------------------
 
