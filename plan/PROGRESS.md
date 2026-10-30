@@ -8,7 +8,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 |---|---|---|---|---|---|
 | 0.1 | Confirm open decisions | human | done | | See DECISIONS.md |
 | 0.2 | Scaffold repository and environments | build-haiku-medium | done | 7de3f1d | Needs /opt/homebrew/bin on PATH for supabase |
-| 2.1 | Design direction and key-screen prototypes | build-opus-high | awaiting-approval | b1d08f9 | Approval gate |
+| 2.1 | Design direction and key-screen prototypes | build-opus-high | done | b1d08f9 | Approval gate |
 | 1.1 | Architecture and schema design | build-opus-xhigh | done | 5816483 | |
 | 1.2 | Migrations, IDs and changelog | build-sonnet-medium | done | ace8acd | |
 | 1.3 | Roles, permissions and Row-Level Security | build-opus-xhigh | done | fb55cf9 | 3.10: confirm Storage uploads work; map SG008/SG009 in db-errors.ts |
@@ -77,3 +77,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 1.R · review: 0 must-fix, 5 should-fix fixed, verify + e2e + seed check pass (82f21ae); tagged phase-1-done
 2026-10-30 · 2.1 · SGA feedback (American date format); dispatched revision to build-opus-high
 2026-10-30 · 2.1 · revision done (American dates, src/lib/dates.ts), verify + e2e pass (b1d08f9); still awaiting approval
+2026-10-30 · 2.1 · approved by SGA, done
