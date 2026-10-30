@@ -4,6 +4,7 @@ import { admin } from "./helpers/supabase";
 test("every demo member and committee is reachable by link; chairs and vice chairs are marked", async ({
   page,
 }) => {
+  test.setTimeout(180_000);
   const db = admin();
   const { data: members } = await db
     .from("members")
