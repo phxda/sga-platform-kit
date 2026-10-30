@@ -18,7 +18,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 2.2 | Component library | build-sonnet-medium | done | b28ff78 | |
 | 2.3 | App shell and navigation | build-sonnet-medium | done | 3fa6435 | |
 | 2.4 | Form engine | build-sonnet-medium | done | a0451b5 | 1 retry (draft lost on fast failed save) |
-| 3.1 | Custom fields and configurable lists engine | build-opus-high | todo | | |
+| 3.1 | Custom fields and configurable lists engine | build-opus-high | done | 2990184 | Demo ids are not RFC 4122: use z.guid() not z.uuid() in schemas (3.6+) |
 | 3.2 | Members and committees | build-sonnet-low | todo | | |
 | 3.3 | Contacts and Departments directory | build-sonnet-medium | todo | | |
 | 3.4 | Record linking and entity picker | build-sonnet-medium | todo | | |
@@ -84,3 +84,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 2.3 · done, verify + e2e (42) pass (3fa6435)
 2026-10-30 · 2.4 · dispatched to build-sonnet-medium
 2026-10-30 · 2.4 · done after 1 retry, verify passes (a0451b5)
+2026-10-30 · 3.1 · dispatched to build-opus-high
+2026-10-30 · 3.1 · done, verify + e2e (43) pass (2990184)
