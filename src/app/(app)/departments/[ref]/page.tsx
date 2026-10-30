@@ -14,6 +14,7 @@ import {
   NotesPanel,
   OutstandingItems,
 } from "@/components/directory/related-sections";
+import { LinkedRecords } from "@/components/links/linked-records";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelHeading } from "@/components/ui/panel";
@@ -24,6 +25,7 @@ import { can } from "@/lib/permissions";
 import { DEPARTMENT_KIND_LABELS } from "@/lib/schemas/directory";
 import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { getDepartmentPage } from "@/server/queries/directory";
+import { getLinkedRecords } from "@/server/queries/links";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 
 export const metadata: Metadata = { title: "Department · SGA Platform" };
@@ -56,6 +58,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     getMemberDirectory(),
   ]);
   if (!page) notFound();
+  const linked = await getLinkedRecords("department", page.department.id);
   const { department: d, parent } = page;
   const canEdit = can(access, "log_records");
 
@@ -238,6 +241,11 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
           )}
           <NotesPanel notes={d.notes} />
           <LinkedDocuments items={page.documents} />
+          <LinkedRecords
+            self={{ type: "department", id: page.department.id }}
+            items={linked}
+            canLink={canEdit}
+          />
         </div>
         <div className="flex flex-col gap-5">
           <OutstandingItems
