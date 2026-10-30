@@ -208,6 +208,8 @@ export function RecordForm<In extends DraftValues, Out, T>({
       setFormError(first ?? "Check the highlighted fields.");
       return;
     }
+    // Store the draft now, so a failed save never loses what was typed.
+    if (dirty) writeDraft(key, values);
     setSaving(true);
     onOptimistic?.(parsed.data);
     const result = await onSave(parsed.data);
