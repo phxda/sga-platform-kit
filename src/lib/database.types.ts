@@ -2406,7 +2406,7 @@ export type Database = {
       };
     };
     Functions: {
-      [_ in never]: never;
+      my_access: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
       audit_action: "insert" | "update" | "delete";

@@ -1,0 +1,451 @@
+-- Shared fixture for the task 1.3 permission tests. Each 1N-*.test.sql file includes it
+-- with `\ir fixtures/rls.psql` inside its own transaction, so everything here (including
+-- the tests schema) is rolled back with the test. The .psql extension keeps pg_prove from
+-- running it as a test of its own.
+--
+-- Actors: one active member per tier, keyed by the tier name (viewer, executive, senator,
+-- committee_lead, leadership), plus:
+--   other        a Senator who owns "someone else's" records
+--   lead_ss      Committee Vice Chair of Student Services (a second Committee Lead)
+--   multi        SGA Advisor + Class of 2028 Senator (union of positions, D1)
+--   invited      invited, not accepted, holds President; has an auth user (a JWT)
+--   deactivated  deactivated, holds President; has an auth user (a JWT)
+--   nopos        active, no positions
+--
+-- Helpers (schema tests):
+--   tests.id(key)              fixture id; raises when the key is missing, so a typo can
+--                              never make a "cannot" test pass vacuously
+--   tests.act_as(key)          become that member (role authenticated + JWT), or 'anon'
+--   tests.act_as_owner()       back to postgres with no JWT
+--   tests.actor()              the key of the current actor ('' as owner)
+--   tests.can(sql)             run sql as the current role and roll it back; true when it
+--                              touched or returned at least one row. 0 rows, 42501 (RLS or
+--                              grants), SG008 and SG009 mean "no"; any other error raises.
+--   tests.can_as(key, sql)     act_as(key), can(sql), act_as_owner()
+--   tests.owner_can(key, sql)  can(sql) as postgres (bypassing RLS) with key's JWT: the
+--                              control proving a "no" isn't vacuous
+--   tests.run_as(key, sql)     run sql as key, letting errors through (for throws_ok)
+--   tests.count_as(key, sql)   the bigint sql returns, run as key
+
+create schema tests;
+grant usage on schema tests to authenticated, anon;
+
+create table tests.ids (key text primary key, id uuid not null);
+grant select on tests.ids to authenticated, anon;
+
+create function tests.id(p_key text)
+returns uuid
+language plpgsql stable
+as $$
+declare
+  v_id uuid;
+begin
+  select i.id into v_id from tests.ids i where i.key = p_key;
+  if v_id is null then
+    raise exception 'test fixture "%" is missing', p_key;
+  end if;
+  return v_id;
+end
+$$;
+
+create function tests.put(p_key text, p_id uuid)
+returns uuid
+language sql
+as $$
+  insert into tests.ids (key, id) values (p_key, p_id) returning id
+$$;
+
+create function tests.actor()
+returns text
+language sql stable
+as $$
+  select coalesce(current_setting('tests.actor', true), '')
+$$;
+
+create function tests.act_as(p_key text)
+returns void
+language plpgsql
+as $$
+declare
+  v_user uuid;
+begin
+  if p_key = 'anon' then
+    perform set_config('tests.actor', 'anon', true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    perform set_config('request.jwt.claims', '{"role": "anon"}', true);
+    perform set_config('role', 'anon', true);
+    return;
+  end if;
+  v_user := tests.id('user:' || p_key);
+  perform set_config('tests.actor', p_key, true);
+  perform set_config('request.jwt.claim.sub', v_user::text, true);
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', v_user, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end
+$$;
+
+create function tests.act_as_owner()
+returns void
+language plpgsql
+as $$
+begin
+  reset role;
+  perform set_config('tests.actor', '', true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '', true);
+end
+$$;
+
+create function tests.can(p_sql text)
+returns boolean
+language plpgsql
+as $$
+declare
+  v_rows bigint;
+begin
+  begin
+    execute p_sql;
+    get diagnostics v_rows = row_count;
+    -- Always undo the statement, so each check starts from the same fixture.
+    raise exception using errcode = 'TT001', message = v_rows::text;
+  exception
+    when sqlstate 'TT001' then
+      return sqlerrm::bigint > 0;
+    when insufficient_privilege or sqlstate 'SG008' or sqlstate 'SG009' then
+      return false;
+  end;
+end
+$$;
+
+create function tests.can_as(p_key text, p_sql text)
+returns boolean
+language plpgsql
+as $$
+declare
+  v_result boolean;
+begin
+  perform tests.act_as(p_key);
+  v_result := tests.can(p_sql);
+  perform tests.act_as_owner();
+  return v_result;
+end
+$$;
+
+create function tests.owner_can(p_key text, p_sql text)
+returns boolean
+language plpgsql
+as $$
+declare
+  v_result boolean;
+begin
+  perform tests.act_as(p_key);
+  reset role;
+  v_result := tests.can(p_sql);
+  perform tests.act_as_owner();
+  return v_result;
+end
+$$;
+
+-- Run sql as the member without catching anything, for throws_ok. An error rolls back the
+-- surrounding subtransaction, and with it the role and JWT settings.
+create function tests.run_as(p_key text, p_sql text)
+returns void
+language plpgsql
+as $$
+begin
+  perform tests.act_as(p_key);
+  execute p_sql;
+  perform tests.act_as_owner();
+end
+$$;
+
+create function tests.count_as(p_key text, p_sql text)
+returns bigint
+language plpgsql
+as $$
+declare
+  v_count bigint;
+begin
+  perform tests.act_as(p_key);
+  execute p_sql into v_count;
+  perform tests.act_as_owner();
+  return v_count;
+end
+$$;
+
+-- An auth user and a member row; registers member:<key> and user:<key>.
+create function tests.add_member(p_key text, p_status public.member_status default 'active')
+returns uuid
+language plpgsql
+as $$
+declare
+  v_user uuid := gen_random_uuid();
+  v_member uuid;
+begin
+  insert into auth.users (id, instance_id, aud, role, email)
+  values (v_user, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+          p_key || '@rls.test');
+  insert into public.members (user_id, email, full_name, status, activated_at, deactivated_at)
+  values (v_user, p_key || '@rls.test', initcap(replace(p_key, '_', ' ')), p_status,
+          case when p_status <> 'invited' then now() end,
+          case when p_status = 'deactivated' then now() end)
+  returning id into v_member;
+  perform tests.put('user:' || p_key, v_user);
+  return tests.put('member:' || p_key, v_member);
+end
+$$;
+
+-- A current position assignment; registers assignment:<member key> (the latest one).
+create function tests.assign(p_member text, p_position text, p_committee text default null,
+                             p_class_year smallint default null)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.member_positions (member_id, position_id, committee_id, class_year)
+  values (tests.id('member:' || p_member), tests.id('position:' || p_position),
+          case when p_committee is not null then tests.id('committee:' || p_committee) end, p_class_year)
+  returning id into v_id;
+  delete from tests.ids where key = 'assignment:' || p_member;
+  return tests.put('assignment:' || p_member, v_id);
+end
+$$;
+
+-- An initiative with one member lead; the originator also created it.
+create function tests.add_initiative(p_key text, p_originator text, p_lead text,
+                                     p_category text default 'other')
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  insert into public.initiatives (title, description, originating_member_id, created_by, category_id,
+                                  status_id, target_date)
+  values ('Initiative ' || p_key, 'Objectives of ' || p_key, tests.id('member:' || p_originator),
+          tests.id('member:' || p_originator), tests.id('category:' || p_category),
+          tests.id('status:proposed'), current_date + 60)
+  returning id into v_id;
+  if p_lead is not null then
+    insert into public.initiative_owners (initiative_id, role, member_id)
+    values (v_id, 'lead', tests.id('member:' || p_lead));
+  end if;
+  return tests.put(p_key, v_id);
+end
+$$;
+
+-- The fixture data. One DO block, so building it prints nothing into the TAP stream.
+do $fixture$
+declare
+  v_tiers constant text[] := array['viewer', 'executive', 'senator', 'committee_lead', 'leadership'];
+  v_key text;
+  v_id uuid;
+  v_vis public.notebook_visibility;
+begin
+  -- Committees, lists and settings ----------------------------------------------------
+
+  insert into public.committees (name, slug, kind) values ('Academic Affairs', 'academic-affairs', 'standing')
+    returning id into v_id;
+  perform tests.put('committee:aa', v_id);
+  insert into public.committees (name, slug, kind) values ('Student Services', 'student-services', 'standing')
+    returning id into v_id;
+  perform tests.put('committee:ss', v_id);
+  insert into public.committees (name, slug, kind) values ('Executive', 'executive', 'executive')
+    returning id into v_id;
+  perform tests.put('committee:exec', v_id);
+
+  insert into public.categories (label, committee_id) values ('Academic Affairs', tests.id('committee:aa'))
+    returning id into v_id;
+  perform tests.put('category:aa', v_id);
+  insert into public.categories (label, committee_id) values ('Student Services', tests.id('committee:ss'))
+    returning id into v_id;
+  perform tests.put('category:ss', v_id);
+  insert into public.categories (label) values ('Other') returning id into v_id;
+  perform tests.put('category:other', v_id);
+
+  insert into public.initiative_statuses (label, kind, is_default) values ('Proposed', 'proposed', true)
+    returning id into v_id;
+  perform tests.put('status:proposed', v_id);
+  insert into public.initiative_statuses (label, kind) values ('In Progress', 'active') returning id into v_id;
+  perform tests.put('status:active', v_id);
+  insert into public.initiative_statuses (label, kind) values ('Completed', 'done') returning id into v_id;
+  perform tests.put('status:done', v_id);
+  insert into public.initiative_statuses (label, kind) values ('Abandoned / Discontinued', 'discontinued')
+    returning id into v_id;
+  perform tests.put('status:abandoned', v_id);
+
+  insert into public.outcomes (label) values ('Successful') returning id into v_id;
+  perform tests.put('outcome:success', v_id);
+  insert into public.outcomes (label) values ('Useful outcome despite discontinuing') returning id into v_id;
+  perform tests.put('outcome:useful', v_id);
+
+  insert into public.communication_channels (label, kind, is_default) values ('Email', 'email', true)
+    returning id into v_id;
+  perform tests.put('channel:email', v_id);
+  insert into public.communication_statuses (label, kind, is_default)
+    values ('Awaiting response', 'awaiting_response', true) returning id into v_id;
+  perform tests.put('comm_status:awaiting', v_id);
+  insert into public.communication_statuses (label, kind) values ('Closed', 'closed') returning id into v_id;
+  perform tests.put('comm_status:closed', v_id);
+
+  insert into public.settings (id) values (true) on conflict (id) do nothing;
+
+  -- Positions (D1 defaults) -----------------------------------------------------------
+
+  insert into public.positions (name, position_group, tier) values ('SGA Advisor', 'advisor', 'viewer')
+    returning id into v_id;
+  perform tests.put('position:advisor', v_id);
+  insert into public.positions (name, position_group, tier, committee_id)
+    values ('Treasurer', 'executive', 'executive', tests.id('committee:exec')) returning id into v_id;
+  perform tests.put('position:treasurer', v_id);
+  insert into public.positions (name, position_group, tier) values ('Caucus Senator', 'senate_external', 'senator')
+    returning id into v_id;
+  perform tests.put('position:caucus', v_id);
+  insert into public.positions (name, position_group, tier, requires_class_year)
+    values ('Class of YYYY Senator', 'senate_external', 'senator', true) returning id into v_id;
+  perform tests.put('position:class', v_id);
+  insert into public.positions (name, position_group, tier, requires_committee, committee_role)
+    values ('Committee Chair', 'senate_internal', 'committee_lead', true, 'chair') returning id into v_id;
+  perform tests.put('position:chair', v_id);
+  insert into public.positions (name, position_group, tier, requires_committee, committee_role)
+    values ('Committee Vice Chair', 'senate_internal', 'committee_lead', true, 'vice_chair') returning id into v_id;
+  perform tests.put('position:vice_chair', v_id);
+  insert into public.positions (name, position_group, tier, committee_id)
+    values ('President', 'executive', 'leadership', tests.id('committee:exec')) returning id into v_id;
+  perform tests.put('position:president', v_id);
+
+  -- Members ---------------------------------------------------------------------------
+
+  foreach v_key in array v_tiers || array['other', 'lead_ss', 'multi', 'nopos'] loop
+    perform tests.add_member(v_key);
+  end loop;
+  perform tests.add_member('invited', 'invited');
+  perform tests.add_member('deactivated', 'deactivated');
+
+  perform tests.assign('viewer', 'advisor');
+  perform tests.assign('executive', 'treasurer');
+  perform tests.assign('senator', 'caucus');
+  perform tests.assign('committee_lead', 'chair', 'aa');
+  perform tests.assign('leadership', 'president');
+  perform tests.assign('other', 'caucus');
+  perform tests.assign('lead_ss', 'vice_chair', 'ss');
+  perform tests.assign('multi', 'advisor');
+  perform tests.assign('multi', 'class', null, 2028::smallint);
+  perform tests.assign('invited', 'president');
+  perform tests.assign('deactivated', 'president');
+
+  insert into public.invitations (member_id, email, token_hash, expires_at, invited_by)
+  values (tests.id('member:invited'), 'invited@rls.test', 'hash-invited', now() + interval '14 days',
+          tests.id('member:leadership'))
+  returning id into v_id;
+  perform tests.put('invitation:invited', v_id);
+
+  -- Records ---------------------------------------------------------------------------
+
+  -- For each tier: an initiative they originated and lead, one they lead that someone
+  -- else originated, and their own communication, standalone task and decision.
+  foreach v_key in array v_tiers loop
+    perform tests.add_initiative('ini_own:' || v_key, v_key, v_key);
+    perform tests.add_initiative('ini_led:' || v_key, 'other', v_key);
+  end loop;
+
+  -- Someone else's initiatives: one in Academic Affairs (by category), one led by the
+  -- Student Services committee, one with no committee.
+  perform tests.add_initiative('ini_aa', 'other', 'other', 'aa');
+  perform tests.add_initiative('ini_ss', 'other', null, 'ss');
+  insert into public.initiative_owners (initiative_id, role, committee_id)
+  values (tests.id('ini_ss'), 'lead', tests.id('committee:ss'));
+  perform tests.add_initiative('ini_other', 'other', 'other');
+
+  insert into public.departments (name, created_by) values ('Office of the Dean', tests.id('member:other'))
+    returning id into v_id;
+  perform tests.put('dep_1', v_id);
+  insert into public.contacts (full_name, department_id, created_by)
+    values ('Dana Dean', tests.id('dep_1'), tests.id('member:other')) returning id into v_id;
+  perform tests.put('con_1', v_id);
+  insert into public.relationship_owners (member_id, department_id, assigned_by)
+    values (tests.id('member:other'), tests.id('dep_1'), tests.id('member:leadership')) returning id into v_id;
+  perform tests.put('rel_owner:other', v_id);
+
+  foreach v_key in array v_tiers || array['other'] loop
+    insert into public.communications (responsible_member_id, created_by, contact_id, channel_id, subject,
+                                       summary, status_id)
+    values (tests.id('member:' || v_key), tests.id('member:' || v_key), tests.id('con_1'),
+            tests.id('channel:email'), 'Meeting logged by ' || v_key, 'Summary', tests.id('comm_status:awaiting'))
+    returning id into v_id;
+    perform tests.put(case when v_key = 'other' then 'com_other' else 'com_own:' || v_key end, v_id);
+
+    insert into public.tasks (title, owner_id, created_by, due_date)
+    values ('Standalone task of ' || v_key, tests.id('member:' || v_key), tests.id('member:' || v_key),
+            current_date + 7)
+    returning id into v_id;
+    perform tests.put(case when v_key = 'other' then 'task_other' else 'task_own:' || v_key end, v_id);
+
+    insert into public.decisions (title, decided_by, created_by)
+    values ('Decision logged by ' || v_key, 'Senate vote', tests.id('member:' || v_key))
+    returning id into v_id;
+    perform tests.put(case when v_key = 'other' then 'dec_other' else 'dec_own:' || v_key end, v_id);
+  end loop;
+
+  insert into public.tasks (title, owner_id, created_by, due_date, initiative_id)
+  values ('Next action on ini_aa', tests.id('member:other'), tests.id('member:other'), current_date + 7,
+          tests.id('ini_aa'))
+  returning id into v_id;
+  perform tests.put('task_linked', v_id);
+
+  -- Documents: one attached to ini_aa, one not attached to anything.
+  insert into public.documents (title, kind, url, uploaded_by)
+  values ('Attached agenda', 'link', 'https://example.edu/agenda', tests.id('member:other')) returning id into v_id;
+  perform tests.put('doc_other', v_id);
+  insert into public.documents (title, kind, url, uploaded_by)
+  values ('Unattached draft', 'link', 'https://example.edu/draft', tests.id('member:other')) returning id into v_id;
+  perform tests.put('doc_private', v_id);
+  insert into public.record_links (a_type, a_id, b_type, b_id, created_by)
+  values ('initiative', tests.id('ini_aa'), 'document', tests.id('doc_other'), tests.id('member:other'))
+  returning id into v_id;
+  perform tests.put('link_doc', v_id);
+  insert into public.record_links (a_type, a_id, b_type, b_id, created_by)
+  values ('communication', tests.id('com_other'), 'decision', tests.id('dec_other'), tests.id('member:other'))
+  returning id into v_id;
+  perform tests.put('link_other', v_id);
+
+  -- Personal workspace ----------------------------------------------------------------
+
+  foreach v_key in array v_tiers || array['other'] loop
+    foreach v_vis in array array['personal', 'shared']::public.notebook_visibility[] loop
+      insert into public.notebook_entries (owner_id, visibility, title, body)
+      values (tests.id('member:' || v_key), v_vis, v_vis || ' note of ' || v_key, 'Private thoughts')
+      returning id into v_id;
+      perform tests.put('nb_' || v_vis || ':' || v_key, v_id);
+    end loop;
+
+    insert into public.notifications (recipient_id, event, title, url)
+    values (tests.id('member:' || v_key), 'task_assigned', 'A task for ' || v_key, '/my-work')
+    returning id into v_id;
+    perform tests.put('notification:' || v_key, v_id);
+  end loop;
+
+  insert into public.reminder_log (kind, subject_type, subject_id, period_key, overdue_since, recipient_id)
+  values ('reminder', 'task', tests.id('task_other'), current_date::text, current_date, tests.id('member:other'))
+  returning id into v_id;
+  perform tests.put('reminder:other', v_id);
+
+  insert into public.notification_preferences (member_id, event, email_enabled)
+  values (tests.id('member:other'), 'task_assigned', false);
+  insert into public.calendar_feeds (member_id, token_hash) values (tests.id('member:other'), 'feed-hash-other');
+
+  insert into public.saved_reports (owner_id, name, definition)
+  values (tests.id('member:leadership'), 'Initiatives by committee', '{"source": "initiatives"}')
+  returning id into v_id;
+  perform tests.put('report:leadership', v_id);
+
+  insert into public.autofill_calls (member_id, model, succeeded)
+  values (tests.id('member:other'), 'claude-haiku-5-5', true) returning id into v_id;
+  perform tests.put('autofill:other', v_id);
+end
+$fixture$;
+
+grant execute on all functions in schema tests to authenticated, anon;
