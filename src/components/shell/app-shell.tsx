@@ -76,6 +76,7 @@ export function AppShell({
   user,
   unreadNotifications,
   canCreate,
+  canCreateInitiative = false,
   children,
 }: {
   /** Only the tabs this member may open. */
@@ -83,6 +84,8 @@ export function AppShell({
   user: { name: string; role: string };
   unreadNotifications: number;
   canCreate: boolean;
+  /** Senators, Committee Leads and Leadership (D2): offers "New initiative". */
+  canCreateInitiative?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -463,9 +466,21 @@ export function AppShell({
       </Sheet>
 
       <Sheet open={newOpen} onOpenChange={setNewOpen} title="New">
-        <EmptyState title="Creating records is on its way">
-          Initiatives, communications and follow-ups can be created here once
-          their screens are built.
+        {canCreateInitiative && (
+          <ul className="mb-4">
+            <li>
+              <MenuLink
+                href="/initiatives/new"
+                onNavigate={() => setNewOpen(false)}
+              >
+                New initiative
+              </MenuLink>
+            </li>
+          </ul>
+        )}
+        <EmptyState title="More is on its way">
+          Communications and follow-ups can be created here once their screens
+          are built.
         </EmptyState>
       </Sheet>
 

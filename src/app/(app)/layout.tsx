@@ -39,6 +39,7 @@ async function Shell({ children }: { children: ReactNode }) {
           role: top ? TIER_LABELS[top] : "",
         }}
         unreadNotifications={count ?? 0}
+        canCreateInitiative={access.capabilities.includes("create_initiative")}
         canCreate={
           access.capabilities.includes("create_initiative") ||
           access.capabilities.includes("log_records")

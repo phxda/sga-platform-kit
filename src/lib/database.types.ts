@@ -2406,6 +2406,17 @@ export type Database = {
       };
     };
     Functions: {
+      abandon_initiative: {
+        Args: {
+          p_initiative_id: string;
+          p_outcome_id: string;
+          p_reason: string;
+        };
+        Returns: {
+          id: string;
+          ref: string;
+        }[];
+      };
       accept_invitation: {
         Args: { p_token_hash: string; p_user_id: string };
         Returns: boolean;
@@ -2413,6 +2424,13 @@ export type Database = {
       confirm_profile: {
         Args: { p_full_name: string; p_preferred_name: string };
         Returns: undefined;
+      };
+      create_initiative: {
+        Args: { p: Json };
+        Returns: {
+          id: string;
+          ref: string;
+        }[];
       };
       custom_fields_match: {
         Args: { p_filter: Json; p_values: Json };
@@ -2486,6 +2504,13 @@ export type Database = {
         Returns: undefined;
       };
       sign_in_check: { Args: { p_email: string }; Returns: string };
+      update_initiative: {
+        Args: { p: Json };
+        Returns: {
+          id: string;
+          ref: string;
+        }[];
+      };
     };
     Enums: {
       audit_action: "insert" | "update" | "delete";

@@ -1,0 +1,127 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { TextArea } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { useToast } from "@/components/ui/toast";
+import { abandonInitiative } from "@/server/actions/initiatives";
+
+/**
+ * The only "delete" (D7): asks for a short reason and an outcome, then marks the initiative
+ * Abandoned / Discontinued. The record stays. Render it only when
+ * `canAbandonInitiative(access, initiative)` is true and the initiative is open; the
+ * database enforces it either way.
+ */
+export function AbandonButton({
+  initiativeId,
+  initiativeRef,
+  title,
+  outcomes,
+}: {
+  initiativeId: string;
+  initiativeRef: string;
+  title: string;
+  outcomes: { id: string; label: string }[];
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [outcomeId, setOutcomeId] = useState("");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [pending, start] = useTransition();
+
+  function onOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      setError(null);
+      setFieldErrors({});
+    }
+  }
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    start(async () => {
+      const result = await abandonInitiative({
+        id: initiativeId,
+        outcomeId,
+        reason,
+      });
+      if (!result.ok) {
+        setError(result.error.message);
+        setFieldErrors(result.error.fieldErrors ?? {});
+        return;
+      }
+      setOpen(false);
+      setOutcomeId("");
+      setReason("");
+      toast.show({ title: `${initiativeRef} abandoned` });
+      router.refresh();
+    });
+  }
+
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Abandon
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title={`Abandon ${initiativeRef}?`}
+        description={`${title} stays in the record, marked Abandoned / Discontinued, with the reason you give. Nothing is deleted.`}
+        footer={
+          <>
+            <Button variant="quiet" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="abandon-initiative"
+              variant="danger"
+              disabled={pending}
+            >
+              {pending ? "Abandoning" : "Abandon initiative"}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="abandon-initiative"
+          onSubmit={submit}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+          <TextArea
+            label="Reason"
+            required
+            rows={3}
+            autoFocus
+            hint="A sentence or two for whoever picks this up later."
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            error={fieldErrors.reason?.[0]}
+          />
+          <Select
+            label="Outcome"
+            required
+            placeholder="Choose an outcome"
+            value={outcomeId}
+            onValueChange={setOutcomeId}
+            options={outcomes.map((o) => ({ value: o.id, label: o.label }))}
+            error={fieldErrors.outcomeId?.[0]}
+          />
+          {error && (
+            <p role="alert" className="text-table text-ink-danger">
+              {error}
+            </p>
+          )}
+        </form>
+      </Dialog>
+    </>
+  );
+}
