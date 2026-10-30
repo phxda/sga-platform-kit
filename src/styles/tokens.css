@@ -1,0 +1,116 @@
+/*
+ * SGA Platform design tokens.
+ *
+ * Every colour is written once as light-dark(<light>, <dark>). The active theme
+ * comes from `color-scheme`: the system setting by default, or forced with
+ * <html data-theme="light|dark">. Dark values are designed, not inverted.
+ *
+ * This is the only file in src/ allowed to contain raw colour values.
+ * Contrast is checked by `pnpm check:contrast` (src/styles/tokens.test.ts):
+ * add any new token to the pair rules there, or the check fails.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces: backgrounds that text sits on */
+  --sga-canvas: light-dark(#f3f5f9, #0b1322);
+  --sga-surface: light-dark(#ffffff, #111b2e);
+  --sga-surface-sunken: light-dark(#eaeef5, #0d1627);
+  --sga-surface-raised: light-dark(#ffffff, #16223a);
+  --sga-surface-hover: light-dark(#eef2f8, #19253c);
+  --sga-surface-selected: light-dark(#e2eaf6, #172846);
+
+  /* Text */
+  --sga-ink: light-dark(#121d33, #e7ecf4);
+  --sga-ink-muted: light-dark(#46536b, #aab6c9);
+  --sga-ink-subtle: light-dark(#5a6780, #8e9bb1);
+  --sga-ink-link: light-dark(#14509e, #8fc3f0);
+  --sga-ink-danger: light-dark(#a1262b, #f19b97);
+
+  /* Lines. `line` is a decorative divider; `line-strong` outlines controls (3:1). */
+  --sga-line: light-dark(#d8dee8, #233250);
+  --sga-line-strong: light-dark(#74819a, #6e80a4);
+
+  /* Brand: JHU Heritage Blue is structural (sidebar, primary actions, selection) */
+  --sga-brand: light-dark(#002d72, #3d72c6);
+  --sga-brand-hover: light-dark(#0a3b88, #3466b5);
+  --sga-on-brand: light-dark(#ffffff, #ffffff);
+
+  /* Sidebar */
+  --sga-sidebar: light-dark(#002d72, #081c42);
+  --sga-sidebar-hover: light-dark(#0b3a82, #10285a);
+  --sga-sidebar-active: light-dark(#14478f, #173468);
+  --sga-on-sidebar: light-dark(#ffffff, #ffffff);
+  --sga-on-sidebar-muted: light-dark(#c1d2ec, #b4c4df);
+  /* Spirit Blue: active-tab marker and highlights on the sidebar */
+  --sga-spirit: light-dark(#68ace5, #68ace5);
+
+  /* Focus ring. Spirit Blue in dark; deepened in light so it reaches 3:1 on white. */
+  --sga-focus: light-dark(#2f7cc4, #68ace5);
+
+  /* Destructive actions (abandon only) */
+  --sga-danger: light-dark(#a1262b, #d0575a);
+  --sga-on-danger: light-dark(#ffffff, #160608);
+
+  /* Status kinds. `-fg` colours text and glyphs; `-tint` is the badge background. */
+  --sga-status-proposed: light-dark(#59647a, #a3b0c6);
+  --sga-status-proposed-tint: light-dark(#edf0f4, #1d2639);
+  --sga-status-planned: light-dark(#574d99, #b8aef0);
+  --sga-status-planned-tint: light-dark(#efedf8, #251f43);
+  --sga-status-active: light-dark(#1b5ea6, #85bcf0);
+  --sga-status-active-tint: light-dark(#e3eefa, #12304f);
+  --sga-status-attention: light-dark(#8a4f00, #ebb45d);
+  --sga-status-attention-tint: light-dark(#fbefd9, #35270f);
+  --sga-status-paused: light-dark(#7a466c, #dca7ce);
+  --sga-status-paused-tint: light-dark(#f6eaf3, #352031);
+  --sga-status-done: light-dark(#246b43, #80cc9e);
+  --sga-status-done-tint: light-dark(#e3f2e8, #12311f);
+  --sga-status-discontinued: light-dark(#8d3636, #e99c9a);
+  --sga-status-discontinued-tint: light-dark(#f8e8e7, #361b1d);
+
+  /* Overlay behind sheets and dialogs (decorative) */
+  --sga-scrim: light-dark(rgb(18 29 51 / 0.42), rgb(2 6 14 / 0.66));
+  /* Shadow colour, used only by sheets, dialogs, menus and toasts (decorative) */
+  --sga-shadow: light-dark(rgb(18 29 51 / 0.18), rgb(0 0 0 / 0.55));
+
+  /* Type scale (px values in comments). Nothing under 12px. */
+  --sga-text-caption: 0.75rem; /* 12 */
+  --sga-text-table: 0.84375rem; /* 13.5 */
+  --sga-text-body: 0.9375rem; /* 15 */
+  --sga-text-lead: 1.0625rem; /* 17 */
+  --sga-text-section: 1.25rem; /* 20 */
+  --sga-text-title: 1.75rem; /* 28 */
+  --sga-text-figure: 2rem; /* 32, summary figures */
+
+  /* Radius: small and consistent with hierarchy, never pill-shaped panels */
+  --sga-radius-control: 4px;
+  --sga-radius-panel: 6px;
+  --sga-radius-sheet: 8px;
+
+  /* Motion: functional only */
+  --sga-duration-fast: 150ms;
+  --sga-duration-sheet: 200ms;
+  --sga-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --sga-sidebar-width: 16.5rem;
+  --sga-sidebar-width-collapsed: 4rem;
+  --sga-topbar-height: 3.5rem;
+  --sga-bottombar-height: 4rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sga-duration-fast: 0ms;
+    --sga-duration-sheet: 0ms;
+  }
+}

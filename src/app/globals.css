@@ -1,8 +1,128 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-/* Design tokens (colours, type scale, spacing) are defined in src/styles/tokens.css in task 2.1.
-   Until then the app uses only the browser defaults and Tailwind utilities. */
+/*
+ * Tailwind theme mapped onto the design tokens. The default palette, fonts,
+ * radii and shadows are cleared, so only token-backed utilities exist:
+ * `bg-red-500` or `rounded-xl` simply do not compile to anything.
+ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+}
 
-body {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+@theme inline {
+  --color-canvas: var(--sga-canvas);
+  --color-surface: var(--sga-surface);
+  --color-surface-sunken: var(--sga-surface-sunken);
+  --color-surface-raised: var(--sga-surface-raised);
+  --color-surface-hover: var(--sga-surface-hover);
+  --color-surface-selected: var(--sga-surface-selected);
+
+  --color-ink: var(--sga-ink);
+  --color-ink-muted: var(--sga-ink-muted);
+  --color-ink-subtle: var(--sga-ink-subtle);
+  --color-ink-link: var(--sga-ink-link);
+  --color-ink-danger: var(--sga-ink-danger);
+
+  --color-line: var(--sga-line);
+  --color-line-strong: var(--sga-line-strong);
+
+  --color-brand: var(--sga-brand);
+  --color-brand-hover: var(--sga-brand-hover);
+  --color-on-brand: var(--sga-on-brand);
+
+  --color-sidebar: var(--sga-sidebar);
+  --color-sidebar-hover: var(--sga-sidebar-hover);
+  --color-sidebar-active: var(--sga-sidebar-active);
+  --color-on-sidebar: var(--sga-on-sidebar);
+  --color-on-sidebar-muted: var(--sga-on-sidebar-muted);
+  --color-spirit: var(--sga-spirit);
+
+  --color-focus: var(--sga-focus);
+  --color-danger: var(--sga-danger);
+  --color-on-danger: var(--sga-on-danger);
+  --color-scrim: var(--sga-scrim);
+
+  --color-status-proposed: var(--sga-status-proposed);
+  --color-status-proposed-tint: var(--sga-status-proposed-tint);
+  --color-status-planned: var(--sga-status-planned);
+  --color-status-planned-tint: var(--sga-status-planned-tint);
+  --color-status-active: var(--sga-status-active);
+  --color-status-active-tint: var(--sga-status-active-tint);
+  --color-status-attention: var(--sga-status-attention);
+  --color-status-attention-tint: var(--sga-status-attention-tint);
+  --color-status-paused: var(--sga-status-paused);
+  --color-status-paused-tint: var(--sga-status-paused-tint);
+  --color-status-done: var(--sga-status-done);
+  --color-status-done-tint: var(--sga-status-done-tint);
+  --color-status-discontinued: var(--sga-status-discontinued);
+  --color-status-discontinued-tint: var(--sga-status-discontinued-tint);
+
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --font-display:
+    var(--font-libre-franklin), var(--font-public-sans), sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --text-caption: var(--sga-text-caption);
+  --text-caption--line-height: 1rem;
+  --text-table: var(--sga-text-table);
+  --text-table--line-height: 1.25rem;
+  --text-body: var(--sga-text-body);
+  --text-body--line-height: 1.5rem;
+  --text-lead: var(--sga-text-lead);
+  --text-lead--line-height: 1.625rem;
+  --text-section: var(--sga-text-section);
+  --text-section--line-height: 1.75rem;
+  --text-title: var(--sga-text-title);
+  --text-title--line-height: 2.125rem;
+  --text-figure: var(--sga-text-figure);
+  --text-figure--line-height: 2.25rem;
+
+  --radius-control: var(--sga-radius-control);
+  --radius-panel: var(--sga-radius-panel);
+  --radius-sheet: var(--sga-radius-sheet);
+  --radius-full: 9999px;
+
+  --shadow-sheet: -16px 0 40px -8px var(--sga-shadow);
+  --shadow-popover: 0 8px 24px -6px var(--sga-shadow);
+
+  --ease-standard: var(--sga-ease);
+}
+
+@layer base {
+  html {
+    background: var(--sga-canvas);
+    color: var(--sga-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--sga-text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sga-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--sga-surface-selected);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
 }
