@@ -44,7 +44,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 6.4 | Committees tab | build-sonnet-medium | done | 1c7725a | 7.1 must call gated public.committee_report_metrics (not private core). Lead of exactly one committee is redirected from /committees (?all=1 shows index) |
 | 6.R | Phase 6 review | phase-reviewer | done | 7889a3a | Fixes 7889a3a. Open nice-to-have: timeline newest-first vs SPEC chronological (needs SGA decision); reminder_log visibility means Escalated marks differ by tier (documented); timelines.spec, search.spec and dashboard to=2026-10-30 window depend on demo seed date (10.x) |
 | 7.1 | Standard reports | build-sonnet-high | done | 1065d75 | Print-friendly only; exports are 7.3. New /report-records page lists IDs behind each number |
-| 7.2 | Custom report builder | build-opus-high | todo | | |
+| 7.2 | Custom report builder | build-opus-high | done | 8d002b5 | 7.3 should reuse runReport and private.report_compile. Phone layout: preview sits below Build panel |
 | 7.3 | Exports and transition package | build-sonnet-medium | todo | | |
 | 7.R | Phase 7 review | phase-reviewer | todo | | |
 | 8.1 | Settings and administration | build-sonnet-medium | todo | | |
@@ -139,3 +139,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-31 · 6.R · done: 0 must-fix, 3 should-fix + 4 nice-to-have fixed; verify + e2e (136 + 8 perf) pass (7889a3a); tagged phase-6-done
 2026-10-31 · 7.1 · dispatched to build-sonnet-high
 2026-10-31 · 7.1 · done, verify + e2e (143 + 8 perf) pass (1065d75)
+2026-10-31 · 7.2 · dispatched to build-opus-high
+2026-10-31 · 7.2 · done (resumed after usage limit), verify + e2e (146 + 8 perf) pass (8d002b5)
