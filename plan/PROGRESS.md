@@ -42,7 +42,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 6.2 | Home Dashboard | build-opus-high | done | 7a5bbaa | dashboard.spec 1s load median hit 1326ms in a loaded full run (360-540ms alone): 10.4 to measure against a production build, with outreach.spec and search.spec timings |
 | 6.3 | My Work | build-sonnet-high | done | 566c65f | Senator report has no export yet: review src/server/notebook-privacy.test.ts allow-list when 7.x adds export. Timing specs flake under load: perf-project fix dispatched |
 | 6.4 | Committees tab | build-sonnet-medium | done | 1c7725a | 7.1 must call gated public.committee_report_metrics (not private core). Lead of exactly one committee is redirected from /committees (?all=1 shows index) |
-| 6.R | Phase 6 review | phase-reviewer | todo | | |
+| 6.R | Phase 6 review | phase-reviewer | done | 7889a3a | Fixes 7889a3a. Open nice-to-have: timeline newest-first vs SPEC chronological (needs SGA decision); reminder_log visibility means Escalated marks differ by tier (documented); timelines.spec, search.spec and dashboard to=2026-10-30 window depend on demo seed date (10.x) |
 | 7.1 | Standard reports | build-sonnet-high | todo | | |
 | 7.2 | Custom report builder | build-opus-high | todo | | |
 | 7.3 | Exports and transition package | build-sonnet-medium | todo | | |
@@ -135,3 +135,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-31 · 6.2 · timing e2e isolated in a perf project (8f6bd17): pnpm test:e2e now runs chromium (functional) then perf (timing, 1 worker); verified clean (129 + 8)
 2026-10-31 · 6.4 · dispatched to build-sonnet-medium
 2026-10-31 · 6.4 · done, verify + e2e (135 + 8 perf) pass (1c7725a)
+2026-10-31 · 6.R · dispatched to phase-reviewer
+2026-10-31 · 6.R · done: 0 must-fix, 3 should-fix + 4 nice-to-have fixed; verify + e2e (136 + 8 perf) pass (7889a3a); tagged phase-6-done
