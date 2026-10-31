@@ -3,6 +3,7 @@
 import { Cross2Icon, Link2Icon, PlusIcon } from "@radix-ui/react-icons";
 import { useEffect, useMemo, useState } from "react";
 import { OutreachPanelLoader } from "./outreach-panel";
+import { RelatedSuggestionsLoader } from "./related-suggestions";
 import { CustomFieldInputs } from "@/components/custom-fields/custom-field-input";
 import { RecordForm } from "@/components/forms/record-form";
 import { OwnerList } from "@/components/initiatives/initiative-form";
@@ -441,6 +442,19 @@ export function CommunicationLogForm({
               required
               rows={3}
               {...form.field("summary")}
+            />
+            <RelatedSuggestionsLoader
+              subject={v.subject}
+              summary={v.summary}
+              contactId={v.contactId || undefined}
+              departmentId={department?.id}
+              linkedKeys={new Set(v.links.map((l) => `${l.type}:${l.id}`))}
+              onLink={(link) => {
+                if (
+                  !v.links.some((l) => l.type === link.type && l.id === link.id)
+                )
+                  form.setValue("links", [...v.links, link]);
+              }}
             />
             <Select
               label="Status"

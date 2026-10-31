@@ -2570,6 +2570,15 @@ export type Database = {
         }[];
       };
       public_branding: { Args: Record<PropertyKey, never>; Returns: string };
+      related_suggestions: {
+        Args: {
+          p_contact_id?: string;
+          p_department_id?: string;
+          p_subject?: string;
+          p_summary?: string;
+        };
+        Returns: Json;
+      };
       reorder_config_list: {
         Args: { p_ids: string[]; p_list: string };
         Returns: number;
