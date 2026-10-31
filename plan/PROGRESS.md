@@ -34,7 +34,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 3.R | Phase 3 review | phase-reviewer | done | bac6548 | 0 must-fix; should-fix batch + initiative-views locator fix applied. Nice-to-have left: outreach.spec median-of-5; members-manager own date format + plain-text invitation status (1.4); timeline newest-first vs SPEC chronological. Load-sensitive e2e (fail occasionally when host load >12): outreach.spec 500ms, people.spec crawl, invitations resend/deactivate and custom-fields add-field (5s server-action notice) |
 | 4.1 | +New quick actions | build-opus-high | done | 493895d | outreach.spec 500ms median hit 628ms in a loaded full run (60-200ms alone): measure against a production build in 10.4 |
 | 4.2 | Global search and command palette | build-sonnet-high | done | f56efc0 | Notebook entries are never searched (per ARCHITECTURE.md). For 10.2: /sign-in sometimes renders the deactivated-account error as two role=alert elements (seen 3x in invitations.spec:307), likely a real duplicate-announcement bug. e2e/timelines.spec depends on demo ref offsets and dates: fragile if reseeded another day |
-| 5.1 | Notifications | build-sonnet-medium | in-progress | | |
+| 5.1 | Notifications | build-sonnet-medium | done | 48618ef | private.notify ready for 5.2 (supplies own dedupe keys); pg_cron schedule for /api/jobs/email goes in docs/LAUNCH.md (10.6). Email failures not retried |
 | 5.2 | Reminders and escalation | build-sonnet-high | todo | | |
 | 5.3 | Request an update | build-haiku-medium | todo | | |
 | 5.4 | Calendar and calendar feed | build-sonnet-medium | todo | | |
@@ -119,3 +119,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-31 · 4.2 · dispatched to build-sonnet-high
 2026-10-31 · 4.2 · done, verify passes; builder e2e 101 twice; my run: 1 failure (invitations deactivated duplicate alert, known) (f56efc0)
 2026-10-31 · 5.1 · dispatched to build-sonnet-medium
+2026-10-31 · 5.1 · done, verify + e2e (104) pass (48618ef)
