@@ -1648,6 +1648,8 @@ export type Database = {
           actor_id: string | null;
           body: string | null;
           created_at: string;
+          dedupe_key: string | null;
+          email_claimed_at: string | null;
           email_error: string | null;
           email_status: Database["public"]["Enums"]["email_status"];
           emailed_at: string | null;
@@ -1665,6 +1667,8 @@ export type Database = {
           actor_id?: string | null;
           body?: string | null;
           created_at?: string;
+          dedupe_key?: string | null;
+          email_claimed_at?: string | null;
           email_error?: string | null;
           email_status?: Database["public"]["Enums"]["email_status"];
           emailed_at?: string | null;
@@ -1681,6 +1685,8 @@ export type Database = {
           actor_id?: string | null;
           body?: string | null;
           created_at?: string;
+          dedupe_key?: string | null;
+          email_claimed_at?: string | null;
           email_error?: string | null;
           email_status?: Database["public"]["Enums"]["email_status"];
           emailed_at?: string | null;
@@ -2428,6 +2434,19 @@ export type Database = {
           status_changed: boolean;
         }[];
       };
+      claim_pending_emails: {
+        Args: { p_limit?: number };
+        Returns: {
+          body: string;
+          created_at: string;
+          event: Database["public"]["Enums"]["notification_event"];
+          id: string;
+          recipient_email: string;
+          recipient_name: string;
+          title: string;
+          url: string;
+        }[];
+      };
       confirm_profile: {
         Args: { p_full_name: string; p_preferred_name: string };
         Returns: undefined;
@@ -2570,6 +2589,10 @@ export type Database = {
         }[];
       };
       public_branding: { Args: Record<PropertyKey, never>; Returns: string };
+      record_email_result: {
+        Args: { p_error?: string; p_id: string; p_sent: boolean };
+        Returns: undefined;
+      };
       related_suggestions: {
         Args: {
           p_contact_id?: string;

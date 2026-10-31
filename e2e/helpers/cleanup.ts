@@ -7,7 +7,8 @@
 //   contacts, departments and their communications whose names start with "E2E ", and
 //             communications made by (or logged by) the test members, with their responses,
 //             commitments, participants, follow-up tasks, links and history
-//   notebook entries owned by the test members
+//   notebook entries, notifications (received, or caused by) and notification preferences of the
+//             test members
 //   tasks whose titles start with "E2E "
 //   initiatives whose titles start with "E2E ", with their owners, links, updates, blockers
 //             and history
@@ -60,6 +61,8 @@ delete from public.audit_log where actor_id in (select id from e2e_members)
   or (table_name = 'positions' and row_id in (select id from e2e_positions))
   or (table_name = 'member_positions' and row_id in (select id from e2e_assignments));
 delete from public.notebook_entries where owner_id in (select id from e2e_members);
+delete from public.notifications where recipient_id in (select id from e2e_members) or actor_id in (select id from e2e_members);
+delete from public.notification_preferences where member_id in (select id from e2e_members);
 delete from public.invitations where member_id in (select id from e2e_members);
 delete from public.member_positions where id in (select id from e2e_assignments);
 delete from public.members where id in (select id from e2e_members);

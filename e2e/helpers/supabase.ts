@@ -141,6 +141,33 @@ export async function createActiveMember(input: {
   return { memberId: member.id, userId: user.user.id };
 }
 
+/**
+ * A Supabase client signed in as the member (RLS and triggers see them as the actor). The
+ * member gets a throwaway password so the test can use password sign-in.
+ */
+export async function signedInClient(userId: string, email: string) {
+  const password = `Pw-${randomBytes(12).toString("hex")}`;
+  const { error } = await admin().auth.admin.updateUserById(userId, {
+    password,
+  });
+  if (error) throw error;
+  const { url, anonKey } = supabaseEnv();
+  const client = createClient<Database>(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error: signInError } = await client.auth.signInWithPassword({
+    email,
+    password,
+  });
+  if (signInError) throw signInError;
+  return client;
+}
+
+/** The local value of CRON_SECRET (written to .env.local by `pnpm env:local`). */
+export function cronSecret() {
+  return loadEnv().CRON_SECRET;
+}
+
 /** An invited member with an open invitation whose link token the test knows. */
 export async function createInvitation(input: {
   email: string;

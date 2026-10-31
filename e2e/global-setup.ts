@@ -40,6 +40,7 @@ const ROUTES = [
   "/reports",
   "/settings",
   "/settings/members",
+  "/api/jobs/email",
   "/dev/sign-in",
   "/dev/components",
   "/dev/custom-fields",

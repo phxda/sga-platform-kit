@@ -7,8 +7,8 @@ import { ToastProvider } from "@/components/ui/toast";
 import { TIER_LABELS, TIERS } from "@/lib/permissions";
 import { visibleTabs } from "@/lib/nav";
 import { quickActionsFor } from "@/lib/quick-actions";
-import { createClient } from "@/lib/supabase/server";
 import { getCurrentMember, getMyAccess } from "@/server/queries/members";
+import { getMyNotifications } from "@/server/queries/notifications";
 
 async function Shell({ children }: { children: ReactNode }) {
   await connection();
@@ -17,11 +17,7 @@ async function Shell({ children }: { children: ReactNode }) {
   if (!member.profile_confirmed_at) redirect("/welcome");
 
   const access = await getMyAccess();
-  const supabase = await createClient();
-  const { count } = await supabase
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .is("read_at", null);
+  const notifications = await getMyNotifications();
 
   // The highest tier is the member's role line in the account menu.
   const top = [...TIERS].reverse().find((tier) => access.tiers.includes(tier));
@@ -40,7 +36,8 @@ async function Shell({ children }: { children: ReactNode }) {
           name: member.display_name,
           role: top ? TIER_LABELS[top] : "",
         }}
-        unreadNotifications={count ?? 0}
+        unreadNotifications={notifications.unread}
+        notifications={notifications.items}
         quickActions={quickActionsFor(access)}
       >
         {children}

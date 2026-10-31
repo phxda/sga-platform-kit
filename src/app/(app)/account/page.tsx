@@ -8,6 +8,7 @@ import {
   PageLoading,
   secondaryButtonClass,
 } from "@/components/auth/auth-shell";
+import { EmailPreferences } from "@/components/notifications/email-preferences";
 import { can, TIER_LABELS, type Tier } from "@/lib/permissions";
 import { signOut } from "@/server/actions/auth";
 import {
@@ -15,6 +16,7 @@ import {
   getMemberPositions,
   getMyAccess,
 } from "@/server/queries/members";
+import { getMyEmailPreferences } from "@/server/queries/notifications";
 
 export const metadata: Metadata = { title: "Profile · SGA Platform" };
 
@@ -25,9 +27,10 @@ async function AccountPageContent() {
   if (!member || member.status !== "active") redirect("/sign-in");
   if (!member.profile_confirmed_at) redirect("/welcome");
 
-  const [access, positions] = await Promise.all([
+  const [access, positions, preferences] = await Promise.all([
     getMyAccess(),
     getMemberPositions(member.id),
+    getMyEmailPreferences(),
   ]);
 
   return (
@@ -66,6 +69,16 @@ async function AccountPageContent() {
         >
           {access.capabilities.join(", ")}
         </p>
+      </section>
+
+      <section aria-labelledby="notifications-heading">
+        <h2
+          id="notifications-heading"
+          className="font-display text-section font-bold"
+        >
+          Email notifications
+        </h2>
+        <EmailPreferences initial={preferences} />
       </section>
 
       <div className="flex flex-wrap gap-3">

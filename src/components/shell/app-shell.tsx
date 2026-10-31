@@ -3,7 +3,6 @@
 import * as Popover from "@radix-ui/react-popover";
 import {
   BarChartIcon,
-  BellIcon,
   CalendarIcon,
   ChatBubbleIcon,
   DoubleArrowLeftIcon,
@@ -26,6 +25,10 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
+import {
+  NotificationBell,
+  type BellNotification,
+} from "@/components/notifications/notification-bell";
 import { QuickActions } from "@/components/quick-actions/quick-actions";
 import { CommandPalette } from "@/components/search/command-palette";
 import { Avatar, initialsOf } from "@/components/ui/avatar";
@@ -76,6 +79,7 @@ export function AppShell({
   tabs,
   user,
   unreadNotifications,
+  notifications,
   quickActions,
   children,
 }: {
@@ -83,6 +87,7 @@ export function AppShell({
   tabs: readonly ShellTab[];
   user: { id: string; name: string; role: string };
   unreadNotifications: number;
+  notifications: BellNotification[];
   /** The +New actions this member's tier may use (`quickActionsFor`); none hides +New. */
   quickActions: readonly QuickActionKey[];
   children: ReactNode;
@@ -303,38 +308,10 @@ export function AppShell({
                 <Kbd tone="brand">N</Kbd>
               </button>
             )}
-            <Popover.Root>
-              <Popover.Trigger
-                aria-label={`Notifications, ${unreadNotifications} unread`}
-                className={cx(buttonClass("quiet", "md", true), "relative")}
-              >
-                <BellIcon aria-hidden="true" className="size-[18px]" />
-                {unreadNotifications > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0.5 right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-caption leading-none font-semibold text-on-brand tabular-nums ring-2 ring-canvas"
-                  >
-                    {unreadNotifications}
-                  </span>
-                )}
-              </Popover.Trigger>
-              <Popover.Portal>
-                <Popover.Content
-                  align="end"
-                  sideOffset={6}
-                  className="z-50 w-72 rounded-sheet border border-line bg-surface-raised p-4 shadow-popover"
-                >
-                  <p className="font-display text-section font-semibold">
-                    Notifications
-                  </p>
-                  <p className="mt-1 text-table text-ink-muted">
-                    {unreadNotifications === 0
-                      ? "You're all caught up."
-                      : `${unreadNotifications} unread. The full list arrives with the notifications screen.`}
-                  </p>
-                </Popover.Content>
-              </Popover.Portal>
-            </Popover.Root>
+            <NotificationBell
+              unread={unreadNotifications}
+              items={notifications}
+            />
 
             <Popover.Root open={menuOpen} onOpenChange={setMenuOpen}>
               <Popover.Trigger

@@ -18,6 +18,8 @@ const envPath = resolve(root, ".env.local");
 const DEFAULTS = {
   APP_URL: "http://localhost:3000",
   APP_ENV: "local",
+  // Local only: lets the end-to-end tests call /api/jobs/* the way pg_cron does.
+  CRON_SECRET: "local-cron-secret",
 };
 
 function readSupabaseStatus() {

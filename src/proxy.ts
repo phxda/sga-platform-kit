@@ -2,8 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 
-// Paths anyone can open. Everything else needs a signed-in, active member.
-const PUBLIC_PREFIXES = ["/sign-in", "/invite", "/auth"];
+// Paths anyone can open. Everything else needs a signed-in, active member. /api/jobs routes
+// are called by the scheduler and check their own bearer secret (CRON_SECRET).
+const PUBLIC_PREFIXES = ["/sign-in", "/invite", "/auth", "/api/jobs"];
 // Developer-only pages. They are open only when APP_ENV is "local"; the pages and the
 // sign-in shortcut also refuse to run elsewhere.
 const LOCAL_ONLY_PREFIXES = ["/prototypes", "/dev"];

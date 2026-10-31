@@ -674,6 +674,8 @@ Checks: canonical order `(a_type, a_id) < (b_type, b_id)`; unique `(a_type, a_id
 | `email_status` | `email_status`       | not null, default `skipped`; `pending`, `sent`, `skipped`, `failed` |
 | `emailed_at`   | timestamptz          |                                                                     |
 | `email_error`  | text                 |                                                                     |
+| `email_claimed_at` | timestamptz      | when a delivery run took the pending email (task 5.1); a claim older than ten minutes is offered again |
+| `dedupe_key`   | text                 | names what happened (`owner:<id>`, `task:<id>:<owner>`, `request:<id>`, `status:<id>:<status>:<time>`); unique with `(recipient_id, event)` where set, so retries never duplicate |
 
 Indexes: `(recipient_id, created_at desc)`; `(recipient_id) where read_at is null`; `(created_at) where email_status = 'pending'`.
 
@@ -1284,6 +1286,8 @@ Posting an update or moving a due date starts a new period (new `period_key`); r
 | `task_overdue`              | `run_reminders`                           | Owner                                                                       | always (D6)    |
 | `initiative_update_overdue` | `run_reminders`                           | Leads                                                                       | always (D6)    |
 | `escalated`                 | `run_reminders`                           | Holders of escalation positions (D6)                                        | always (D6)    |
+
+**Task 5.1 as built** (migration `20261030000021_notifications.sql`). `private.notify(recipient, event, title, body, url, subject_type, subject_id, actor, dedupe)` is the one creator and returns the new id (null when skipped: recipient is the actor, is not an active member, or the dedupe key exists). `run_reminders` (5.2) calls it with its own keys. The immediate-event triggers notify only when a member is behind the change (`private.current_member_id()` is not null), so seeds, imports and service-role maintenance notify nobody. Helpers: `private.committee_leaders(committee)` (current `committee_lead`-tier holders) and `private.initiative_leads(initiative)` (member leads plus the leaders of lead committees). Member-facing: the bell in the shell (`NotificationBell`, newest 20, mark read, mark all read, opens the record) and **Email notifications** on `/account` (`EmailPreferences`, one checkbox per preference event; D6 events are not configurable). Delivery: `POST /api/jobs/email` (public to the session proxy, bearer `CRON_SECRET`, timing-safe compare) runs `deliverPendingEmails` in `src/server/jobs/email.ts`, which calls `claim_pending_emails` / `record_email_result` (granted to `service_role` only). A failed send is recorded as `failed` and not retried. The pg_cron schedule that calls the route is set up with the other jobs in `docs/LAUNCH.md`.
 
 `email_status` is `pending` when the email should go (preference on, which is the default, or a D6 reminder/escalation), else `skipped`. Delivery (`src/server/jobs/email.ts`): `claim_pending_emails(limit)` locks a batch (`for update skip locked`), the app renders the event's React Email template with the logo from settings and a link to `APP_URL + url`, sends through Resend (console when `RESEND_API_KEY` is unset locally), and records `sent` or `failed` with the error.
 
