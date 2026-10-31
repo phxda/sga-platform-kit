@@ -7,6 +7,8 @@
 //   contacts, departments and their communications whose names start with "E2E ", and
 //             communications made by (or logged by) the test members, with their responses,
 //             commitments, participants, follow-up tasks, links and history
+//   reminder_log and the overdue/escalation/due-soon notifications of everyone: the reminder job
+//             (/api/jobs/reminders) runs over the whole demo seed, which has none of its own
 //   notebook entries, notifications (received, or caused by) and notification preferences of the
 //             test members
 //   tasks whose titles start with "E2E "
@@ -60,6 +62,9 @@ delete from public.audit_log where actor_id in (select id from e2e_members)
   or (table_name = 'members' and row_id in (select id from e2e_members))
   or (table_name = 'positions' and row_id in (select id from e2e_positions))
   or (table_name = 'member_positions' and row_id in (select id from e2e_assignments));
+delete from public.reminder_log;
+delete from public.notifications
+  where event in ('task_overdue', 'initiative_update_overdue', 'escalated', 'task_due_soon');
 delete from public.notebook_entries where owner_id in (select id from e2e_members);
 delete from public.notifications where recipient_id in (select id from e2e_members) or actor_id in (select id from e2e_members);
 delete from public.notification_preferences where member_id in (select id from e2e_members);
