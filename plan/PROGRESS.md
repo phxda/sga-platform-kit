@@ -37,7 +37,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 5.1 | Notifications | build-sonnet-medium | done | 48618ef | private.notify ready for 5.2 (supplies own dedupe keys); pg_cron schedule for /api/jobs/email goes in docs/LAUNCH.md (10.6). Email failures not retried |
 | 5.2 | Reminders and escalation | build-sonnet-high | done | 0727f8e | Cron snippet in docs/scheduled-jobs.md (fold into docs/LAUNCH.md in 10.6). Dashboard reads Escalated from reminder_log (escalation row for current period_key) |
 | 5.3 | Request an update | build-haiku-medium | done | 6ab7912 | 6.3: render PendingUpdateRequests in My Work (takes requests, viewerId, canEdit) |
-| 5.4 | Calendar and calendar feed | build-sonnet-medium | todo | | |
+| 5.4 | Calendar and calendar feed | build-sonnet-medium | done | b0e1703 | ICS link shown only once (hash stored); Leadership defaults to own items with picker |
 | 6.1 | Metrics layer | build-opus-high | todo | | |
 | 6.2 | Home Dashboard | build-opus-high | todo | | |
 | 6.3 | My Work | build-sonnet-high | todo | | |
@@ -124,3 +124,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-31 · 5.2 · done, verify + e2e (106) pass (0727f8e)
 2026-10-31 · 5.3 · dispatched to build-haiku-medium
 2026-10-31 · 5.3 · done, verify + e2e (108) pass (6ab7912)
+2026-10-31 · 5.4 · dispatched to build-sonnet-medium
+2026-10-31 · 5.4 · done, verify + e2e (113) pass (b0e1703); Phase 5 build tasks complete
