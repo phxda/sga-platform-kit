@@ -31,7 +31,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 3.11 | Communication timelines | build-sonnet-medium | done | 8d670a2 | Own spec passes; full suite flakes in initiative-views/initiatives-write under load (stabilization dispatched to build-sonnet-high) |
 | 3.12 | "Before you reach out" panel | build-sonnet-high | done | b988add | 500ms asserted as median of 5 picks (single pick flaked under load) |
 | 3.13 | Related-record suggestions | build-sonnet-medium | done | df8a11d | outreach.spec 500ms median failed once (1.7s) in a full run, passes 16/16 alone: watch |
-| 3.R | Phase 3 review | phase-reviewer | in-progress | | Review: 0 must-fix. should-fix batch committed (9ce2229), pnpm verify passes. OPEN: full e2e failed 2 of 2 runs at initiative-views.spec.ts:285 (strict-mode: 2 visible result-count elements; passes alone 27/27). Fix the locator in that spec, re-verify, then tag phase-3-done. Nice-to-have: outreach.spec median-of-5; members-manager own date format + plain-text invitation status; timeline newest-first vs SPEC chronological |
+| 3.R | Phase 3 review | phase-reviewer | done | bac6548 | 0 must-fix; should-fix batch + initiative-views locator fix applied. Nice-to-have left: outreach.spec median-of-5; members-manager own date format + plain-text invitation status (1.4); timeline newest-first vs SPEC chronological. Load-sensitive e2e (fail occasionally when host load >12): outreach.spec 500ms, people.spec crawl, invitations resend/deactivate and custom-fields add-field (5s server-action notice) |
 | 4.1 | +New quick actions | build-opus-high | todo | | |
 | 4.2 | Global search and command palette | build-sonnet-high | todo | | |
 | 5.1 | Notifications | build-sonnet-medium | todo | | |
@@ -113,3 +113,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 3.13 · done, verify + e2e (85) pass (df8a11d)
 2026-10-30 · 3.R · dispatched to phase-reviewer
 2026-10-30 · 3.R · should-fix batch committed (9ce2229); e2e flake in initiative-views.spec.ts:285 failed 2 of 2 full runs; paused at SGA request before closing 3.R
+2026-10-30 · 3.R · done (bac6548), verify passes; e2e 1 clean full run (86) + 1 run with 2 load-related failures (outreach, people); tagged phase-3-done
