@@ -123,6 +123,12 @@ async function statusOf(id: string) {
 }
 
 const visible = (page: Page) => page.locator(":visible");
+// `visible(page)` only requires the ANCESTOR to be visible, so a test id (which, unlike a role,
+// ignores hidden ancestors) can still match React's hidden streamed copy of the page
+// (`<div hidden id="S:1">`) for a moment after a load. Look test ids up as `[...]:visible`, or
+// inside a named region, which getByRole skips when it is hidden.
+const tableCount = (page: Page) =>
+  page.getByRole("region", { name: "Table" }).getByTestId("result-count");
 const filterBar = (page: Page) =>
   visible(page).getByRole("search", { name: "Filters" });
 
@@ -223,7 +229,7 @@ test("the table sorts, chooses columns, and keeps its state, and the filters, in
 
   await signIn(page, me.email, "/initiatives?scope=led");
   const rows = visible(page).getByRole("row");
-  await expect(visible(page).getByTestId("result-count")).toContainText("3");
+  await expect(tableCount(page)).toContainText("3");
   await expect(rows.filter({ hasText: `E2E Alpha ${suffix}` })).toBeVisible();
 
   // Sorting is a URL param.
@@ -253,7 +259,7 @@ test("the table sorts, chooses columns, and keeps its state, and the filters, in
   await page.getByRole("checkbox", { name: "Requires Attention" }).click();
   await expect(page).toHaveURL(/status=/);
   await page.keyboard.press("Escape");
-  await expect(visible(page).getByTestId("result-count")).toContainText("1");
+  await expect(tableCount(page)).toContainText("1");
   await expect(rows.filter({ hasText: beta.title })).toBeVisible();
   await expect(rows.filter({ hasText: alpha.title })).toHaveCount(0);
 
@@ -282,7 +288,7 @@ test("the table sorts, chooses columns, and keeps its state, and the filters, in
   await expect(
     visible(page).getByRole("columnheader", { name: "Outcome" }),
   ).toBeVisible();
-  await expect(visible(page).getByTestId("result-count")).toContainText("1");
+  await expect(tableCount(page)).toContainText("1");
 });
 
 test("a custom field is a column and a filter, shared by the views", async ({
@@ -331,7 +337,7 @@ test("a custom field is a column and a filter, shared by the views", async ({
     .click();
   await expect(page).toHaveURL(new RegExp(`cf\\.${key}=spring`));
   await page.keyboard.press("Escape");
-  await expect(visible(page).getByTestId("result-count")).toContainText("1");
+  await expect(tableCount(page)).toContainText("1");
   await expect(rows.filter({ hasText: spring.title })).toBeVisible();
 
   await visible(page).getByRole("link", { name: "Kanban" }).click();
@@ -569,7 +575,7 @@ test("scopes follow the role, and Recently completed shows everyone's, newest fi
 
   await visible(page).getByRole("link", { name: "Recently completed" }).click();
   await expect(page).toHaveURL(/view=completed/);
-  const rows = visible(page).getByTestId("completed-row");
+  const rows = page.locator('[data-testid="completed-row"]:visible');
   const newerRow = rows.filter({ hasText: newer.title });
   await expect(newerRow).toContainText("Successful");
   await expect(newerRow).toContainText(`Finished ${newer.title}`);
