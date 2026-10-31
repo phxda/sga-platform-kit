@@ -658,24 +658,24 @@ Checks: canonical order `(a_type, a_id) < (b_type, b_id)`; unique `(a_type, a_id
 
 **`notifications`**:
 
-| Column         | Type                 | Rules                                                               |
-| -------------- | -------------------- | ------------------------------------------------------------------- |
-| `id`           | uuid                 | PK                                                                  |
-| `recipient_id` | uuid                 | not null, → `members`                                               |
-| `event`        | `notification_event` | not null; see section 9                                             |
-| `title`        | text                 | not null                                                            |
-| `body`         | text                 |                                                                     |
-| `url`          | text                 | not null, app-relative (`/initiatives/INI-0042`)                    |
-| `subject_type` | text                 | `initiative`, `task`, `communication`, `update_request`             |
-| `subject_id`   | uuid                 |                                                                     |
-| `actor_id`     | uuid                 | → `members`; null for the job                                       |
-| `created_at`   | timestamptz          | not null, default now()                                             |
-| `read_at`      | timestamptz          | the only column a recipient can update                              |
-| `email_status` | `email_status`       | not null, default `skipped`; `pending`, `sent`, `skipped`, `failed` |
-| `emailed_at`   | timestamptz          |                                                                     |
-| `email_error`  | text                 |                                                                     |
-| `email_claimed_at` | timestamptz      | when a delivery run took the pending email (task 5.1); a claim older than ten minutes is offered again |
-| `dedupe_key`   | text                 | names what happened (`owner:<id>`, `task:<id>:<owner>`, `request:<id>`, `status:<id>:<status>:<time>`); unique with `(recipient_id, event)` where set, so retries never duplicate |
+| Column             | Type                 | Rules                                                                                                                                                                             |
+| ------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`               | uuid                 | PK                                                                                                                                                                                |
+| `recipient_id`     | uuid                 | not null, → `members`                                                                                                                                                             |
+| `event`            | `notification_event` | not null; see section 9                                                                                                                                                           |
+| `title`            | text                 | not null                                                                                                                                                                          |
+| `body`             | text                 |                                                                                                                                                                                   |
+| `url`              | text                 | not null, app-relative (`/initiatives/INI-0042`)                                                                                                                                  |
+| `subject_type`     | text                 | `initiative`, `task`, `communication`, `update_request`                                                                                                                           |
+| `subject_id`       | uuid                 |                                                                                                                                                                                   |
+| `actor_id`         | uuid                 | → `members`; null for the job                                                                                                                                                     |
+| `created_at`       | timestamptz          | not null, default now()                                                                                                                                                           |
+| `read_at`          | timestamptz          | the only column a recipient can update                                                                                                                                            |
+| `email_status`     | `email_status`       | not null, default `skipped`; `pending`, `sent`, `skipped`, `failed`                                                                                                               |
+| `emailed_at`       | timestamptz          |                                                                                                                                                                                   |
+| `email_error`      | text                 |                                                                                                                                                                                   |
+| `email_claimed_at` | timestamptz          | when a delivery run took the pending email (task 5.1); a claim older than ten minutes is offered again                                                                            |
+| `dedupe_key`       | text                 | names what happened (`owner:<id>`, `task:<id>:<owner>`, `request:<id>`, `status:<id>:<status>:<time>`); unique with `(recipient_id, event)` where set, so retries never duplicate |
 
 Indexes: `(recipient_id, created_at desc)`; `(recipient_id) where read_at is null`; `(created_at) where email_status = 'pending'`.
 
