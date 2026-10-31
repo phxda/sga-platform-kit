@@ -2,9 +2,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelHeading } from "@/components/ui/panel";
 import { RecordRef } from "@/components/ui/record-ref";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { COMM_KIND } from "@/lib/communications";
+import { CommunicationTimeline } from "@/components/communications/timeline";
 import Link from "next/link";
-import { formatDate, formatDateTime } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
 import type { StatusKind } from "@/lib/status-kinds";
 import type {
   CommitmentItem,
@@ -29,34 +29,9 @@ export function CommunicationHistory({
           Communications with this record will be listed here, newest first.
         </EmptyState>
       ) : (
-        <ul
-          className="divide-y divide-line"
-          data-testid="communication-history"
-        >
-          {items.map((c) => (
-            <li key={c.id} className="flex flex-col gap-1 px-4 py-3 sm:px-5">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <RecordRef id={c.ref} href={`/communications/${c.ref}`} />
-                <Link
-                  href={`/communications/${c.ref}`}
-                  className="font-semibold text-ink hover:underline"
-                >
-                  {c.subject}
-                </Link>
-                <StatusBadge
-                  size="sm"
-                  kind={COMM_KIND[c.statusKind]}
-                  label={c.statusLabel}
-                />
-              </div>
-              <p className="text-caption text-ink-muted">
-                {formatDateTime(c.occurredAt)} · {c.channel}
-                {showContact && c.contactName ? ` · ${c.contactName}` : ""}
-                {c.responsible ? ` · ${c.responsible}` : ""}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="px-4 py-4 sm:px-5">
+          <CommunicationTimeline items={items} showContact={showContact} />
+        </div>
       )}
     </Panel>
   );

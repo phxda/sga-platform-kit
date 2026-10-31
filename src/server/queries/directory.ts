@@ -237,7 +237,10 @@ export type CommunicationItem = {
   statusKind: "awaiting_response" | "responded" | "follow_up" | "closed";
   responsible: string;
   questionsRaised: string | null;
+  summary: string;
   contactName?: string;
+  /** The follow-up task made from this communication; null when it has none (or only a cancelled one). */
+  followUp: { status: "open" | "done"; dueDate: string } | null;
 };
 
 export type CommitmentItem = {
@@ -264,14 +267,16 @@ export type DocumentItem = {
 };
 
 const COMM_SELECT =
-  "id, ref, subject, occurred_at, questions_raised, contact_id, contacts(full_name), communication_channels(label), communication_statuses(label, kind), members!responsible_member_id(display_name)";
+  "id, ref, subject, summary, occurred_at, questions_raised, contact_id, contacts(full_name), communication_channels(label), communication_statuses(label, kind), members!responsible_member_id(display_name), tasks(status, due_date)";
 
 type CommRow = {
   id: string;
   ref: string;
   subject: string;
+  summary: string;
   occurred_at: string;
   questions_raised: string | null;
+  tasks: { status: "open" | "done" | "cancelled"; due_date: string }[];
   contacts: { full_name: string } | null;
   communication_channels: { label: string } | null;
   communication_statuses: {
@@ -280,6 +285,18 @@ type CommRow = {
   } | null;
   members: { display_name: string } | null;
 };
+
+/** The open follow-up with the earliest deadline, else the latest finished one. */
+function pickFollowUp(tasks: CommRow["tasks"]): CommunicationItem["followUp"] {
+  const open = tasks
+    .filter((t) => t.status === "open")
+    .sort((a, b) => a.due_date.localeCompare(b.due_date))[0];
+  if (open) return { status: "open", dueDate: open.due_date };
+  const done = tasks
+    .filter((t) => t.status === "done")
+    .sort((a, b) => b.due_date.localeCompare(a.due_date))[0];
+  return done ? { status: "done", dueDate: done.due_date } : null;
+}
 
 function toCommItem(r: CommRow): CommunicationItem {
   return {
@@ -292,7 +309,9 @@ function toCommItem(r: CommRow): CommunicationItem {
     statusKind: r.communication_statuses?.kind ?? "awaiting_response",
     responsible: r.members?.display_name ?? "",
     questionsRaised: r.questions_raised,
+    summary: r.summary,
     contactName: r.contacts?.full_name,
+    followUp: pickFollowUp(r.tasks ?? []),
   };
 }
 

@@ -1,16 +1,13 @@
-import {
-  ChatBubbleIcon,
-  EnvelopeClosedIcon,
-  PersonIcon,
-} from "@radix-ui/react-icons";
-import { COMM_KIND } from "@/lib/communications";
+import { PersonIcon } from "@radix-ui/react-icons";
 import { EmptyState } from "@/components/ui/empty-state";
-import Link from "next/link";
-import { RecordRef } from "@/components/ui/record-ref";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs } from "@/components/ui/tabs";
 import type { ChangeLine } from "@/lib/changelog";
-import { formatDateShort, formatDateTime } from "@/lib/dates";
+import { formatDateShort, formatDateTime, todayIso } from "@/lib/dates";
+import {
+  CommunicationEntry,
+  TimelineMarker,
+} from "@/components/communications/timeline";
 import type { StatusKind } from "@/lib/status-kinds";
 import type { CommunicationItem } from "@/server/queries/directory";
 
@@ -28,23 +25,27 @@ type Entry =
   | { kind: "communication"; at: string; communication: CommunicationItem };
 
 function Marker({ entry }: { entry: Entry }) {
-  const Icon =
-    entry.kind === "update"
-      ? PersonIcon
-      : entry.communication.channel === "Email"
-        ? EnvelopeClosedIcon
-        : ChatBubbleIcon;
+  if (entry.kind === "communication")
+    return <TimelineMarker channel={entry.communication.channel} />;
   return (
     <span
       aria-hidden="true"
       className="absolute top-0.5 -left-7 inline-flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted"
     >
-      <Icon className="size-3" />
+      <PersonIcon className="size-3" />
     </span>
   );
 }
 
-function Timeline({ entries, empty }: { entries: Entry[]; empty: string }) {
+function Timeline({
+  entries,
+  empty,
+  today,
+}: {
+  entries: Entry[];
+  empty: string;
+  today: string;
+}) {
   if (entries.length === 0)
     return <p className="text-table text-ink-muted">{empty}</p>;
   return (
@@ -56,49 +57,20 @@ function Timeline({ entries, empty }: { entries: Entry[]; empty: string }) {
           data-testid={`activity-${entry.kind}`}
         >
           <Marker entry={entry} />
-          <div className="flex flex-wrap items-baseline gap-x-3 text-table text-ink-muted">
-            <span className="font-semibold text-ink tabular-nums">
-              {formatDateShort(entry.at)}
-            </span>
-            {entry.kind === "communication" ? (
-              <>
-                <RecordRef
-                  id={entry.communication.ref}
-                  href={`/communications/${entry.communication.ref}`}
-                />
-                <span>{entry.communication.channel}</span>
-              </>
-            ) : (
-              <span>Progress update</span>
-            )}
-          </div>
-          {entry.kind === "communication" ? (
-            <div className="mt-0.5 flex flex-col gap-1">
-              <p className="text-body font-medium text-ink">
-                <Link
-                  href={`/communications/${entry.communication.ref}`}
-                  className="hover:underline"
-                >
-                  {entry.communication.subject}
-                </Link>
-              </p>
-              <p className="text-table text-ink-muted">
-                {[
-                  entry.communication.responsible,
-                  entry.communication.contactName,
-                ]
-                  .filter(Boolean)
-                  .join(" with ")}
-              </p>
-              <span>
-                <StatusBadge
-                  size="sm"
-                  bare
-                  kind={COMM_KIND[entry.communication.statusKind]}
-                  label={entry.communication.statusLabel}
-                />
+          {entry.kind === "update" && (
+            <div className="flex flex-wrap items-baseline gap-x-3 text-table text-ink-muted">
+              <span className="font-semibold text-ink tabular-nums">
+                {formatDateShort(entry.at)}
               </span>
+              <span>Progress update</span>
             </div>
+          )}
+          {entry.kind === "communication" ? (
+            <CommunicationEntry
+              item={entry.communication}
+              showContact
+              today={today}
+            />
           ) : (
             <div className="mt-0.5">
               {entry.update.status && (
@@ -169,6 +141,7 @@ export function Activity({
   communications: CommunicationItem[];
   changes: ChangeLine[];
 }) {
+  const today = todayIso();
   const updateEntries: Entry[] = updates.map((u) => ({
     kind: "update",
     at: u.createdAt,
@@ -198,6 +171,7 @@ export function Activity({
             label: "All",
             content: (
               <Timeline
+                today={today}
                 entries={all}
                 empty="Progress updates and linked communications will appear here, newest first."
               />
@@ -208,6 +182,7 @@ export function Activity({
             label: "Updates",
             content: (
               <Timeline
+                today={today}
                 entries={updateEntries}
                 empty="No progress updates yet. Post the first one above."
               />
@@ -218,6 +193,7 @@ export function Activity({
             label: "Communications",
             content: (
               <Timeline
+                today={today}
                 entries={commEntries}
                 empty="No communications are linked yet. Link them under Linked communications and initiatives."
               />
