@@ -1651,6 +1651,7 @@ export type Database = {
           dedupe_key: string | null;
           email_claimed_at: string | null;
           email_error: string | null;
+          email_sent_at: string | null;
           email_status: Database["public"]["Enums"]["email_status"];
           emailed_at: string | null;
           event: Database["public"]["Enums"]["notification_event"];
@@ -1670,6 +1671,7 @@ export type Database = {
           dedupe_key?: string | null;
           email_claimed_at?: string | null;
           email_error?: string | null;
+          email_sent_at?: string | null;
           email_status?: Database["public"]["Enums"]["email_status"];
           emailed_at?: string | null;
           event: Database["public"]["Enums"]["notification_event"];
@@ -1688,6 +1690,7 @@ export type Database = {
           dedupe_key?: string | null;
           email_claimed_at?: string | null;
           email_error?: string | null;
+          email_sent_at?: string | null;
           email_status?: Database["public"]["Enums"]["email_status"];
           emailed_at?: string | null;
           event?: Database["public"]["Enums"]["notification_event"];
@@ -2614,6 +2617,7 @@ export type Database = {
           state: string;
         }[];
       };
+      mark_email_sent: { Args: { p_id: string }; Returns: undefined };
       match_custom_fields: {
         Args: {
           p_entity: Database["public"]["Enums"]["custom_field_entity"];

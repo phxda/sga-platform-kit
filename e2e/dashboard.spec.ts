@@ -180,7 +180,10 @@ test("each card's count equals the length of the list it opens", async ({
   };
 
   for (const [key, path] of [
+    ["initiatives_total", "/initiatives"],
     ["initiatives_in_progress", "/initiatives"],
+    ["initiatives_completed", "/initiatives"],
+    ["roadblocks", "/initiatives"],
     ["overdue_updates", "/initiatives"],
     ["communications_active", "/communications"],
     ["followups_overdue", "/calendar"],

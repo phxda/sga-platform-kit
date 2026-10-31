@@ -36,12 +36,7 @@ async function SignInPageContent({
         The SGA Platform is invite only. Enter the email your invitation was
         sent to and we&apos;ll email you a sign-in link.
       </p>
-      {notice && (
-        <p role="alert" className="text-table text-ink-danger">
-          {notice}
-        </p>
-      )}
-      <SignInForm />
+      <SignInForm notice={notice} />
     </AuthShell>
   );
 }

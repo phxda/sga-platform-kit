@@ -304,6 +304,16 @@ test("a returning member signs in with an emailed magic link", async ({
   await expect(page).toHaveURL(/\/sign-in/);
 });
 
+test("the sign-in page shows a single alert for its notice", async ({
+  page,
+}) => {
+  await page.goto("/sign-in?error=deactivated");
+  await expect(page.locator("main").getByRole("alert")).toHaveCount(1);
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "deactivated",
+  );
+});
+
 test("a deactivated member can't sign in, and their records stay", async ({
   page,
   browser,

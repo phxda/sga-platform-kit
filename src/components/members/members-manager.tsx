@@ -6,7 +6,10 @@ import {
   fieldClass,
   secondaryButtonClass,
 } from "@/components/auth/auth-shell";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { ActionResult } from "@/lib/action-result";
+import { formatDate } from "@/lib/dates";
+import type { StatusKind } from "@/lib/status-kinds";
 import {
   inviteMember,
   resendInvitation,
@@ -40,19 +43,15 @@ type MemberRow = {
   positions: string[];
 };
 
-const STATUS_LABEL: Record<InvitationRow["status"], string> = {
-  pending: "Pending",
-  expired: "Expired",
-  accepted: "Accepted",
-  revoked: "Revoked",
+const INVITATION_BADGE: Record<
+  InvitationRow["status"],
+  { kind: StatusKind; label: string }
+> = {
+  pending: { kind: "planned", label: "Pending" },
+  expired: { kind: "attention", label: "Expired" },
+  accepted: { kind: "done", label: "Accepted" },
+  revoked: { kind: "discontinued", label: "Revoked" },
 };
-
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "America/New_York",
-});
 
 type Selection = { committeeId: string; classYear: string };
 
@@ -322,10 +321,13 @@ export function MembersManager({
                   >
                     <td className="py-2 pr-3">{inv.email}</td>
                     <td className="py-2 pr-3">{inv.positions.join("; ")}</td>
-                    <td className="py-2 pr-3">{STATUS_LABEL[inv.status]}</td>
                     <td className="py-2 pr-3">
-                      {dateFormat.format(new Date(inv.expiresAt))}
+                      <StatusBadge
+                        kind={INVITATION_BADGE[inv.status].kind}
+                        label={INVITATION_BADGE[inv.status].label}
+                      />
                     </td>
+                    <td className="py-2 pr-3">{formatDate(inv.expiresAt)}</td>
                     <td className="flex gap-2 py-2">
                       {(inv.status === "pending" ||
                         inv.status === "expired") && (
@@ -415,7 +417,11 @@ export function MembersManager({
                   </td>
                   <td className="py-2 pr-3">{m.positions.join("; ")}</td>
                   <td className="py-2 pr-3">
-                    {m.status === "active" ? "Active" : "Deactivated"}
+                    {m.status === "active" ? (
+                      <StatusBadge kind="active" label="Active" />
+                    ) : (
+                      <StatusBadge kind="paused" label="Deactivated" />
+                    )}
                   </td>
                   <td className="py-2">
                     {m.id !== currentMemberId && (

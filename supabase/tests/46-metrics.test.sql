@@ -260,7 +260,7 @@ language plpgsql as $$
 declare v uuid[];
 begin
   perform tests.act_as(p_actor);
-  select r.ids into v from public.senator_report_metrics(tests.id('member:' || p_member), tests.term(), tests.now()) r
+  select r.ids into v from private.senator_report_core(tests.id('member:' || p_member), tests.term(), tests.now()) r
   where r.key = p_key and r.group_key is not distinct from p_group;
   perform tests.act_as_owner();
   return v;
@@ -384,7 +384,7 @@ declare v text[];
 begin
   perform tests.act_as(p_actor);
   select coalesce(array_agg(r.key), '{}') into v from (
-    select s.key, s.value, s.ids from public.senator_report_metrics(tests.id('member:senator'), tests.term(), tests.now()) s
+    select s.key, s.value, s.ids from private.senator_report_core(tests.id('member:senator'), tests.term(), tests.now()) s
     union all
     select c.key, c.value, c.ids from private.committee_report_core(tests.id('committee:aa'), tests.term(), tests.now()) c
     where c.key <> 'goals_progress'
@@ -407,7 +407,7 @@ begin
   from (
     select m.ids from public.metrics(tests.term(), '{}', null, tests.now()) m
     union all
-    select s.ids from public.senator_report_metrics(tests.id('member:senator'), tests.term(), tests.now()) s
+    select s.ids from private.senator_report_core(tests.id('member:senator'), tests.term(), tests.now()) s
     union all
     select c.ids from private.committee_report_core(tests.id('committee:aa'), tests.term(), tests.now()) c
   ) x, unnest(x.ids) u(id)

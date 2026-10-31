@@ -33,12 +33,13 @@ export async function runDailyReminders(now?: Date): Promise<ReminderRun> {
     due_soon: number;
   };
 
-  const emails: EmailRun = { claimed: 0, sent: 0, failed: 0 };
+  const emails: EmailRun = { claimed: 0, sent: 0, failed: 0, recordFailed: 0 };
   for (let batch = 0; batch < MAX_EMAIL_BATCHES; batch += 1) {
     const run = await deliverPendingEmails(50);
     emails.claimed += run.claimed;
     emails.sent += run.sent;
     emails.failed += run.failed;
+    emails.recordFailed += run.recordFailed;
     if (run.claimed < 50) break;
   }
   return { ...counts, emails };

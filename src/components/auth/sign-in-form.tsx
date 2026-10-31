@@ -5,9 +5,19 @@ import { requestSignIn } from "@/server/actions/auth";
 import { IDLE } from "@/lib/form-state";
 import { buttonClass, fieldClass } from "./auth-shell";
 
-export function SignInForm() {
+/**
+ * `notice` is the message the page was opened with (?error=). The form owns the one alert on
+ * the page: the notice shows in it until the form has its own error or has sent a link.
+ */
+export function SignInForm({ notice }: { notice?: string }) {
   const [state, action, pending] = useActionState(requestSignIn, IDLE);
   const errorId = "sign-in-error";
+  const errorMessage =
+    state.status === "error"
+      ? state.message
+      : state.status === "idle"
+        ? notice
+        : undefined;
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-1.5">
@@ -21,7 +31,7 @@ export function SignInForm() {
           autoComplete="email"
           required
           aria-invalid={state.status === "error"}
-          aria-describedby={state.status === "error" ? errorId : undefined}
+          aria-describedby={errorMessage ? errorId : undefined}
           className={fieldClass}
         />
       </div>
@@ -29,9 +39,9 @@ export function SignInForm() {
         {pending ? "Sending…" : "Email me a sign-in link"}
       </button>
       <div aria-live="polite">
-        {state.status === "error" && (
+        {errorMessage && (
           <p id={errorId} role="alert" className="text-table text-ink-danger">
-            {state.message}
+            {errorMessage}
           </p>
         )}
         {state.status === "sent" && (
