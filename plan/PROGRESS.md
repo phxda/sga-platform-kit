@@ -41,7 +41,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 6.1 | Metrics layer | build-opus-high | done | 421b9ea | e2e timelines.spec + search.spec depend on demo state (refs offset, dates fixed at Oct 30): fix in 10.x so a reseed on any day works. Previous-period uses current status |
 | 6.2 | Home Dashboard | build-opus-high | done | 7a5bbaa | dashboard.spec 1s load median hit 1326ms in a loaded full run (360-540ms alone): 10.4 to measure against a production build, with outreach.spec and search.spec timings |
 | 6.3 | My Work | build-sonnet-high | done | 566c65f | Senator report has no export yet: review src/server/notebook-privacy.test.ts allow-list when 7.x adds export. Timing specs flake under load: perf-project fix dispatched |
-| 6.4 | Committees tab | build-sonnet-medium | todo | | |
+| 6.4 | Committees tab | build-sonnet-medium | in-progress | | |
 | 6.R | Phase 6 review | phase-reviewer | todo | | |
 | 7.1 | Standard reports | build-sonnet-high | todo | | |
 | 7.2 | Custom report builder | build-opus-high | todo | | |
@@ -132,3 +132,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-31 · 6.2 · done, verify passes; builder e2e 124 twice; my run: only the loaded 1s timing spec failed, passes 33\/33 alone (7a5bbaa)
 2026-10-31 · 6.3 · dispatched to build-sonnet-high
 2026-10-31 · 6.3 · done, verify passes; builder e2e 129 pass; my run failed only on timing specs dashboard 1s and search 300ms (566c65f)
+2026-10-31 · 6.2 · timing e2e isolated in a perf project (8f6bd17): pnpm test:e2e now runs chromium (functional) then perf (timing, 1 worker); verified clean (129 + 8)
+2026-10-31 · 6.4 · dispatched to build-sonnet-medium
