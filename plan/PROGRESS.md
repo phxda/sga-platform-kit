@@ -39,7 +39,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 5.3 | Request an update | build-haiku-medium | done | 6ab7912 | 6.3: render PendingUpdateRequests in My Work (takes requests, viewerId, canEdit) |
 | 5.4 | Calendar and calendar feed | build-sonnet-medium | done | b0e1703 | ICS link shown only once (hash stored); Leadership defaults to own items with picker |
 | 6.1 | Metrics layer | build-opus-high | done | 421b9ea | e2e timelines.spec + search.spec depend on demo state (refs offset, dates fixed at Oct 30): fix in 10.x so a reseed on any day works. Previous-period uses current status |
-| 6.2 | Home Dashboard | build-opus-high | todo | | |
+| 6.2 | Home Dashboard | build-opus-high | done | 7a5bbaa | dashboard.spec 1s load median hit 1326ms in a loaded full run (360-540ms alone): 10.4 to measure against a production build, with outreach.spec and search.spec timings |
 | 6.3 | My Work | build-sonnet-high | todo | | |
 | 6.4 | Committees tab | build-sonnet-medium | todo | | |
 | 6.R | Phase 6 review | phase-reviewer | todo | | |
@@ -128,3 +128,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-31 · 5.4 · done, verify + e2e (113) pass (b0e1703); Phase 5 build tasks complete
 2026-10-31 · 6.1 · dispatched to build-opus-high
 2026-10-31 · 6.1 · done, verify + e2e (113) pass (421b9ea)
+2026-10-31 · 6.2 · dispatched to build-opus-high
+2026-10-31 · 6.2 · done, verify passes; builder e2e 124 twice; my run: only the loaded 1s timing spec failed, passes 33\/33 alone (7a5bbaa)
