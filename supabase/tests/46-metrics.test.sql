@@ -386,10 +386,10 @@ begin
   select coalesce(array_agg(r.key), '{}') into v from (
     select s.key, s.value, s.ids from public.senator_report_metrics(tests.id('member:senator'), tests.term(), tests.now()) s
     union all
-    select c.key, c.value, c.ids from public.committee_report_metrics(tests.id('committee:aa'), tests.term(), tests.now()) c
+    select c.key, c.value, c.ids from private.committee_report_core(tests.id('committee:aa'), tests.term(), tests.now()) c
     where c.key <> 'goals_progress'
     union all
-    select c.key, c.value, c.ids from public.committee_report_metrics(tests.id('committee:ss'), tests.term(), tests.now()) c
+    select c.key, c.value, c.ids from private.committee_report_core(tests.id('committee:ss'), tests.term(), tests.now()) c
     where c.key <> 'goals_progress'
   ) r where r.value is distinct from cardinality(r.ids)::numeric;
   perform tests.act_as_owner();
@@ -409,7 +409,7 @@ begin
     union all
     select s.ids from public.senator_report_metrics(tests.id('member:senator'), tests.term(), tests.now()) s
     union all
-    select c.ids from public.committee_report_metrics(tests.id('committee:aa'), tests.term(), tests.now()) c
+    select c.ids from private.committee_report_core(tests.id('committee:aa'), tests.term(), tests.now()) c
   ) x, unnest(x.ids) u(id)
   where not exists (select 1 from public.initiatives i where i.id = u.id)
     and not exists (select 1 from public.communications c where c.id = u.id)
@@ -725,7 +725,7 @@ select is((select ids from tests.committee('workload_supported', tests.id('membe
   'supported');
 select is((select ids from tests.committee('workload_tasks', tests.id('member:committee_lead')::text)), tests.set_of('t8'),
   'open tasks');
-select is((select count(*) from public.committee_report_metrics(tests.id('committee:aa'), tests.term(), tests.now())
+select is((select count(*) from private.committee_report_core(tests.id('committee:aa'), tests.term(), tests.now())
   where key = 'workload_led'), 1::bigint, 'only current members of the committee are listed');
 select is((select ids from tests.committee('outstanding')), tests.set_of('t4'), 'outstanding actions on its initiatives');
 select is((select ids from tests.committee('cross_committee')), tests.set_of('i1'), 'cross-committee collaborations');

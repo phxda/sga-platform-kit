@@ -2,40 +2,28 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Panel } from "@/components/ui/panel";
-import { listCommittees } from "@/server/queries/people";
+import { redirect } from "next/navigation";
+import { CommitteeIndex } from "@/components/committees/committee-index";
+import { committeeLanding } from "@/lib/committees";
+import { getCommitteeIndex } from "@/server/queries/committees";
+import { getMyAccess } from "@/server/queries/members";
 
 export const metadata: Metadata = { title: "Committees · SGA Platform" };
 
-async function Committees() {
-  await connection();
-  const committees = await listCommittees();
-  return (
-    <Panel className="mt-5">
-      {committees.length === 0 ? (
-        <EmptyState title="No committees yet">
-          Committees will appear here once they are set up.
-        </EmptyState>
-      ) : (
-        <ul className="divide-y divide-line">
-          {committees.map((c) => (
-            <li key={c.id}>
-              <Link
-                href={`/committees/${c.id}`}
-                className="block px-4 py-3 text-ink-link underline"
-              >
-                {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
+type SearchParams = Record<string, string | string[] | undefined>;
 
-export default function Page() {
+async function Committees({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  await connection();
+  const params = await searchParams;
+  const access = await getMyAccess();
+  // A Committee Lead of exactly one committee lands on it; `?all=1` shows the index anyway.
+  const { redirectTo, ledIds } = committeeLanding(access, params.all === "1");
+  if (redirectTo) redirect(redirectTo);
+  const rows = await getCommitteeIndex();
   return (
     <>
       <h1 className="font-display text-title font-extrabold">Committees</h1>
@@ -44,9 +32,19 @@ export default function Page() {
           All members
         </Link>
       </p>
-      <Suspense fallback={null}>
-        <Committees />
-      </Suspense>
+      <CommitteeIndex rows={rows} ledIds={ledIds} />
     </>
+  );
+}
+
+export default function Page({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <Committees searchParams={searchParams} />
+    </Suspense>
   );
 }

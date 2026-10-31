@@ -36,14 +36,16 @@ export async function getCommitteePage(id: string) {
     .maybeSingle();
   if (!committee) return null;
 
+  // Current positions only (is_current), with the committee a position gives (the assignment's,
+  // or the position's own for Executive-group positions), and only active members.
   const [pos, mem] = await Promise.all([
     supabase
-      .from("member_positions")
+      .from("member_position_details")
       .select(
-        "member_id, class_year, positions(name, committee_role), members!member_id(id, display_name, status)",
+        "member_id, committee_role, members!member_id(id, display_name, status)",
       )
       .eq("committee_id", id)
-      .is("ended_at", null),
+      .eq("is_current", true),
     supabase
       .from("committee_memberships")
       .select("member_id, members!member_id(id, display_name, status)")
@@ -56,8 +58,8 @@ export async function getCommitteePage(id: string) {
     { id: string; name: string; role: "chair" | "vice_chair" | null }
   >();
   for (const row of pos.data ?? []) {
-    if (row.members?.status !== "active") continue;
-    const role = row.positions?.committee_role ?? null;
+    if (!row.member_id || row.members?.status !== "active") continue;
+    const role = row.committee_role ?? null;
     const prev = byId.get(row.member_id);
     byId.set(row.member_id, {
       id: row.member_id,

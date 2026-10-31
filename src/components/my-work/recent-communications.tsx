@@ -10,8 +10,15 @@ import type { CommunicationListRow } from "@/server/queries/communications";
 export function RecentCommunications({
   rows,
   statusOf,
+  title = "Recent communications",
+  href = "/communications",
+  emptyText = "Communications you log or take part in appear here.",
 }: {
   rows: CommunicationListRow[];
+  /** Heading, link target and empty text; My Work's wording by default. */
+  title?: string;
+  href?: string;
+  emptyText?: string;
   /** The status label and kind of a communication status id. */
   statusOf: (
     id: string,
@@ -23,18 +30,18 @@ export function RecentCommunications({
         id="recent-communications"
         aside={
           <Link
-            href="/communications"
+            href={href}
             className="font-medium text-ink-link hover:underline"
           >
             Open log
           </Link>
         }
       >
-        Recent communications
+        {title}
       </PanelHeading>
       {rows.length === 0 ? (
         <p className="px-4 py-3 text-table text-ink-muted sm:px-5">
-          Communications you log or take part in appear here.
+          {emptyText}
         </p>
       ) : (
         <ul className="divide-y divide-line">
