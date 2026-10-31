@@ -29,7 +29,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 3.9 | Communications log | build-sonnet-high | done | ec79fd4 | Quick-log sheet offered from New menu, lists and record pages. 3.12 panel not yet built |
 | 3.10 | Decisions and documents | build-sonnet-medium | done | 56b435d | e2e flakes under load seen: initiative-views kanban (drop tests), initiatives-write, initiative-page, invitations. Suite now ~4-5 min. For 3.R |
 | 3.11 | Communication timelines | build-sonnet-medium | done | 8d670a2 | Own spec passes; full suite flakes in initiative-views/initiatives-write under load (stabilization dispatched to build-sonnet-high) |
-| 3.12 | "Before you reach out" panel | build-sonnet-high | todo | | |
+| 3.12 | "Before you reach out" panel | build-sonnet-high | in-progress | | |
 | 3.13 | Related-record suggestions | build-sonnet-medium | todo | | |
 | 3.R | Phase 3 review | phase-reviewer | todo | | |
 | 4.1 | +New quick actions | build-opus-high | todo | | |
@@ -106,3 +106,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 3.10 · done, verify + e2e pass 78 (1 of 2 runs had kanban flake) (56b435d)
 2026-10-30 · 3.11 · dispatched to build-sonnet-medium
 2026-10-30 · 3.11 · done (8d670a2); e2e suite flaky in 3.6\/3.8 specs under load (host load ~14 from other apps); dispatching stabilization fix to build-sonnet-high before 3.12
+2026-10-30 · 3.8 · e2e stabilization fix (1208aec): dnd-kit keyboard race, shared fields, own members; verified 5 clean full runs total
+2026-10-30 · 3.12 · dispatched to build-sonnet-high
