@@ -7,8 +7,9 @@ import {
   unique,
 } from "./helpers/supabase";
 
-// Task 3.6. Every test signs in as a demo user no other spec uses (concurrent sign-ins of
-// one user clash): seed.senator.class, seed.senator.rso, and members created here.
+// Task 3.6. Every test signs in as a member created here, and works only on initiatives it
+// made: seeded demo users and initiatives are shared with the other specs, which run in
+// parallel (and concurrent sign-ins of one user clash).
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.setTimeout(90_000);
 
@@ -21,6 +22,17 @@ async function signIn(page: Page, email: string, next: string) {
 async function pick(page: Page, label: string, option: string) {
   await page.locator(":visible").getByRole("combobox", { name: label }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
+}
+
+async function member(who: string, position: string) {
+  const email = demoEmail(`e2e-write-${who}`);
+  const fullName = `E2E ${who} ${unique("m").slice(2)}`;
+  const { memberId } = await createActiveMember({
+    email,
+    fullName,
+    positionName: position,
+  });
+  return { email, fullName, memberId };
 }
 
 async function memberId(email: string) {
@@ -66,7 +78,7 @@ async function seedInitiative(title: string, originatorEmail: string) {
 test("a Senator creates an initiative in under a minute, then completes it with an outcome", async ({
   page,
 }) => {
-  const email = "seed.senator.class@demo.sga.test";
+  const { email, fullName } = await member("creator", "Caucus Senator");
   const title = `E2E ${unique("Extend library hours")}`;
 
   await signIn(page, email, "/initiatives");
@@ -83,11 +95,9 @@ test("a Senator creates an initiative in under a minute, then completes it with 
     );
   // The originating member and lead default to me; status defaults to Proposed.
   await expect(form.getByRole("combobox", { name: "Lead" })).toHaveValue(
-    "Tessa Lindqvist",
+    fullName,
   );
-  await expect(form.getByLabel("Originating member")).toHaveValue(
-    "Tessa Lindqvist",
-  );
+  await expect(form.getByLabel("Originating member")).toHaveValue(fullName);
   await expect(form.getByRole("combobox", { name: "Status" })).toContainText(
     "Proposed",
   );
@@ -144,12 +154,10 @@ test("a Senator creates an initiative in under a minute, then completes it with 
 test("abandoning needs a reason and leaves the record visible; a lead who did not start it cannot", async ({
   page,
 }) => {
-  const email = "seed.senator.rso@demo.sga.test";
+  const { email } = await member("lead", "Caucus Senator");
+  const starter = await member("starter", "Caucus Senator");
   const own = await seedInitiative(`E2E ${unique("Own")}`, email);
-  const theirs = await seedInitiative(
-    `E2E ${unique("Theirs")}`,
-    "seed.president@demo.sga.test",
-  );
+  const theirs = await seedInitiative(`E2E ${unique("Theirs")}`, starter.email);
   await admin()
     .from("initiative_owners")
     .insert([

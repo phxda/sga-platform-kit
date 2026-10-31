@@ -134,24 +134,74 @@ function card(page: Page, ref: string): Locator {
   return page.locator(`[data-testid=kanban-card][data-ref="${ref}"]`);
 }
 
-/** Picks a card up from the keyboard, moves it across `steps` columns and drops it. */
+const liveRegion = (page: Page) => page.locator('[id^="DndLiveRegion"]');
+
+/**
+ * Waits until dnd-kit will act on the next key. Two things make it lag behind what the page
+ * shows, and a key pressed in that gap is dropped (nothing moves, and the browser scrolls
+ * the board instead):
+ *  - the keyboard sensor starts listening for keys in a `setTimeout(0)` after pick-up, which
+ *    can run after the "where it started" announcement is already readable;
+ *  - arrow keys scroll the board smoothly, and a key pressed mid-scroll is worked out from a
+ *    position that is still moving.
+ * One timer tick (queued after the sensor's own), then a board that has stopped scrolling.
+ */
+async function settled(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const board = document.querySelector("[data-testid=kanban-board]");
+        setTimeout(() => {
+          let last = board?.scrollLeft ?? 0;
+          let still = 0;
+          const frame = () => {
+            const now = board?.scrollLeft ?? 0;
+            still = now === last ? still + 1 : 0;
+            last = now;
+            if (still >= 3) resolve();
+            else requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        }, 0);
+      }),
+  );
+}
+
+/** Picks a card up from the keyboard (Space on its Move handle) and waits until it is held. */
+async function pickUp(page: Page, initiative: { ref: string; title: string }) {
+  await page
+    .getByRole("button", {
+      name: `Move ${initiative.ref}, ${initiative.title}`,
+    })
+    .focus();
+  await page.keyboard.press("Space");
+  // Picking up announces the card's own column; arrow keys only count once that has landed.
+  await expect(liveRegion(page)).toContainText("where it started");
+  await settled(page);
+}
+
+/**
+ * One column to the right. The announcement names the column the card reached: either
+ * "<ref> is over <column>." or "<column>: <why it can't go there>." A screen reader hears
+ * the same thing, so this waits for what a person using one would wait for.
+ */
+async function moveRight(page: Page, column: string) {
+  await page.keyboard.press("ArrowRight");
+  await expect(liveRegion(page)).toContainText(column);
+  await settled(page);
+}
+
+/**
+ * Picks a card up, takes it across `columns` (the columns it passes, ending with the one it
+ * is dropped on) one key at a time, and drops it.
+ */
 async function keyboardMove(
   page: Page,
   initiative: { ref: string; title: string },
-  steps: number,
-  overLabel: string,
+  columns: string[],
 ) {
-  const handle = page.getByRole("button", {
-    name: `Move ${initiative.ref}, ${initiative.title}`,
-  });
-  await handle.focus();
-  await page.keyboard.press("Space");
-  const live = page.locator('[id^="DndLiveRegion"]');
-  // Picking up announces the card's own column; arrow keys only count once that has landed.
-  await expect(live).toContainText("where it started");
-  for (let i = 0; i < steps; i++) await page.keyboard.press("ArrowRight");
-  // The announcement is what a screen reader hears; it also tells us the move registered.
-  await expect(live).toContainText(overLabel);
+  await pickUp(page, initiative);
+  for (const column of columns) await moveRight(page, column);
   await page.keyboard.press("Space");
 }
 
@@ -274,7 +324,11 @@ test("a custom field is a column and a filter, shared by the views", async ({
   await expect(rows.filter({ hasText: fall.title })).toContainText("Fall");
 
   await filterBar(page).getByRole("button", { name: "Custom fields" }).click();
-  await page.getByRole("checkbox", { name: "Spring" }).click();
+  // Every test's custom field offers Fall and Spring, so pick within this field's group.
+  await page
+    .getByRole("group", { name: label })
+    .getByRole("checkbox", { name: "Spring" })
+    .click();
   await expect(page).toHaveURL(new RegExp(`cf\\.${key}=spring`));
   await page.keyboard.press("Escape");
   await expect(visible(page).getByTestId("result-count")).toContainText("1");
@@ -299,8 +353,8 @@ test("the kanban moves a card from the keyboard, announces it, and Undo puts it 
   ).toBeVisible();
 
   // One column right of In Progress is Requires Attention.
-  await keyboardMove(page, item, 1, "over Requires Attention");
-  await expect(page.locator('[id^="DndLiveRegion"]')).toContainText(
+  await keyboardMove(page, item, ["Requires Attention"]);
+  await expect(liveRegion(page)).toContainText(
     `Dropped ${item.ref} on Requires Attention`,
   );
   await expect(
@@ -320,21 +374,10 @@ test("the kanban moves a card from the keyboard, announces it, and Undo puts it 
     .toBe("In Progress");
 
   // Escape cancels a pick-up.
-  await page
-    .getByRole("button", { name: `Move ${item.ref}, ${item.title}` })
-    .focus();
-  await page.keyboard.press("Space");
-  await expect(page.locator('[id^="DndLiveRegion"]')).toContainText(
-    "where it started",
-  );
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator('[id^="DndLiveRegion"]')).toContainText(
-    "over Requires Attention",
-  );
+  await pickUp(page, item);
+  await moveRight(page, "over Requires Attention");
   await page.keyboard.press("Escape");
-  await expect(page.locator('[id^="DndLiveRegion"]')).toContainText(
-    "Move cancelled",
-  );
+  await expect(liveRegion(page)).toContainText("Move cancelled");
   expect((await statusOf(item.id)).status).toBe("In Progress");
 });
 
@@ -390,7 +433,11 @@ test("dropping on Completed asks for an outcome; Abandoned goes through the Aban
   await signIn(page, me.email, "/initiatives?view=kanban&scope=led");
 
   // In Progress -> Completed is three columns right (Requires Attention, On Hold, Completed).
-  await keyboardMove(page, finish, 3, "over Completed");
+  await keyboardMove(page, finish, [
+    "Requires Attention",
+    "On Hold",
+    "Completed",
+  ]);
   const dialog = page.getByRole("dialog", { name: `Complete ${finish.ref}?` });
   await expect(dialog).toBeVisible();
   // Nothing has been saved yet.
@@ -415,7 +462,12 @@ test("dropping on Completed asks for an outcome; Abandoned goes through the Aban
   });
 
   // Abandoned is four columns right of In Progress: it opens Abandon, not a plain move.
-  await keyboardMove(page, stop, 4, "over Abandoned / Discontinued");
+  await keyboardMove(page, stop, [
+    "Requires Attention",
+    "On Hold",
+    "Completed",
+    "Abandoned / Discontinued",
+  ]);
   const abandon = page.getByRole("dialog", { name: `Abandon ${stop.ref}?` });
   await expect(abandon).toBeVisible();
   expect((await statusOf(stop.id)).status).toBe("In Progress");
@@ -451,7 +503,12 @@ test("the kanban never offers a drop that bypasses the abandon rule", async ({
   );
 
   await signIn(page, lead.email, "/initiatives?view=kanban&scope=led");
-  await keyboardMove(page, item, 4, "Only the person who started it");
+  await keyboardMove(page, item, [
+    "Requires Attention",
+    "On Hold",
+    "Completed",
+    "Only the person who started it",
+  ]);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
     page
