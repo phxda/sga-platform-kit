@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from "./helpers/test";
+import { enforcesTiming, PERF } from "./helpers/perf";
 import type { Locator, Page } from "@playwright/test";
 import {
   admin,
@@ -115,93 +116,95 @@ async function pickAndTime(
   );
 }
 
-test("picking a contact in the log form shows the panel within 500 ms on demo data, without leaving the form", async ({
-  page,
-}) => {
-  const me = await member("timing");
-  await signIn(page, me.email, "/communications");
-  await page
-    .getByRole("main")
-    .getByRole("button", { name: "Log communication" })
-    .first()
-    .click();
-  const sheet = page.getByRole("dialog", { name: "Log communication" });
-  await expect(sheet).toBeVisible();
-  await sheet
-    .getByLabel("Subject and purpose")
-    .fill("E2E typed before picking");
+test(
+  "picking a contact in the log form shows the panel within 500 ms on demo data, without leaving the form",
+  PERF,
+  async ({ page }) => {
+    const me = await member("timing");
+    await signIn(page, me.email, "/communications");
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "Log communication" })
+      .first()
+      .click();
+    const sheet = page.getByRole("dialog", { name: "Log communication" });
+    await expect(sheet).toBeVisible();
+    await sheet
+      .getByLabel("Subject and purpose")
+      .fill("E2E typed before picking");
 
-  // The first Server Action call on a cold dev server compiles it; that is not what the
-  // 500 ms is about, so take one throwaway pick first.
-  const grace = /Grace Oduya.*Registrar/;
-  const devHolm = /Dev Holm.*Dining/;
-  await pickAndTime(page, sheet, "Grace Oduya", grace);
+    // The first Server Action call on a cold dev server compiles it; that is not what the
+    // 500 ms is about, so take one throwaway pick first.
+    const grace = /Grace Oduya.*Registrar/;
+    const devHolm = /Dev Holm.*Dining/;
+    await pickAndTime(page, sheet, "Grace Oduya", grace);
 
-  // Then time five picks. The dev server shares this machine with other browsers and a
-  // compiler, so one slow sample says little about the feature; the typical pick must be
-  // under 500 ms, and every pick must show a skeleton first and then the panel.
-  const samples: number[] = [];
-  for (const [name, option] of [
-    ["Dev Holm", devHolm],
-    ["Grace Oduya", grace],
-    ["Dev Holm", devHolm],
-    ["Grace Oduya", grace],
-    ["Dev Holm", devHolm],
-  ] as const) {
-    const picked = await pickAndTime(page, sheet, name, option);
-    expect(picked.skeleton).toBe(true);
-    samples.push(picked.ms);
-  }
-  const median = [...samples].sort((a, b) => a - b)[2];
-  test.info().annotations.push({
-    type: "panel ms",
-    description: samples.map((ms) => ms.toFixed(0)).join(", "),
-  });
-  expect(median).toBeLessThan(500);
+    // Then time five picks. The dev server shares this machine with other browsers and a
+    // compiler, so one slow sample says little about the feature; the typical pick must be
+    // under 500 ms, and every pick must show a skeleton first and then the panel.
+    const samples: number[] = [];
+    for (const [name, option] of [
+      ["Dev Holm", devHolm],
+      ["Grace Oduya", grace],
+      ["Dev Holm", devHolm],
+      ["Grace Oduya", grace],
+      ["Dev Holm", devHolm],
+    ] as const) {
+      const picked = await pickAndTime(page, sheet, name, option);
+      expect(picked.skeleton).toBe(true);
+      samples.push(picked.ms);
+    }
+    const median = [...samples].sort((a, b) => a - b)[2];
+    test.info().annotations.push({
+      type: "panel ms",
+      description: samples.map((ms) => ms.toFixed(0)).join(", "),
+    });
+    if (enforcesTiming()) expect(median).toBeLessThan(500);
 
-  const content = panel(sheet);
-  await expect(
-    content.getByRole("heading", { name: "Before you reach out to Dev" }),
-  ).toBeVisible();
-  // Who has talked to them, with their institutional roles; what was discussed; initiatives.
-  await expect(content.getByTestId("outreach-members")).toContainText(
-    "Avery Quinn",
-  );
-  await expect(content.getByTestId("outreach-members")).toContainText(
-    "President",
-  );
-  await expect(content.getByTestId("outreach-topics")).toContainText(
-    "Late-night shuttle schedule",
-  );
-  await expect(content.getByTestId("outreach-initiatives")).toContainText(
-    "INI-",
-  );
-  // The current relationship owner, held through the department.
-  await expect(content.getByTestId("outreach-owners")).toContainText(
-    "Marcus Bell",
-  );
-  await expect(content.getByTestId("outreach-owners")).toContainText(
-    "Departmental liaison",
-  );
-  await expect(content.getByTestId("outreach-owners")).toContainText(
-    "through the department",
-  );
+    const content = panel(sheet);
+    await expect(
+      content.getByRole("heading", { name: "Before you reach out to Dev" }),
+    ).toBeVisible();
+    // Who has talked to them, with their institutional roles; what was discussed; initiatives.
+    await expect(content.getByTestId("outreach-members")).toContainText(
+      "Avery Quinn",
+    );
+    await expect(content.getByTestId("outreach-members")).toContainText(
+      "President",
+    );
+    await expect(content.getByTestId("outreach-topics")).toContainText(
+      "Late-night shuttle schedule",
+    );
+    await expect(content.getByTestId("outreach-initiatives")).toContainText(
+      "INI-",
+    );
+    // The current relationship owner, held through the department.
+    await expect(content.getByTestId("outreach-owners")).toContainText(
+      "Marcus Bell",
+    );
+    await expect(content.getByTestId("outreach-owners")).toContainText(
+      "Departmental liaison",
+    );
+    await expect(content.getByTestId("outreach-owners")).toContainText(
+      "through the department",
+    );
 
-  // Still in the form: nothing typed was lost, and the dialog is open on the same page.
-  await expect(page).toHaveURL(/\/communications$/);
-  await expect(sheet.getByLabel("Subject and purpose")).toHaveValue(
-    "E2E typed before picking",
-  );
+    // Still in the form: nothing typed was lost, and the dialog is open on the same page.
+    await expect(page).toHaveURL(/\/communications$/);
+    await expect(sheet.getByLabel("Subject and purpose")).toHaveValue(
+      "E2E typed before picking",
+    );
 
-  // Choosing someone else replaces the panel rather than adding a second one.
-  await pickAndTime(page, sheet, "Grace Oduya", grace);
-  await expect(
-    panel(sheet).getByRole("heading", {
-      name: "Before you reach out to Grace",
-    }),
-  ).toBeVisible();
-  await expect(panel(sheet)).toHaveCount(1);
-});
+    // Choosing someone else replaces the panel rather than adding a second one.
+    await pickAndTime(page, sheet, "Grace Oduya", grace);
+    await expect(
+      panel(sheet).getByRole("heading", {
+        name: "Before you reach out to Grace",
+      }),
+    ).toBeVisible();
+    await expect(panel(sheet)).toHaveCount(1);
+  },
+);
 
 test("the log form on a phone: the panel fits at 375px", async ({ page }) => {
   const me = await member("phone");

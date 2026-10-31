@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from "./helpers/test";
+import { enforcesTiming, PERF } from "./helpers/perf";
 import type { Page } from "@playwright/test";
 import {
   admin,
@@ -164,65 +165,67 @@ async function fillQuickLog(
   return sheet;
 }
 
-test("logging a routine email takes under 30 seconds, and it shows up everywhere it should", async ({
-  page,
-}) => {
-  const me = await member("quick");
-  const contact = await contactIn("Registrar Office");
-  const subject = `E2E Reading room hours ${unique("s")}`;
-  await signIn(page, me.email, "/communications");
+test(
+  "logging a routine email takes under 30 seconds, and it shows up everywhere it should",
+  PERF,
+  async ({ page }) => {
+    const me = await member("quick");
+    const contact = await contactIn("Registrar Office");
+    const subject = `E2E Reading room hours ${unique("s")}`;
+    await signIn(page, me.email, "/communications");
 
-  const started = Date.now();
-  await openSheet(page).click();
-  const sheet = page.getByRole("dialog", { name: "Log communication" });
-  await expect(sheet).toBeVisible();
+    const started = Date.now();
+    await openSheet(page).click();
+    const sheet = page.getByRole("dialog", { name: "Log communication" });
+    await expect(sheet).toBeVisible();
 
-  // The design brief's five fields: contact (fills in the department), channel (Email),
-  // subject, summary, status (Awaiting response). Date, time and who default to now and me.
-  await expect(sheet.getByRole("radio", { name: "Email" })).toBeChecked();
-  await expect(sheet.getByText(/Logged by you, today at/)).toBeVisible();
-  await fillQuickLog(
-    page,
-    contact.full_name,
-    subject,
-    "Asked about extending the reading room hours during finals.",
-  );
-  await expect(
-    sheet.getByText(
-      `Department filled in from the contact: ${contact.department!.name}`,
-    ),
-  ).toBeVisible();
-  await expect(sheet.getByRole("combobox", { name: /Status/ })).toContainText(
-    "Awaiting response",
-  );
-  await sheet.getByRole("button", { name: /^Log communication/ }).click();
-  await expect(page.getByText(/^Logged COM-\d+/)).toBeVisible();
-  await expect(sheet).toBeHidden();
-  expect(Date.now() - started).toBeLessThan(30_000);
+    // The design brief's five fields: contact (fills in the department), channel (Email),
+    // subject, summary, status (Awaiting response). Date, time and who default to now and me.
+    await expect(sheet.getByRole("radio", { name: "Email" })).toBeChecked();
+    await expect(sheet.getByText(/Logged by you, today at/)).toBeVisible();
+    await fillQuickLog(
+      page,
+      contact.full_name,
+      subject,
+      "Asked about extending the reading room hours during finals.",
+    );
+    await expect(
+      sheet.getByText(
+        `Department filled in from the contact: ${contact.department!.name}`,
+      ),
+    ).toBeVisible();
+    await expect(sheet.getByRole("combobox", { name: /Status/ })).toContainText(
+      "Awaiting response",
+    );
+    await sheet.getByRole("button", { name: /^Log communication/ }).click();
+    await expect(page.getByText(/^Logged COM-\d+/)).toBeVisible();
+    await expect(sheet).toBeHidden();
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(30_000);
 
-  // The log lists it, with the contact's department filled in.
-  await page.goto("/communications?q=" + encodeURIComponent(subject));
-  const row = page.getByRole("row", { name: new RegExp(subject) });
-  await expect(row).toBeVisible();
-  await expect(row).toContainText(contact.full_name);
-  await expect(row).toContainText(contact.department!.name);
-  await expect(row).toContainText("Awaiting response");
+    // The log lists it, with the contact's department filled in.
+    await page.goto("/communications?q=" + encodeURIComponent(subject));
+    const row = page.getByRole("row", { name: new RegExp(subject) });
+    await expect(row).toBeVisible();
+    await expect(row).toContainText(contact.full_name);
+    await expect(row).toContainText(contact.department!.name);
+    await expect(row).toContainText("Awaiting response");
 
-  // The contact's page shows it in the history, and the last interaction is today.
-  await page.goto(`/contacts/${contact.ref}`);
-  await expect(
-    page.locator('[data-testid="communication-history"]:visible'),
-  ).toContainText(subject);
-  await expect(
-    page.locator('[data-testid="last-interaction"]:visible'),
-  ).toHaveText(/\w{3} \d{1,2}, \d{4}/);
+    // The contact's page shows it in the history, and the last interaction is today.
+    await page.goto(`/contacts/${contact.ref}`);
+    await expect(
+      page.locator('[data-testid="communication-history"]:visible'),
+    ).toContainText(subject);
+    await expect(
+      page.locator('[data-testid="last-interaction"]:visible'),
+    ).toHaveText(/\w{3} \d{1,2}, \d{4}/);
 
-  // ...and so does the department's.
-  await page.goto(`/departments/${contact.department!.ref}`);
-  await expect(
-    page.locator('[data-testid="communication-history"]:visible'),
-  ).toContainText(subject);
-});
+    // ...and so does the department's.
+    await page.goto(`/departments/${contact.department!.ref}`);
+    await expect(
+      page.locator('[data-testid="communication-history"]:visible'),
+    ).toContainText(subject);
+  },
+);
 
 test("details: commitments, questions and a follow-up deadline reach the contact's page and make a task for the owner", async ({
   page,

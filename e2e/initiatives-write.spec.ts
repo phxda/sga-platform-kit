@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from "./helpers/test";
+import { enforcesTiming, PERF } from "./helpers/perf";
 import type { Page } from "@playwright/test";
 import {
   admin,
@@ -75,81 +76,85 @@ async function seedInitiative(title: string, originatorEmail: string) {
   return { id: data!.id, ref: data!.ref, originator };
 }
 
-test("a Senator creates an initiative in under a minute, then completes it with an outcome", async ({
-  page,
-}) => {
-  const { email, fullName } = await member("creator", "Caucus Senator");
-  const title = `E2E ${unique("Extend library hours")}`;
+test(
+  "a Senator creates an initiative in under a minute, then completes it with an outcome",
+  PERF,
+  async ({ page }) => {
+    const { email, fullName } = await member("creator", "Caucus Senator");
+    const title = `E2E ${unique("Extend library hours")}`;
 
-  await signIn(page, email, "/initiatives");
-  const started = Date.now();
-  await page.getByRole("link", { name: "New initiative" }).click();
-  await expect(page).toHaveURL(/\/initiatives\/new$/);
+    await signIn(page, email, "/initiatives");
+    const started = Date.now();
+    await page.getByRole("link", { name: "New initiative" }).click();
+    await expect(page).toHaveURL(/\/initiatives\/new$/);
 
-  const form = page.locator("form:visible");
-  await form.getByLabel("Title").fill(title);
-  await form
-    .getByLabel("Description and objectives")
-    .fill(
-      "Open the library until 2am in finals week; measured by door counts.",
+    const form = page.locator("form:visible");
+    await form.getByLabel("Title").fill(title);
+    await form
+      .getByLabel("Description and objectives")
+      .fill(
+        "Open the library until 2am in finals week; measured by door counts.",
+      );
+    // The originating member and lead default to me; status defaults to Proposed.
+    await expect(form.getByRole("combobox", { name: "Lead" })).toHaveValue(
+      fullName,
     );
-  // The originating member and lead default to me; status defaults to Proposed.
-  await expect(form.getByRole("combobox", { name: "Lead" })).toHaveValue(
-    fullName,
-  );
-  await expect(form.getByLabel("Originating member")).toHaveValue(fullName);
-  await expect(form.getByRole("combobox", { name: "Status" })).toContainText(
-    "Proposed",
-  );
-  await form.getByLabel("Target completion date").fill("12/15/2035");
-  await form.getByLabel("Target completion date").blur();
-  await pick(page, "Category", "Other");
-  await form.getByRole("button", { name: "Create initiative" }).click();
+    await expect(form.getByLabel("Originating member")).toHaveValue(fullName);
+    await expect(form.getByRole("combobox", { name: "Status" })).toContainText(
+      "Proposed",
+    );
+    await form.getByLabel("Target completion date").fill("12/15/2035");
+    await form.getByLabel("Target completion date").blur();
+    await pick(page, "Category", "Other");
+    await form.getByRole("button", { name: "Create initiative" }).click();
 
-  await expect(page).toHaveURL(/\/initiatives\/INI-\d+$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: title }),
-  ).toBeVisible();
-  expect(Date.now() - started).toBeLessThan(60_000);
+    await expect(page).toHaveURL(/\/initiatives\/INI-\d+$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: title }),
+    ).toBeVisible();
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(60_000);
 
-  const { data: row } = await admin()
-    .from("initiatives")
-    .select("id, originating_member_id, initiative_owners(role, member_id)")
-    .eq("title", title)
-    .single();
-  const me = await memberId(email);
-  expect(row?.originating_member_id).toBe(me);
-  expect(row?.initiative_owners).toEqual([{ role: "lead", member_id: me }]);
+    const { data: row } = await admin()
+      .from("initiatives")
+      .select("id, originating_member_id, initiative_owners(role, member_id)")
+      .eq("title", title)
+      .single();
+    const me = await memberId(email);
+    expect(row?.originating_member_id).toBe(me);
+    expect(row?.initiative_owners).toEqual([{ role: "lead", member_id: me }]);
 
-  // Moving to Completed asks for an outcome and an explanation.
-  await page.getByRole("link", { name: "Edit" }).click();
-  await expect(page).toHaveURL(/\/edit$/);
-  await pick(page, "Status", "Completed");
-  await page.getByRole("button", { name: "Save initiative" }).click();
-  // The message appears under the field (the form-level alert repeats the first one).
-  await expect(
-    page.locator("p[id$='-error']", {
-      hasText: "Choose an outcome to complete it",
-    }),
-  ).toBeVisible();
-  await expect(
-    page.locator("p[id$='-error']", {
-      hasText: "Explain the outcome to complete it",
-    }),
-  ).toBeVisible();
+    // Moving to Completed asks for an outcome and an explanation.
+    await page.getByRole("link", { name: "Edit" }).click();
+    await expect(page).toHaveURL(/\/edit$/);
+    await pick(page, "Status", "Completed");
+    await page.getByRole("button", { name: "Save initiative" }).click();
+    // The message appears under the field (the form-level alert repeats the first one).
+    await expect(
+      page.locator("p[id$='-error']", {
+        hasText: "Choose an outcome to complete it",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.locator("p[id$='-error']", {
+        hasText: "Explain the outcome to complete it",
+      }),
+    ).toBeVisible();
 
-  await pick(page, "Outcome", "Successful");
-  await page
-    .getByLabel("Outcome explanation")
-    .fill("Hours were extended for finals week.");
-  await page.getByRole("button", { name: "Save initiative" }).click();
-  await expect(page).toHaveURL(/\/initiatives\/INI-\d+$/);
-  const outcome = page.getByTestId("initiative-outcome");
-  await expect(outcome).toContainText("Successful");
-  await expect(outcome).toContainText("Hours were extended for finals week.");
-  // The status badge (a span), not the hidden native option a Select keeps for forms.
-  await expect(page.locator('span:text-is("Completed")').first()).toBeVisible();
-});
+    await pick(page, "Outcome", "Successful");
+    await page
+      .getByLabel("Outcome explanation")
+      .fill("Hours were extended for finals week.");
+    await page.getByRole("button", { name: "Save initiative" }).click();
+    await expect(page).toHaveURL(/\/initiatives\/INI-\d+$/);
+    const outcome = page.getByTestId("initiative-outcome");
+    await expect(outcome).toContainText("Successful");
+    await expect(outcome).toContainText("Hours were extended for finals week.");
+    // The status badge (a span), not the hidden native option a Select keeps for forms.
+    await expect(
+      page.locator('span:text-is("Completed")').first(),
+    ).toBeVisible();
+  },
+);
 
 test("abandoning needs a reason and leaves the record visible; a lead who did not start it cannot", async ({
   page,

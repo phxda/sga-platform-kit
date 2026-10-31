@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from "./helpers/test";
+import { enforcesTiming, PERF } from "./helpers/perf";
 import type { Locator, Page } from "@playwright/test";
 import {
   admin,
@@ -224,119 +225,132 @@ test("on an initiative page each sheet is pre-linked to it", async ({
   await expect(sheet).toContainText(initiative.ref);
 });
 
-test("routine versions of the six tasks each finish in under 30 seconds", async ({
-  page,
-}) => {
-  const me = await member("timed");
-  const initiative = await seedInitiative(me.memberId);
-  const { contact } = await seedContact();
-  const db = admin();
-  await signIn(page, me.email, `/contacts/${contact.ref}`);
+test(
+  "routine versions of the six tasks each finish in under 30 seconds",
+  PERF,
+  async ({ page }) => {
+    const me = await member("timed");
+    const initiative = await seedInitiative(me.memberId);
+    const { contact } = await seedContact();
+    const db = admin();
+    await signIn(page, me.email, `/contacts/${contact.ref}`);
 
-  // Log a communication, from the contact's page: the contact is already chosen.
-  let started = Date.now();
-  await newButton(page).click();
-  await choose(page, "Log communication");
-  let sheet = page.getByRole("dialog", { name: "Log communication" });
-  await expect(
-    sheet.getByRole("combobox", { name: /Who did you contact/ }),
-  ).toHaveValue(contact.full_name);
-  await sheet
-    .getByLabel("Subject and purpose")
-    .fill(`E2E Hours ${unique("s")}`);
-  await sheet.getByLabel("What happened").fill("Asked about weekend hours.");
-  await sheet.getByRole("button", { name: /^Log communication/ }).click();
-  await expect(page.getByText(/^Logged COM-\d+/)).toBeVisible();
-  await expect(sheet).toBeHidden();
-  expect(Date.now() - started).toBeLessThan(30_000);
+    // Log a communication, from the contact's page: the contact is already chosen.
+    let started = Date.now();
+    await newButton(page).click();
+    await choose(page, "Log communication");
+    let sheet = page.getByRole("dialog", { name: "Log communication" });
+    await expect(
+      sheet.getByRole("combobox", { name: /Who did you contact/ }),
+    ).toHaveValue(contact.full_name);
+    await sheet
+      .getByLabel("Subject and purpose")
+      .fill(`E2E Hours ${unique("s")}`);
+    await sheet.getByLabel("What happened").fill("Asked about weekend hours.");
+    await sheet.getByRole("button", { name: /^Log communication/ }).click();
+    await expect(page.getByText(/^Logged COM-\d+/)).toBeVisible();
+    await expect(sheet).toBeHidden();
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(30_000);
 
-  // Record a meeting outcome, by keyboard: N then M. The channel is Meeting already.
-  started = Date.now();
-  await page.locator("body").press("n");
-  await expect(menu(page)).toBeVisible();
-  await page.keyboard.press("m");
-  sheet = page.getByRole("dialog", { name: "Record meeting outcome" });
-  await expect(sheet.getByRole("radio", { name: "Meeting" })).toBeChecked();
-  const meeting = `E2E Meeting ${unique("s")}`;
-  await sheet.getByLabel("Subject and purpose").fill(meeting);
-  await sheet.getByLabel("What happened").fill("Agreed to pilot longer hours.");
-  await sheet.getByRole("button", { name: /^Record meeting outcome/ }).click();
-  await expect(page.getByText(/^Logged COM-\d+/).last()).toBeVisible();
-  await expect(sheet).toBeHidden();
-  expect(Date.now() - started).toBeLessThan(30_000);
-  const { data: logged } = await db
-    .from("communications")
-    .select("contact_id, communication_channels(kind)")
-    .eq("subject", meeting)
-    .single();
-  expect(logged!.contact_id).toBe(contact.id);
-  expect(logged!.communication_channels?.kind).toBe("meeting");
+    // Record a meeting outcome, by keyboard: N then M. The channel is Meeting already.
+    started = Date.now();
+    await page.locator("body").press("n");
+    await expect(menu(page)).toBeVisible();
+    await page.keyboard.press("m");
+    sheet = page.getByRole("dialog", { name: "Record meeting outcome" });
+    await expect(sheet.getByRole("radio", { name: "Meeting" })).toBeChecked();
+    const meeting = `E2E Meeting ${unique("s")}`;
+    await sheet.getByLabel("Subject and purpose").fill(meeting);
+    await sheet
+      .getByLabel("What happened")
+      .fill("Agreed to pilot longer hours.");
+    await sheet
+      .getByRole("button", { name: /^Record meeting outcome/ })
+      .click();
+    await expect(page.getByText(/^Logged COM-\d+/).last()).toBeVisible();
+    await expect(sheet).toBeHidden();
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(30_000);
+    const { data: logged } = await db
+      .from("communications")
+      .select("contact_id, communication_channels(kind)")
+      .eq("subject", meeting)
+      .single();
+    expect(logged!.contact_id).toBe(contact.id);
+    expect(logged!.communication_channels?.kind).toBe("meeting");
 
-  // Update an initiative, from its page.
-  await page.goto(`/initiatives/${initiative.ref}`);
-  started = Date.now();
-  await newButton(page).click();
-  await choose(page, "Post update");
-  sheet = page.getByRole("dialog", { name: "Post update" });
-  await sheet.getByLabel("What changed?").fill("Library agreed to a trial.");
-  await sheet.getByRole("button", { name: /^Post update/ }).click();
-  await expect(page.getByText("Update posted", { exact: true })).toBeVisible();
-  await expect(sheet).toBeHidden();
-  expect(Date.now() - started).toBeLessThan(30_000);
-  await expect(
-    page.getByText("Library agreed to a trial.").first(),
-  ).toBeVisible();
+    // Update an initiative, from its page.
+    await page.goto(`/initiatives/${initiative.ref}`);
+    started = Date.now();
+    await newButton(page).click();
+    await choose(page, "Post update");
+    sheet = page.getByRole("dialog", { name: "Post update" });
+    await sheet.getByLabel("What changed?").fill("Library agreed to a trial.");
+    await sheet.getByRole("button", { name: /^Post update/ }).click();
+    await expect(
+      page.getByText("Update posted", { exact: true }),
+    ).toBeVisible();
+    await expect(sheet).toBeHidden();
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(30_000);
+    await expect(
+      page.getByText("Library agreed to a trial.").first(),
+    ).toBeVisible();
 
-  // Add a follow-up on the initiative (owner me, due in a week by default).
-  started = Date.now();
-  await newButton(page).click();
-  await choose(page, "Add follow-up");
-  sheet = page.getByRole("dialog", { name: "Add follow-up" });
-  const followUp = `E2E Send the proposal ${unique("t")}`;
-  await sheet.getByLabel("Next action").fill(followUp);
-  await sheet.getByRole("button", { name: "Add follow-up" }).click();
-  await expect(page.getByText(/^Added TSK-\d+/)).toBeVisible();
-  await expect(sheet).toBeHidden();
-  expect(Date.now() - started).toBeLessThan(30_000);
-  const { data: task } = await db
-    .from("tasks")
-    .select("initiative_id, owner_id")
-    .eq("title", followUp)
-    .single();
-  expect(task).toEqual({ initiative_id: initiative.id, owner_id: me.memberId });
+    // Add a follow-up on the initiative (owner me, due in a week by default).
+    started = Date.now();
+    await newButton(page).click();
+    await choose(page, "Add follow-up");
+    sheet = page.getByRole("dialog", { name: "Add follow-up" });
+    const followUp = `E2E Send the proposal ${unique("t")}`;
+    await sheet.getByLabel("Next action").fill(followUp);
+    await sheet.getByRole("button", { name: "Add follow-up" }).click();
+    await expect(page.getByText(/^Added TSK-\d+/)).toBeVisible();
+    await expect(sheet).toBeHidden();
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(30_000);
+    const { data: task } = await db
+      .from("tasks")
+      .select("initiative_id, owner_id")
+      .eq("title", followUp)
+      .single();
+    expect(task).toEqual({
+      initiative_id: initiative.id,
+      owner_id: me.memberId,
+    });
 
-  // Upload or link a document: a link, attached to the initiative on screen.
-  started = Date.now();
-  await newButton(page).click();
-  await choose(page, "Upload or link document");
-  sheet = page.getByRole("dialog", { name: "Attach a document" });
-  await sheet.getByRole("tab", { name: "Paste a link" }).click();
-  await sheet.getByLabel("Address").fill("https://example.edu/proposal");
-  const doc = `E2E Proposal ${unique("d")}`;
-  await sheet.getByLabel("Title").fill(doc);
-  await sheet.getByRole("button", { name: "Attach link" }).click();
-  await expect(page.getByText("Link attached", { exact: true })).toBeVisible();
-  await expect(sheet).toBeHidden();
-  expect(Date.now() - started).toBeLessThan(30_000);
+    // Upload or link a document: a link, attached to the initiative on screen.
+    started = Date.now();
+    await newButton(page).click();
+    await choose(page, "Upload or link document");
+    sheet = page.getByRole("dialog", { name: "Attach a document" });
+    await sheet.getByRole("tab", { name: "Paste a link" }).click();
+    await sheet.getByLabel("Address").fill("https://example.edu/proposal");
+    const doc = `E2E Proposal ${unique("d")}`;
+    await sheet.getByLabel("Title").fill(doc);
+    await sheet.getByRole("button", { name: "Attach link" }).click();
+    await expect(
+      page.getByText("Link attached", { exact: true }),
+    ).toBeVisible();
+    await expect(sheet).toBeHidden();
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(30_000);
 
-  // Create a new initiative, from the list.
-  await page.goto("/initiatives");
-  started = Date.now();
-  await newButton(page).click();
-  await choose(page, "New initiative");
-  sheet = page.getByRole("dialog", { name: "New initiative" });
-  await sheet.getByLabel("Title").fill(`E2E ${unique("Late-night shuttle")}`);
-  await sheet
-    .getByLabel("Description and objectives")
-    .fill("A shuttle until 2am in finals week; measured by riders.");
-  await sheet.getByLabel("Target completion date").fill("12/15/2035");
-  await sheet.getByLabel("Target completion date").blur();
-  await sheet.getByRole("combobox", { name: "Category" }).click();
-  await page.getByRole("option", { name: "Other", exact: true }).click();
-  await sheet.getByRole("button", { name: /^Create initiative/ }).click();
-  await expect(page).toHaveURL(/\/initiatives\/INI-\d+$/);
-  expect(Date.now() - started).toBeLessThan(30_000);
-});
+    // Create a new initiative, from the list.
+    await page.goto("/initiatives");
+    started = Date.now();
+    await newButton(page).click();
+    await choose(page, "New initiative");
+    sheet = page.getByRole("dialog", { name: "New initiative" });
+    await sheet.getByLabel("Title").fill(`E2E ${unique("Late-night shuttle")}`);
+    await sheet
+      .getByLabel("Description and objectives")
+      .fill("A shuttle until 2am in finals week; measured by riders.");
+    await sheet.getByLabel("Target completion date").fill("12/15/2035");
+    await sheet.getByLabel("Target completion date").blur();
+    await sheet.getByRole("combobox", { name: "Category" }).click();
+    await page.getByRole("option", { name: "Other", exact: true }).click();
+    await sheet.getByRole("button", { name: /^Create initiative/ }).click();
+    await expect(page).toHaveURL(/\/initiatives\/INI-\d+$/);
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(30_000);
+  },
+);
 
 test("records made from a sheet are linked to the record on screen", async ({
   page,

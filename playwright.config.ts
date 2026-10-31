@@ -16,7 +16,21 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    // Everything runs here, in parallel. Tests tagged @perf run here too, to prove the
+    // behaviour, but their timing assertions are off (see e2e/helpers/perf.ts).
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Only the @perf tests, one at a time, after `chromium` has finished, so timing
+    // assertions run against an idle server with every route already compiled.
+    // `pnpm test:e2e` runs it with `--workers=1` (the worker count is global, not per project).
+    {
+      name: "perf",
+      use: { ...devices["Desktop Chrome"] },
+      grep: /@perf/,
+      fullyParallel: false,
+      dependencies: ["chromium"],
+    },
+  ],
   webServer: {
     command: "pnpm dev",
     url: baseURL,

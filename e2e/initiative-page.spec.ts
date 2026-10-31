@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from "./helpers/test";
+import { enforcesTiming, PERF } from "./helpers/perf";
 import type { Locator, Page } from "@playwright/test";
 import {
   admin,
@@ -90,75 +91,81 @@ async function choose(
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
-test("a Senator posts a routine update in under 30 seconds, and the changelog says so", async ({
-  page,
-}) => {
-  const me = await member("poster", "Caucus Senator");
-  const initiative = await seedInitiative(
-    `E2E ${unique("Brody hours")}`,
-    me.memberId,
-  );
-  await signIn(page, me.email, `/initiatives/${initiative.ref}`);
+test(
+  "a Senator posts a routine update in under 30 seconds, and the changelog says so",
+  PERF,
+  async ({ page }) => {
+    const me = await member("poster", "Caucus Senator");
+    const initiative = await seedInitiative(
+      `E2E ${unique("Brody hours")}`,
+      me.memberId,
+    );
+    await signIn(page, me.email, `/initiatives/${initiative.ref}`);
 
-  const composer = page.getByRole("region", { name: "Post update" });
-  await expect(composer.getByRole("combobox", { name: "Status" })).toHaveText(
-    "In Progress",
-  );
-  const text = `Met the library; they agree if security is funded. ${unique("u")}`;
+    const composer = page.getByRole("region", { name: "Post update" });
+    await expect(composer.getByRole("combobox", { name: "Status" })).toHaveText(
+      "In Progress",
+    );
+    const text = `Met the library; they agree if security is funded. ${unique("u")}`;
 
-  const started = Date.now();
-  await composer.getByLabel("What changed?").fill(text);
-  await choose(page, composer, "Status", "Requires Attention");
-  await composer.getByRole("button", { name: /^Post update/ }).click();
-  await expect(page.getByTestId("progress-summary")).toContainText(text);
-  expect(Date.now() - started).toBeLessThan(30_000);
+    const started = Date.now();
+    await composer.getByLabel("What changed?").fill(text);
+    await choose(page, composer, "Status", "Requires Attention");
+    await composer.getByRole("button", { name: /^Post update/ }).click();
+    await expect(page.getByTestId("progress-summary")).toContainText(text);
+    if (enforcesTiming()) expect(Date.now() - started).toBeLessThan(30_000);
 
-  // Saved in one step: the update, its status change and the new summary.
-  const { data: row } = await admin()
-    .from("initiatives")
-    .select(
-      "progress_summary, initiative_statuses(label), progress_updates(body, author_id, status_id)",
-    )
-    .eq("id", initiative.id)
-    .single();
-  expect(row?.progress_summary).toBe(text);
-  expect(row?.initiative_statuses?.label).toBe("Requires Attention");
-  expect(row?.progress_updates).toHaveLength(1);
-  expect(row?.progress_updates[0].author_id).toBe(me.memberId);
-  expect(row?.progress_updates[0].status_id).not.toBeNull();
+    // Saved in one step: the update, its status change and the new summary.
+    const { data: row } = await admin()
+      .from("initiatives")
+      .select(
+        "progress_summary, initiative_statuses(label), progress_updates(body, author_id, status_id)",
+      )
+      .eq("id", initiative.id)
+      .single();
+    expect(row?.progress_summary).toBe(text);
+    expect(row?.initiative_statuses?.label).toBe("Requires Attention");
+    expect(row?.progress_updates).toHaveLength(1);
+    expect(row?.progress_updates[0].author_id).toBe(me.memberId);
+    expect(row?.progress_updates[0].status_id).not.toBeNull();
 
-  // The composer is ready for the next one; the update is on the timeline.
-  await expect(composer.getByLabel("What changed?")).toHaveValue("");
-  await expect(page.getByTestId("activity-update").first()).toContainText(text);
-  await expect(page.getByTestId("initiative-summary")).toContainText(
-    "Last update today",
-  );
+    // The composer is ready for the next one; the update is on the timeline.
+    await expect(composer.getByLabel("What changed?")).toHaveValue("");
+    await expect(page.getByTestId("activity-update").first()).toContainText(
+      text,
+    );
+    await expect(page.getByTestId("initiative-summary")).toContainText(
+      "Last update today",
+    );
 
-  // An update can carry a next action, which lands on the list with its owner and date.
-  await composer.getByLabel("What changed?").fill("Survey drafted.");
-  await composer.getByRole("checkbox", { name: "Add a next action" }).click();
-  await composer
-    .getByRole("textbox", { name: "Next action" })
-    .fill("E2E Send the survey");
-  await composer.getByLabel("Due date").fill("12/1/2035");
-  await composer.getByLabel("Due date").blur();
-  await composer.getByRole("button", { name: /^Post update/ }).click();
-  const actions = page.getByRole("region", { name: "Next actions" });
-  await expect(actions.getByTestId("next-action")).toContainText(
-    "E2E Send the survey",
-  );
-  await expect(actions.getByTestId("next-action")).toContainText(me.fullName);
-  await expect(actions.getByTestId("next-action")).toContainText("Sat, Dec 1");
+    // An update can carry a next action, which lands on the list with its owner and date.
+    await composer.getByLabel("What changed?").fill("Survey drafted.");
+    await composer.getByRole("checkbox", { name: "Add a next action" }).click();
+    await composer
+      .getByRole("textbox", { name: "Next action" })
+      .fill("E2E Send the survey");
+    await composer.getByLabel("Due date").fill("12/1/2035");
+    await composer.getByLabel("Due date").blur();
+    await composer.getByRole("button", { name: /^Post update/ }).click();
+    const actions = page.getByRole("region", { name: "Next actions" });
+    await expect(actions.getByTestId("next-action")).toContainText(
+      "E2E Send the survey",
+    );
+    await expect(actions.getByTestId("next-action")).toContainText(me.fullName);
+    await expect(actions.getByTestId("next-action")).toContainText(
+      "Sat, Dec 1",
+    );
 
-  // The changelog reads in plain language, from the audit log.
-  await page.getByRole("tab", { name: "Changelog" }).click();
-  await expect(page.getByTestId("changelog")).toContainText(
-    `${me.fullName} changed status from In Progress to Requires Attention`,
-  );
-  await expect(page.getByTestId("changelog")).toContainText(
-    `${me.fullName} added the progress summary`,
-  );
-});
+    // The changelog reads in plain language, from the audit log.
+    await page.getByRole("tab", { name: "Changelog" }).click();
+    await expect(page.getByTestId("changelog")).toContainText(
+      `${me.fullName} changed status from In Progress to Requires Attention`,
+    );
+    await expect(page.getByTestId("changelog")).toContainText(
+      `${me.fullName} added the progress summary`,
+    );
+  },
+);
 
 test("every initiative field is visible and editable in place", async ({
   page,

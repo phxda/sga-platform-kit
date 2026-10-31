@@ -12,7 +12,7 @@ The authoritative design for the SGA platform, written in task 1.1 from `plan/AR
 3. Data model (conventions, diagram, every table, views, triggers, spec field mapping)
 4. Accounts, invitations and sign-in
 5. Permissions (final access matrix, row rules, helpers, RLS, storage, negative cases)
-6. Application patterns (clients, Zod, Server Actions, RPCs, queries, errors)
+6. Application patterns (clients, Zod, Server Actions, RPCs, queries, errors, end-to-end timing tests)
 7. Shared filter contract
 8. Metric definitions
 9. Reminders, escalation, notifications and email
@@ -1152,6 +1152,15 @@ Postgres functions in `public`, `security invoker` (so RLS applies) unless noted
 | `SG002`             | `closure_required`       | "Add an outcome and closure notes before closing."         |
 | `SG003` ... `SG009` | their keys (section 3.1) | The exception's message, which is written for people       |
 | anything else       | `unknown`                | "Something went wrong. Your input is kept; try again."     |
+
+### 6.7 End-to-end timing tests
+
+Several requirements are times: the outreach panel within 500 ms, the palette under 300 ms, the dashboard under 1 s, and the routine tasks under 20 s, 30 s or a minute. Wall-clock assertions are only meaningful on an idle server; with two parallel workers and a dev server that compiles on demand they failed intermittently while passing alone. So they are isolated, without changing any threshold:
+
+- A test that asserts a time is tagged `@perf` (`PERF` from `e2e/helpers/perf.ts`) and guards the assertion with `if (enforcesTiming())`, which is true only in the `perf` Playwright project. The thresholds stay in the specs, next to the flow they measure.
+- Project `chromium` runs every spec in parallel, tagged tests included: they prove the behaviour, and the timing is recorded but not judged. Project `perf` (`playwright.config.ts`: `grep: /@perf/`, `fullyParallel: false`, `dependencies: ['chromium']`) re-runs only the tagged tests afterwards, one worker, nothing else running.
+- `pnpm test:e2e` (`scripts/e2e.mjs`) runs `chromium` then `perf` with `--workers=1` (the worker count is global in Playwright, so it takes two invocations) and fails if either fails. Extra arguments go to both steps. `pnpm test:e2e:perf` runs the timing tests alone.
+- Each perf test warms what it measures (a throwaway sample before the measured ones); `e2e/global-setup.ts` has compiled every route and the `chromium` run has exercised each flow. Perf tests use the same per-spec users as before, and run when no other spec is.
 
 ---
 

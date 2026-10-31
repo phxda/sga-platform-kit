@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from "./helpers/test";
+import { enforcesTiming, PERF } from "./helpers/perf";
 import type { Page } from "@playwright/test";
 import { admin, unique } from "./helpers/supabase";
 
@@ -56,7 +57,7 @@ async function logCommunication(contactId: string, occurredAt: string) {
   return data;
 }
 
-test("adding a contact takes under 20 seconds", async ({ page }) => {
+test("adding a contact takes under 20 seconds", PERF, async ({ page }) => {
   const name = `E2E ${unique("Ada")}`;
   await signIn(page, "comms", "/contacts");
   await expect(
@@ -74,7 +75,7 @@ test("adding a contact takes under 20 seconds", async ({ page }) => {
     timeout: 15_000,
   });
   const elapsed = Date.now() - started;
-  expect(elapsed).toBeLessThan(20_000);
+  if (enforcesTiming()) expect(elapsed).toBeLessThan(20_000);
 
   await expect(
     page.getByText("Director of Dining").and(page.locator(":visible")),
