@@ -3,6 +3,7 @@ import {
   formatBytes,
   previewKind,
   resolveMimeType,
+  storedFileProblem,
   safeFileName,
 } from "./documents";
 
@@ -46,5 +47,18 @@ describe("formatBytes and previewKind", () => {
     expect(previewKind("image/heic")).toBeNull();
     expect(previewKind("text/plain")).toBeNull();
     expect(previewKind(null)).toBeNull();
+  });
+});
+
+describe("storedFileProblem", () => {
+  it("flags a size over the limit and a type off the list", () => {
+    expect(storedFileProblem(30 * 1024 * 1024, "application/pdf", 25)).toMatch(
+      /up to 25 MB/,
+    );
+    expect(storedFileProblem(10, "application/zip", 25)).toMatch(
+      /isn't supported/,
+    );
+    expect(storedFileProblem(10, "text/plain; charset=utf-8", 25)).toBeNull();
+    expect(storedFileProblem(10, null, 25)).toBeNull();
   });
 });

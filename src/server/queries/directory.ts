@@ -345,65 +345,152 @@ async function linkedIds(
   return (data ?? []).map((r) => r.linked_id as string);
 }
 
+/** Communications shown in the history before "Show more" (and added by each click). */
+export const HISTORY_PAGE_SIZE = 200;
+
+/** Ids per `.in()` filter, so request URLs stay short however long a history is. */
+const IN_CHUNK = 150;
+
+function chunked<T>(items: T[], size = IN_CHUNK): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size)
+    out.push(items.slice(i, i + size));
+  return out;
+}
+
 /**
- * Everything the detail pages share: communication history (newest first), the open
- * commitments and open questions on those communications, associated initiatives (linked
- * to the record or to one of its communications) and linked documents.
+ * Every communication in scope (those with the contact or department, and those linked to
+ * it), newest first, as id and time only. Pages through the table, so no row cap applies.
+ */
+async function allCommunicationRefs(
+  commFilter: { column: "contact_id" | "department_id"; value: string },
+  linkedComms: string[],
+): Promise<{ id: string; occurred_at: string }[]> {
+  const supabase = await createClient();
+  const byId = new Map<string, { id: string; occurred_at: string }>();
+  const step = 1000;
+  for (let from = 0; ; from += step) {
+    const { data } = await supabase
+      .from("communications")
+      .select("id, occurred_at")
+      .eq(commFilter.column, commFilter.value)
+      .order("occurred_at", { ascending: false })
+      .order("id")
+      .range(from, from + step - 1);
+    for (const r of data ?? []) byId.set(r.id, r);
+    if ((data?.length ?? 0) < step) break;
+  }
+  const missing = linkedComms.filter((c) => !byId.has(c));
+  const rows = await Promise.all(
+    chunked(missing).map(async (ids) => {
+      const { data } = await supabase
+        .from("communications")
+        .select("id, occurred_at")
+        .in("id", ids);
+      return data ?? [];
+    }),
+  );
+  for (const r of rows.flat()) byId.set(r.id, r);
+  return [...byId.values()].sort(
+    (a, b) =>
+      b.occurred_at.localeCompare(a.occurred_at) || a.id.localeCompare(b.id),
+  );
+}
+
+/**
+ * Everything the detail pages share: communication history (newest first, `historyLimit`
+ * of them plus the true total), the open commitments and open questions on all of the
+ * record's communications, associated initiatives (linked to the record or to one of its
+ * communications) and linked documents. Commitments, questions and initiatives are computed
+ * over every communication, never just the ones the history shows.
  */
 async function related(
   type: "contact" | "department",
   id: string,
   commFilter: { column: "contact_id" | "department_id"; value: string },
+  historyLimit = HISTORY_PAGE_SIZE,
 ) {
   const supabase = await createClient();
-  const [linkedComms, linkedInitiatives, linkedDocs, direct] =
+  const [linkedComms, linkedInitiatives, linkedDocs] = await Promise.all([
+    linkedIds(type, id, "communication"),
+    linkedIds(type, id, "initiative"),
+    linkedIds(type, id, "document"),
+  ]);
+  const scope = await allCommunicationRefs(commFilter, linkedComms);
+  const commIds = scope.map((r) => r.id);
+
+  const historyIds = commIds.slice(0, historyLimit);
+  const [historyRows, questionRows, linkRows, commitmentRows] =
     await Promise.all([
-      linkedIds(type, id, "communication"),
-      linkedIds(type, id, "initiative"),
-      linkedIds(type, id, "document"),
-      supabase
-        .from("communications")
-        .select(COMM_SELECT)
-        .eq(commFilter.column, commFilter.value)
-        .order("occurred_at", { ascending: false })
-        .limit(200),
+      Promise.all(
+        chunked(historyIds).map(async (ids) => {
+          const { data } = await supabase
+            .from("communications")
+            .select(COMM_SELECT)
+            .in("id", ids);
+          return (data ?? []) as unknown as CommRow[];
+        }),
+      ),
+      Promise.all(
+        chunked(commIds).map(async (ids) => {
+          const { data } = await supabase
+            .from("communications")
+            .select(COMM_SELECT)
+            .not("questions_raised", "is", null)
+            .in("id", ids);
+          return (data ?? []) as unknown as CommRow[];
+        }),
+      ),
+      Promise.all(
+        chunked(commIds).map(async (ids) => {
+          const { data } = await supabase
+            .from("record_links_both")
+            .select("linked_id")
+            .eq("record_type", "communication")
+            .eq("linked_type", "initiative")
+            .in("record_id", ids);
+          return data ?? [];
+        }),
+      ),
+      Promise.all(
+        chunked(commIds).map(async (ids) => {
+          const { data } = await supabase
+            .from("communication_commitments")
+            .select(
+              "id, party, description, due_date, communication_id, communications(ref)",
+            )
+            .eq("status", "open")
+            .in("communication_id", ids);
+          return data ?? [];
+        }),
+      ),
     ]);
-  const byId = new Map<string, CommRow>();
-  for (const r of (direct.data ?? []) as unknown as CommRow[])
-    byId.set(r.id, r);
-  const missing = linkedComms.filter((c) => !byId.has(c));
-  if (missing.length) {
-    const { data } = await supabase
-      .from("communications")
-      .select(COMM_SELECT)
-      .in("id", missing);
-    for (const r of (data ?? []) as unknown as CommRow[]) byId.set(r.id, r);
-  }
-  const commRows = [...byId.values()].sort((a, b) =>
-    b.occurred_at.localeCompare(a.occurred_at),
-  );
-  const communications = commRows.map(toCommItem);
-  const commIds = commRows.map((r) => r.id);
+  const byTime = (a: CommRow, b: CommRow) =>
+    b.occurred_at.localeCompare(a.occurred_at);
+  const communications = historyRows.flat().sort(byTime).map(toCommItem);
+  const openQuestions = questionRows
+    .flat()
+    .sort(byTime)
+    .map(toCommItem)
+    .filter((c) => c.questionsRaised && c.statusKind !== "closed");
 
   // Initiatives linked to the record, or to any of its communications.
   const initiativeIds = new Set(linkedInitiatives);
-  if (commIds.length) {
-    const { data } = await supabase
-      .from("record_links_both")
-      .select("linked_id")
-      .eq("record_type", "communication")
-      .eq("linked_type", "initiative")
-      .in("record_id", commIds);
-    for (const r of data ?? []) initiativeIds.add(r.linked_id as string);
-  }
+  for (const r of linkRows.flat()) initiativeIds.add(r.linked_id as string);
 
-  const [initiatives, documents, commitments] = await Promise.all([
+  const [initiatives, documents] = await Promise.all([
     initiativeIds.size
-      ? supabase
-          .from("initiatives")
-          .select("id, ref, title, initiative_statuses(label, kind)")
-          .in("id", [...initiativeIds])
-          .order("ref")
+      ? Promise.all(
+          chunked([...initiativeIds]).map(async (ids) => {
+            const { data } = await supabase
+              .from("initiatives")
+              .select("id, ref, title, initiative_statuses(label, kind)")
+              .in("id", ids);
+            return data ?? [];
+          }),
+        ).then((r) => ({
+          data: r.flat().sort((a, b) => a.ref.localeCompare(b.ref)),
+        }))
       : { data: [] },
     linkedDocs.length
       ? supabase
@@ -413,27 +500,24 @@ async function related(
           .in("id", linkedDocs)
           .order("title")
       : { data: [] },
-    commIds.length
-      ? supabase
-          .from("communication_commitments")
-          .select("id, party, description, due_date, communication_id")
-          .eq("status", "open")
-          .in("communication_id", commIds)
-          .order("due_date", { ascending: true, nullsFirst: false })
-      : { data: [] },
   ]);
-  const refOf = new Map(commRows.map((r) => [r.id, r.ref]));
+  const commitments = commitmentRows.flat().sort((a, b) => {
+    if (a.due_date === b.due_date) return 0;
+    if (!a.due_date) return 1;
+    if (!b.due_date) return -1;
+    return a.due_date.localeCompare(b.due_date);
+  });
   return {
     communications,
-    openQuestions: communications.filter(
-      (c) => c.questionsRaised && c.statusKind !== "closed",
-    ),
-    commitments: (commitments.data ?? []).map((c): CommitmentItem => ({
+    communicationTotal: commIds.length,
+    openQuestions,
+    commitments: commitments.map((c): CommitmentItem => ({
       id: c.id,
       party: c.party,
       description: c.description,
       dueDate: c.due_date,
-      communicationRef: refOf.get(c.communication_id) ?? "",
+      communicationRef:
+        (c.communications as unknown as { ref: string } | null)?.ref ?? "",
     })),
     initiatives: (initiatives.data ?? []).map((i): InitiativeItem => ({
       id: i.id,
@@ -451,7 +535,7 @@ async function related(
   };
 }
 
-export async function getContactPage(ref: string) {
+export async function getContactPage(ref: string, historyLimit?: number) {
   const supabase = await createClient();
   const { data: c } = await supabase
     .from("contacts")
@@ -466,7 +550,12 @@ export async function getContactPage(ref: string) {
       .eq("contact_id", c.id)
       .maybeSingle(),
     owners({ contactId: c.id }, { departmentId: c.department_id }),
-    related("contact", c.id, { column: "contact_id", value: c.id }),
+    related(
+      "contact",
+      c.id,
+      { column: "contact_id", value: c.id },
+      historyLimit,
+    ),
   ]);
   return {
     contact: {
@@ -481,7 +570,7 @@ export async function getContactPage(ref: string) {
   };
 }
 
-export async function getDepartmentPage(ref: string) {
+export async function getDepartmentPage(ref: string, historyLimit?: number) {
   const supabase = await createClient();
   const { data: d } = await supabase
     .from("departments")
@@ -509,7 +598,12 @@ export async function getDepartmentPage(ref: string) {
         .eq("parent_id", d.id)
         .eq("is_archived", false)
         .order("name"),
-      related("department", d.id, { column: "department_id", value: d.id }),
+      related(
+        "department",
+        d.id,
+        { column: "department_id", value: d.id },
+        historyLimit,
+      ),
       d.parent_id
         ? supabase
             .from("departments")

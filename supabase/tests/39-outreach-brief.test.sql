@@ -1,7 +1,7 @@
 -- Task 3.12: public.outreach_brief, the "Before you reach out" panel.
 begin;
 \ir fixtures/rls.psql
-select plan(22);
+select plan(26);
 
 delete from public.terms;
 
@@ -70,6 +70,36 @@ select is(public.outreach_brief('00000000-0000-0000-0000-000000000000', null), n
   'a record that does not exist gives null');
 select throws_ok($$select public.outreach_brief(null, null)$$, '22023', null, 'one of contact or department is required');
 select ok(not has_function_privilege('anon', 'public.outreach_brief(uuid, uuid)', 'execute'), 'anon cannot call it');
+
+-- No scan cap: the count and the open commitments cover every communication ---------------------
+insert into public.contacts (full_name, department_id, created_by)
+values ('Long History Contact', tests.id('dep_1'), tests.id('member:other'));
+insert into public.communications (responsible_member_id, created_by, contact_id, channel_id, subject,
+                                   summary, status_id, occurred_at)
+select tests.id('member:senator'), tests.id('member:senator'),
+       (select id from public.contacts where full_name = 'Long History Contact'),
+       tests.id('channel:email'), 'Long history ' || g, 'Summary',
+       tests.id('comm_status:awaiting'), now() - (g || ' hours')::interval
+from generate_series(1, 230) g;
+insert into public.communication_commitments (communication_id, party, description, status)
+select id, 'sga', 'Oldest open commitment', 'open'
+from public.communications where subject = 'Long history 230';
+insert into public.communication_commitments (communication_id, party, description, status)
+select id, 'external', 'Newest open commitment', 'open'
+from public.communications where subject = 'Long history 1';
+select tests.act_as('viewer');
+create temp table long_brief on commit drop as
+select public.outreach_brief((select id from public.contacts where full_name = 'Long History Contact'), null) as b;
+select tests.act_as_owner();
+select is((select (b ->> 'communicationCount')::int from long_brief), 230,
+  'the communication count is the true total, past 200');
+select is((select (b ->> 'commitmentTotal')::int from long_brief), 2,
+  '...and open commitments on the oldest communications are not dropped');
+select ok(exists (select 1 from long_brief, jsonb_array_elements(b -> 'commitments') c
+  where c ->> 'description' = 'Oldest open commitment'), '...they are listed');
+select is((select m ->> 'communicationCount' from long_brief, jsonb_array_elements(b -> 'members') m
+  where m ->> 'memberId' = tests.id('member:senator')::text), '230',
+  '...and members are counted over all of them');
 
 select * from finish();
 rollback;

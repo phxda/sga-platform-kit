@@ -1,7 +1,7 @@
 -- Task 3.13: public.related_suggestions, the "Possibly related" list in the log form.
 begin;
 \ir fixtures/rls.psql
-select plan(13);
+select plan(14);
 
 -- Two initiatives about dining, one of them finished; an unrelated open initiative linked to
 -- the fixture department; and a finished one linked to it too.
@@ -69,6 +69,9 @@ select ok(has_function_privilege('authenticated', 'public.related_suggestions(te
   'signed-in members can');
 select is((select prosecdef from pg_proc where proname = 'related_suggestions'), false,
   'it is security invoker, so row security applies');
+
+select ok(not has_function_privilege('anon', 'public.related_suggestions(text, text, uuid, uuid)', 'execute'),
+  'anon cannot call it');
 
 select * from finish();
 rollback;

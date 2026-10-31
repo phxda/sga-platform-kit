@@ -8,6 +8,7 @@ import {
   formatBytes,
   resolveMimeType,
   safeFileName,
+  storedFileProblem,
 } from "@/lib/documents";
 import {
   archiveDocumentSchema,
@@ -90,6 +91,18 @@ export async function attachUploadedFile(
   if (!object) return fail("not_found", "The upload didn't finish. Try again.");
   const sizeBytes = Number(object.metadata?.size ?? 0);
   const mimeType = String(object.metadata?.mimetype ?? "") || null;
+
+  // The browser's numbers were only a first check: hold the stored object to the Settings
+  // limit and the type list, and drop the unattached object if it breaks either.
+  const problem = storedFileProblem(
+    sizeBytes,
+    mimeType,
+    await getMaxUploadMb(),
+  );
+  if (problem) {
+    await bucket.remove([`${documentId}/${name}`]);
+    return fail("invalid", problem);
+  }
 
   const { error } = await supabase.from("documents").insert({
     id: documentId,

@@ -25,7 +25,7 @@ import { memberNames } from "@/lib/custom-fields/engine";
 import { formatDate } from "@/lib/dates";
 import { can } from "@/lib/permissions";
 import { getCustomFieldDefs } from "@/server/queries/custom-fields";
-import { getContactPage } from "@/server/queries/directory";
+import { getContactPage, HISTORY_PAGE_SIZE } from "@/server/queries/directory";
 import { getMaxUploadMb, listDocumentsFor } from "@/server/queries/documents";
 import { getLinkedRecords } from "@/server/queries/links";
 import { getOutreachBrief } from "@/server/queries/outreach";
@@ -51,11 +51,25 @@ function Row({
 
 const NOT_SET = <span className="text-ink-subtle">Not set</span>;
 
-async function Content({ params }: { params: Promise<{ ref: string }> }) {
+async function Content({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ ref: string }>;
+  searchParams: Promise<{ history?: string }>;
+}) {
   await connection();
   const { ref } = await params;
+  const { history } = await searchParams;
+  const historyLimit = Math.min(
+    Math.max(
+      Number.parseInt(history ?? "", 10) || HISTORY_PAGE_SIZE,
+      HISTORY_PAGE_SIZE,
+    ),
+    100000,
+  );
   const [page, access, defs, members] = await Promise.all([
-    getContactPage(ref.toUpperCase()),
+    getContactPage(ref.toUpperCase(), historyLimit),
     getMyAccess(),
     getCustomFieldDefs("contact", true),
     getMemberDirectory(),
@@ -231,17 +245,24 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
             questions={page.openQuestions}
           />
           <AssociatedInitiatives items={page.initiatives} />
-          <CommunicationHistory items={page.communications} />
+          <CommunicationHistory
+            items={page.communications}
+            total={page.communicationTotal}
+            moreHref={`/contacts/${c.ref}?history=${historyLimit + HISTORY_PAGE_SIZE}#history`}
+          />
         </div>
       </div>
     </>
   );
 }
 
-export default function Page(props: { params: Promise<{ ref: string }> }) {
+export default function Page(props: {
+  params: Promise<{ ref: string }>;
+  searchParams: Promise<{ history?: string }>;
+}) {
   return (
     <Suspense fallback={null}>
-      <Content params={props.params} />
+      <Content params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );
 }

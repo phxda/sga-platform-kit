@@ -61,12 +61,15 @@ function toRow(r: Raw): TaskRow {
 }
 
 /**
- * Tasks for the Upcoming / Overdue / Completed lists. `ownerId` limits to one owner (own
- * items); omit it for everyone's, which RLS only returns to Leadership.
+ * Tasks for the Upcoming / Overdue / Completed lists. Pass `ownerId` for one member's own
+ * items, or `all: true` for everyone's (the caller must hold `view_all_calendars`). RLS alone
+ * is not the owner filter: it also returns tasks the member created and, for anyone who can
+ * view records, every task linked to an initiative or communication. So the caller always
+ * says which of the two it wants.
  */
-export async function listTasks(opts: {
-  ownerId?: string;
-}): Promise<TaskRow[]> {
+export async function listTasks(
+  opts: { ownerId: string } | { all: true },
+): Promise<TaskRow[]> {
   const supabase = await createClient();
   let query = supabase
     .from("tasks")
@@ -74,7 +77,7 @@ export async function listTasks(opts: {
     .neq("status", "cancelled")
     .order("due_date")
     .limit(1000);
-  if (opts.ownerId) query = query.eq("owner_id", opts.ownerId);
+  if ("ownerId" in opts) query = query.eq("owner_id", opts.ownerId);
   const { data } = await query;
   return ((data ?? []) as unknown as Raw[]).map(toRow);
 }

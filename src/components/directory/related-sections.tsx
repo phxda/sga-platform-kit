@@ -14,14 +14,27 @@ import type {
 
 export function CommunicationHistory({
   items,
+  total = items.length,
+  moreHref,
   showContact = false,
 }: {
   items: CommunicationItem[];
+  /** The true number of communications; more than `items` when the history is cut short. */
+  total?: number;
+  /** Where "Show more" goes when `items` is only part of the history. */
+  moreHref?: string;
   showContact?: boolean;
 }) {
   return (
     <Panel aria-labelledby="history">
-      <PanelHeading id="history" aside={`${items.length} total`}>
+      <PanelHeading
+        id="history"
+        aside={
+          items.length < total
+            ? `Showing ${items.length} of ${total}`
+            : `${total} total`
+        }
+      >
         Communication history
       </PanelHeading>
       {items.length === 0 ? (
@@ -31,6 +44,17 @@ export function CommunicationHistory({
       ) : (
         <div className="px-4 py-4 sm:px-5">
           <CommunicationTimeline items={items} showContact={showContact} />
+          {items.length < total && moreHref && (
+            <p className="mt-4">
+              <Link
+                href={moreHref}
+                scroll={false}
+                className="text-ink-link underline-offset-2 hover:underline"
+              >
+                Show more ({total - items.length} older)
+              </Link>
+            </p>
+          )}
         </div>
       )}
     </Panel>

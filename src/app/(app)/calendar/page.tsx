@@ -21,9 +21,11 @@ async function Content() {
     getMemberDirectory(),
   ]);
   const all = can(access, "view_all_calendars");
-  const tasks = await listTasks({
-    ownerId: all ? undefined : (access.memberId ?? undefined),
-  });
+  const tasks = all
+    ? await listTasks({ all: true })
+    : access.memberId
+      ? await listTasks({ ownerId: access.memberId })
+      : [];
   return (
     <>
       <h1 className="font-display text-title font-extrabold">

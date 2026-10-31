@@ -45,6 +45,23 @@ export function resolveMimeType(
   return MIME_BY_EXTENSION[extension] ?? null;
 }
 
+/**
+ * Re-checks what Storage actually holds against the Settings limit and the allow-list (the
+ * browser-reported values are only a first check). Returns a message on violation, else null.
+ */
+export function storedFileProblem(
+  sizeBytes: number,
+  mimeType: string | null,
+  limitMb: number,
+): string | null {
+  if (sizeBytes > limitMb * 1024 * 1024)
+    return `That file is ${formatBytes(sizeBytes)}. Files can be up to ${limitMb} MB.`;
+  const type = mimeType?.split(";")[0]?.trim().toLowerCase();
+  if (type && !ALLOWED_MIME_TYPES.includes(type))
+    return "That file type isn't supported. Upload a PDF, image, Word, Excel, PowerPoint, text or CSV file.";
+  return null;
+}
+
 /** A storage-safe file name: letters, digits, dot, dash, underscore; never empty. */
 export function safeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? name;

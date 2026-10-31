@@ -1,7 +1,7 @@
 -- Task 3.9: log_communication, add_communication_response and filter_communications.
 begin;
 \ir fixtures/rls.psql
-select plan(35);
+select plan(37);
 
 delete from public.terms;
 
@@ -169,6 +169,16 @@ select ok(not tests.comm_found('com_own:senator', jsonb_build_object('committee'
 select ok(not tests.comm_found('com_own:committee_lead', jsonb_build_object('committee', jsonb_build_array(tests.id('committee:ss')))),
   'another committee does not match');
 select tests.act_as_owner();
+
+-- Search text is literal: % and _ do not act as wildcards.
+update public.communications set subject = '100% funded' where id = tests.id('com_own:senator');
+update public.communications set subject = 'plain subject' where id = tests.id('com_own:viewer');
+update public.communications set subject = 'zq_zq' where id = tests.id('com_own:executive');
+update public.communications set subject = 'zqxzq' where id = tests.id('com_own:leadership');
+select is(tests.comm_count('{}', jsonb_build_object('q', '%')), 1::bigint,
+  'a percent sign in the search matches only subjects that contain one');
+select is(tests.comm_count('{}', jsonb_build_object('q', 'zq_zq')), 1::bigint,
+  'an underscore in the search matches only an underscore, not any character');
 
 select * from finish();
 rollback;
