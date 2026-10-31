@@ -68,6 +68,7 @@ export function FilterBar({
   periodHelp = "Initiatives active in this period: started on or before the end and not closed before the start.",
   extra = [],
   collapseOnPhone = false,
+  onApply,
 }: {
   /** The search string the page rendered with. */
   query: string;
@@ -87,8 +88,15 @@ export function FilterBar({
   extra?: ExtraFilter[];
   /** Under 640px, the dimensions sit behind one "Filters" button (the dashboard). */
   collapseOnPhone?: boolean;
+  /**
+   * Keeps the filters in the caller's state instead of the URL (the report builder): each
+   * change edits a copy of `query` the caller holds and passes back.
+   */
+  onApply?: (edit: (params: URLSearchParams) => void) => void;
 }) {
-  const { apply, pending } = useUrlState(query);
+  const url = useUrlState(query);
+  const apply = onApply ?? url.apply;
+  const pending = onApply ? false : url.pending;
   const [shown, setShown] = useState(false);
   const periodIsDefault = !filters.from && !filters.to;
   const active =

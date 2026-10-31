@@ -68,6 +68,7 @@ delete from public.reminder_log;
 delete from public.notifications
   where event in ('task_overdue', 'initiative_update_overdue', 'escalated', 'task_due_soon');
 delete from public.notebook_entries where owner_id in (select id from e2e_members);
+delete from public.saved_reports where owner_id in (select id from e2e_members) or name like 'E2E %';
 delete from public.notifications where recipient_id in (select id from e2e_members) or actor_id in (select id from e2e_members);
 delete from public.notification_preferences where member_id in (select id from e2e_members);
 delete from public.invitations where member_id in (select id from e2e_members);

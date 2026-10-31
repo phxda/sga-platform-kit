@@ -2826,6 +2826,10 @@ export type Database = {
         Returns: undefined;
       };
       run_reminders: { Args: { p_now?: string }; Returns: Json };
+      run_report: {
+        Args: { p_definition: Json; p_now?: string };
+        Returns: Json;
+      };
       search: {
         Args: { p_limit?: number; p_query: string; p_types?: string[] };
         Returns: {

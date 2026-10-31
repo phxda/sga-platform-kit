@@ -94,7 +94,13 @@ export function Count({
   );
 }
 
-export type Bar = { label: string; value: number; href?: string };
+export type Bar = {
+  label: string;
+  value: number;
+  href?: string;
+  /** What the bar's label shows, when more than text (a status badge); `label` is its text. */
+  display?: ReactNode;
+};
 
 /**
  * Horizontal bars with the numbers beside them. The list carries the whole chart in words
@@ -120,10 +126,10 @@ export function BarChart({
         className="flex flex-col gap-3"
         data-testid="report-chart"
       >
-        {bars.map((b) => (
-          <li key={b.label}>
+        {bars.map((b, i) => (
+          <li key={`${i}-${b.label}`}>
             <span className="flex items-baseline justify-between gap-3 text-table">
-              <span className="text-ink">{b.label}</span>
+              <span className="text-ink">{b.display ?? b.label}</span>
               <span className="font-semibold text-ink tabular-nums">
                 <Count href={b.href}>{b.value}</Count>
               </span>

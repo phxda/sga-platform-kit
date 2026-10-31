@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { CommitteeReport } from "@/components/reports/committee-report";
 import {
@@ -9,30 +8,25 @@ import {
   type OrganizationReportOptions,
 } from "@/components/reports/organization-report";
 import { PrintButton } from "@/components/reports/print-button";
+import { reportFilterOptions } from "@/components/reports/filter-options";
+import { ReportTabs } from "@/components/reports/report-tabs";
 import { SenatorReport } from "@/components/reports/senator-report";
 import { SubjectPicker } from "@/components/reports/subject-picker";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cx } from "@/lib/cx";
 import { formatDate, todayIso } from "@/lib/dates";
 import { parseFilters, type Filters } from "@/lib/filters";
 import {
-  REPORT_LABELS,
-  REPORT_TYPES,
   parseReportType,
   periodFilters,
   recordsHref,
   reportTitle,
-  type ReportType,
 } from "@/lib/reports";
 import { z } from "zod";
 import { getConfigList } from "@/server/queries/config-lists";
 import { resolvePeriod } from "@/server/queries/filters";
-import {
-  getInitiativeListOptions,
-  type InitiativeListOptions,
-} from "@/server/queries/initiative-list";
+import { getInitiativeListOptions } from "@/server/queries/initiative-list";
 import { getMemberDirectory } from "@/server/queries/members";
 import {
   getCommitteeReportMetrics,
@@ -54,62 +48,6 @@ function queryOf(params: SearchParams): string {
     query.set(key, Array.isArray(value) ? value.join(",") : value);
   }
   return query.toString();
-}
-
-/** The report switcher: plain links, so the filters and the open report live in the URL. */
-function ReportTabs({
-  current,
-  query,
-}: {
-  current: ReportType;
-  query: string;
-}) {
-  return (
-    <nav
-      aria-label="Reports"
-      className="flex flex-wrap gap-1 print:hidden"
-      data-testid="report-tabs"
-    >
-      {REPORT_TYPES.map((type) => {
-        const params = new URLSearchParams(query);
-        // A subject belongs to one report: a Senator is not a committee.
-        params.delete("subject");
-        params.set("report", type);
-        const active = type === current;
-        return (
-          <Link
-            key={type}
-            href={`/reports?${params.toString()}`}
-            aria-current={active ? "page" : undefined}
-            className={cx(
-              "rounded-control px-3 py-1.5 text-table font-semibold",
-              active
-                ? "bg-brand text-on-brand"
-                : "text-ink-muted hover:bg-surface-hover hover:text-ink",
-            )}
-          >
-            {REPORT_LABELS[type]}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-function filterOptions(options: InitiativeListOptions) {
-  return {
-    committee: options.committees.map((c) => ({ value: c.id, label: c.name })),
-    member: options.members.map((m) => ({ value: m.id, label: m.name })),
-    status: options.statuses
-      .filter((s) => !s.isArchived)
-      .map((s) => ({ value: s.id, label: s.label })),
-    outcome: options.outcomes.map((o) => ({ value: o.id, label: o.label })),
-    department: options.departments.map((d) => ({
-      value: d.id,
-      label: d.name,
-    })),
-    contact: options.contacts.map((c) => ({ value: c.id, label: c.name })),
-  };
 }
 
 async function Organization({ filters }: { filters: Filters }) {
@@ -293,7 +231,7 @@ async function Reports({
             query={query}
             filters={filters}
             period={period}
-            options={filterOptions(options)}
+            options={reportFilterOptions(options)}
             notApplicable={
               type === "senator"
                 ? { member: "The Senator you choose replaces this filter." }

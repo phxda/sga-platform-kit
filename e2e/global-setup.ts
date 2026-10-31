@@ -40,6 +40,8 @@ const ROUTES = [
   "/reports",
   "/reports?report=senator",
   "/reports?report=committee",
+  "/reports/builder",
+  "/reports/builder/00000000-0000-0000-0000-000000000000",
   "/report-records",
   "/settings",
   "/settings/members",
