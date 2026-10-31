@@ -11,6 +11,7 @@
 //             (/api/jobs/reminders) runs over the whole demo seed, which has none of its own
 //   notebook entries, notifications (received, or caused by) and notification preferences of the
 //             test members
+//   calendar links (calendar_feeds) of the test members
 //   tasks whose titles start with "E2E "
 //   initiatives whose titles start with "E2E ", with their owners, links, updates, update
 //             requests, blockers and history
@@ -72,6 +73,7 @@ delete from public.notification_preferences where member_id in (select id from e
 delete from public.invitations where member_id in (select id from e2e_members);
 delete from public.member_positions where id in (select id from e2e_assignments);
 delete from public.update_requests where requested_by in (select id from e2e_members);
+delete from public.calendar_feeds where member_id in (select id from e2e_members);
 delete from public.members where id in (select id from e2e_members);
 delete from auth.users where (email like '%@demo.sga.test' and email not like 'seed.%') or email like '%@e2e.example.edu';
 delete from public.positions where name like 'E2E %';

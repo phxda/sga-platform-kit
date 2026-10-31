@@ -33,12 +33,14 @@ test("a next action added on a contact page appears Upcoming, then Overdue after
   await expect(page.getByText(/^Added TSK-\d+\.$/)).toBeVisible();
 
   await page.goto("/calendar");
+  await page.getByRole("tab", { name: "Lists" }).click();
   const upcoming = page.locator('[data-testid="tasks-upcoming"]:visible');
   await expect(upcoming).toContainText(title);
 
   // The day after the due date the same task is Overdue, not Upcoming.
   await db.from("tasks").update({ due_date: "2020-01-01" }).eq("title", title);
   await page.goto("/calendar");
+  await page.getByRole("tab", { name: "Lists" }).click();
   const overdue = page.locator('[data-testid="tasks-overdue"]:visible');
   await expect(overdue).toContainText(title);
   await expect(overdue).toContainText("Overdue");

@@ -147,3 +147,8 @@ export function formatTimeHm(hm: string): string {
   const hour = h % 12 === 0 ? 12 : h % 12;
   return `${hour}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
+
+/** "October 2026": calendar month headings. Takes any date inside the month. */
+export function formatMonthYear(input: DateInput): string {
+  return format(input, { month: "long", year: "numeric" });
+}

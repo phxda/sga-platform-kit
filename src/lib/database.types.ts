@@ -2434,6 +2434,7 @@ export type Database = {
           status_changed: boolean;
         }[];
       };
+      calendar_feed: { Args: { p_token: string }; Returns: Json };
       claim_pending_emails: {
         Args: { p_limit?: number };
         Returns: {
@@ -2613,6 +2614,10 @@ export type Database = {
           expires_at: string;
           invitation_id: string;
         }[];
+      };
+      reset_calendar_token: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
       };
       revoke_invitation: {
         Args: { p_invitation_id: string };

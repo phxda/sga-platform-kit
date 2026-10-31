@@ -41,6 +41,7 @@ const ROUTES = [
   "/settings",
   "/settings/members",
   "/api/jobs/email",
+  "/api/calendar/warm-up",
   "/api/jobs/reminders",
   "/dev/sign-in",
   "/dev/components",
