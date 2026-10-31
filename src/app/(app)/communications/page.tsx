@@ -6,6 +6,7 @@ import { CommunicationTable } from "@/components/communications/communication-ta
 import { LogCommunicationButton } from "@/components/communications/log-button";
 import { SearchBox } from "@/components/communications/search-box";
 import { FilterBar } from "@/components/filters/filter-bar";
+import { MetricBanner } from "@/components/filters/metric-banner";
 import { buttonClass } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import {
@@ -17,6 +18,11 @@ import {
   parseCustomFieldFilters,
 } from "@/lib/custom-fields/filters";
 import { hasFilters, parseFilters } from "@/lib/filters";
+import {
+  metricLabel,
+  parseMetricParam,
+  withoutMetric,
+} from "@/lib/metric-links";
 import { can } from "@/lib/permissions";
 import {
   getCommunicationOptions,
@@ -59,6 +65,7 @@ async function Content({
   const filters = parseFilters(params);
   const customFilters = parseCustomFieldFilters(params, defs);
   const own = parseCommunicationParams(params);
+  const metric = parseMetricParam(params, "communications");
   const [period, list] = await Promise.all([
     resolvePeriod(filters),
     listCommunicationRows({
@@ -67,6 +74,11 @@ async function Content({
       channel: own.channel,
       q: own.q,
       customFilters,
+      metric:
+        metric?.key === "communications_active" ||
+        metric?.key === "communications_pending"
+          ? metric.key
+          : null,
     }),
   ]);
   const filtered =
@@ -90,12 +102,22 @@ async function Content({
       </div>
 
       <div className="mt-4 flex flex-col gap-3">
-        <SearchBox
-          query={query}
-          value={own.q}
-          label="Search communications"
-          placeholder="Search subject or summary"
-        />
+        {metric ? (
+          <MetricBanner
+            label={metricLabel(metric)}
+            count={list.total}
+            noun={["communication", "communications"]}
+            clearHref={withoutMetric("/communications", query)}
+            clearLabel="Show the full log"
+          />
+        ) : (
+          <SearchBox
+            query={query}
+            value={own.q}
+            label="Search communications"
+            placeholder="Search subject or summary"
+          />
+        )}
         <FilterBar
           query={query}
           filters={filters}

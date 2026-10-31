@@ -67,6 +67,7 @@ export function FilterBar({
   custom,
   periodHelp = "Initiatives active in this period: started on or before the end and not closed before the start.",
   extra = [],
+  collapseOnPhone = false,
 }: {
   /** The search string the page rendered with. */
   query: string;
@@ -84,8 +85,11 @@ export function FilterBar({
   periodHelp?: string;
   /** Dimensions only this list has; they sit after the shared ones. */
   extra?: ExtraFilter[];
+  /** Under 640px, the dimensions sit behind one "Filters" button (the dashboard). */
+  collapseOnPhone?: boolean;
 }) {
   const { apply, pending } = useUrlState(query);
+  const [shown, setShown] = useState(false);
   const periodIsDefault = !filters.from && !filters.to;
   const active =
     filterCount(filters) +
@@ -192,98 +196,128 @@ export function FilterBar({
         </Popover.Portal>
       </Popover.Root>
 
-      {ORDER.map((name) => (
-        <MultiFilter
-          key={name}
-          label={LABELS[name]}
-          options={options[name]}
-          value={filters[name]}
-          notApplicable={notApplicable[name]}
-          onValueChange={(next) =>
-            apply((p) => {
-              if (next.length) p.set(name, next.join(","));
-              else p.delete(name);
-              p.delete("page");
-            })
-          }
-        />
-      ))}
-
-      {extra.map((filter) => (
-        <MultiFilter
-          key={filter.param}
-          label={filter.label}
-          options={filter.options}
-          value={filter.value}
-          onValueChange={(next) =>
-            apply((p) => {
-              if (next.length) p.set(filter.param, next.join(","));
-              else p.delete(filter.param);
-              p.delete("page");
-            })
-          }
-        />
-      ))}
-
-      {hasCustom && (
-        <Popover.Root>
-          <Popover.Trigger asChild>
-            <button
-              type="button"
-              aria-label={
-                customCount
-                  ? `Custom fields: ${customCount} filtered`
-                  : "Custom fields"
-              }
-              className={cx(
-                buttonClass("secondary", "sm"),
-                customCount > 0 && "border-brand bg-surface-selected",
-              )}
-            >
-              <MixerHorizontalIcon aria-hidden="true" />
-              Custom fields
-              {customCount > 0 && (
-                <span className="rounded-control bg-brand px-1.5 text-caption font-semibold text-on-brand tabular-nums">
-                  {customCount}
-                </span>
-              )}
-            </button>
-          </Popover.Trigger>
-          <Popover.Portal>
-            <Popover.Content
-              align="start"
-              sideOffset={6}
-              aria-label="Custom field filters"
-              className="z-50 max-h-[min(32rem,var(--radix-popover-content-available-height))] w-[26rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-sheet border border-line bg-surface-raised p-4 shadow-popover"
-            >
-              <CustomFieldFilterControls
-                defs={custom.defs}
-                value={customValue}
-                onChange={changeCustom}
-                members={custom.members}
-                className="sm:grid-cols-1 lg:grid-cols-1"
-              />
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
+      {collapseOnPhone && (
+        <span className="sm:hidden">
+          <button
+            type="button"
+            aria-expanded={shown}
+            aria-controls="filter-dimensions"
+            onClick={() => setShown((v) => !v)}
+            className={cx(
+              buttonClass("secondary", "sm"),
+              active > 0 && "border-brand bg-surface-selected",
+            )}
+          >
+            <MixerHorizontalIcon aria-hidden="true" />
+            Filters
+            {active > 0 && (
+              <span className="rounded-control bg-brand px-1.5 text-caption font-semibold text-on-brand tabular-nums">
+                {active}
+              </span>
+            )}
+          </button>
+        </span>
       )}
 
-      {(active > 0 || (custom && hasCustomFieldFilters(customValue))) && (
-        <button
-          type="button"
-          onClick={() =>
-            apply((p) => {
-              for (const name of FILTER_PARAMS) p.delete(name);
-              for (const filter of extra) p.delete(filter.param);
-              writeCustomFieldFilters(p, {});
-              p.delete("page");
-            })
-          }
-          className={cx(buttonClass("quiet", "sm"))}
-        >
-          Clear filters
-        </button>
-      )}
+      <div
+        id="filter-dimensions"
+        className={cx(
+          collapseOnPhone && !shown ? "hidden sm:contents" : "contents",
+        )}
+      >
+        {ORDER.map((name) => (
+          <MultiFilter
+            key={name}
+            label={LABELS[name]}
+            options={options[name]}
+            value={filters[name]}
+            notApplicable={notApplicable[name]}
+            onValueChange={(next) =>
+              apply((p) => {
+                if (next.length) p.set(name, next.join(","));
+                else p.delete(name);
+                p.delete("page");
+              })
+            }
+          />
+        ))}
+
+        {extra.map((filter) => (
+          <MultiFilter
+            key={filter.param}
+            label={filter.label}
+            options={filter.options}
+            value={filter.value}
+            onValueChange={(next) =>
+              apply((p) => {
+                if (next.length) p.set(filter.param, next.join(","));
+                else p.delete(filter.param);
+                p.delete("page");
+              })
+            }
+          />
+        ))}
+
+        {hasCustom && (
+          <Popover.Root>
+            <Popover.Trigger asChild>
+              <button
+                type="button"
+                aria-label={
+                  customCount
+                    ? `Custom fields: ${customCount} filtered`
+                    : "Custom fields"
+                }
+                className={cx(
+                  buttonClass("secondary", "sm"),
+                  customCount > 0 && "border-brand bg-surface-selected",
+                )}
+              >
+                <MixerHorizontalIcon aria-hidden="true" />
+                Custom fields
+                {customCount > 0 && (
+                  <span className="rounded-control bg-brand px-1.5 text-caption font-semibold text-on-brand tabular-nums">
+                    {customCount}
+                  </span>
+                )}
+              </button>
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                align="start"
+                sideOffset={6}
+                aria-label="Custom field filters"
+                className="z-50 max-h-[min(32rem,var(--radix-popover-content-available-height))] w-[26rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-sheet border border-line bg-surface-raised p-4 shadow-popover"
+              >
+                <CustomFieldFilterControls
+                  defs={custom.defs}
+                  value={customValue}
+                  onChange={changeCustom}
+                  members={custom.members}
+                  className="sm:grid-cols-1 lg:grid-cols-1"
+                />
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+        )}
+
+        {(active > 0 || (custom && hasCustomFieldFilters(customValue))) && (
+          <button
+            type="button"
+            onClick={() =>
+              apply((p) => {
+                for (const name of FILTER_PARAMS) p.delete(name);
+                for (const filter of extra) p.delete(filter.param);
+                writeCustomFieldFilters(p, {});
+                p.delete("page");
+              })
+            }
+            className={cx(buttonClass("quiet", "sm"))}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
       <span role="status" aria-live="polite" className="sr-only">
         {pending ? "Updating the list" : ""}
       </span>

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonSize } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextArea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
@@ -18,15 +18,27 @@ export function RequestUpdateButton({
   initiativeId,
   initiativeRef,
   title,
+  size = "md",
+  nameRecord = false,
 }: {
   initiativeId: string;
   initiativeRef: string;
   title: string;
+  size?: ButtonSize;
+  /** In a list of many: the accessible name says which initiative ("Request update on INI-0042"). */
+  nameRecord?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
+      <Button
+        variant="secondary"
+        size={size}
+        onClick={() => setOpen(true)}
+        aria-label={
+          nameRecord ? `Request update on ${initiativeRef}` : undefined
+        }
+      >
         Request update
       </Button>
       <RequestUpdateDialog

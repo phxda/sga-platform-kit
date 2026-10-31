@@ -1,4 +1,5 @@
 import "server-only";
+import type { CommunicationListMetric } from "@/lib/metric-links";
 import { cache } from "react";
 import type { CommStatusKind } from "@/lib/communications";
 import type { CustomFieldFilters } from "@/lib/custom-fields/filters";
@@ -120,6 +121,12 @@ export type CommunicationListQuery = {
   channel: string[];
   q: string;
   customFilters: CustomFieldFilters;
+  /**
+   * Opened from a dashboard number (`metric=<key>`): exactly the communications it counts
+   * for the same filters (public.metric_communications). The list's own status and channel
+   * filters still narrow it; the text search does not apply.
+   */
+  metric?: CommunicationListMetric | null;
 };
 
 const LIST_COLUMNS =
@@ -130,25 +137,42 @@ export async function listCommunicationRows(
 ): Promise<CommunicationList> {
   const supabase = await createClient();
   const q = safeSearch(query.q);
-  const { data, count, error } = await supabase
-    .rpc(
-      "filter_communications",
-      {
-        p_filters: filtersToJson(query.filters),
-        p_extra: {
-          status: query.status,
-          channel: query.channel,
-          ...(q ? { q } : {}),
-        },
-        p_custom: query.customFilters,
-      },
-      { count: "exact" },
-    )
-    .select(LIST_COLUMNS)
+  let request = query.metric
+    ? supabase
+        .rpc(
+          "metric_communications",
+          {
+            p_key: query.metric,
+            p_filters: filtersToJson(query.filters),
+            p_custom: { communication: query.customFilters },
+          },
+          { count: "exact" },
+        )
+        .select(LIST_COLUMNS)
+    : supabase
+        .rpc(
+          "filter_communications",
+          {
+            p_filters: filtersToJson(query.filters),
+            p_extra: {
+              status: query.status,
+              channel: query.channel,
+              ...(q ? { q } : {}),
+            },
+            p_custom: query.customFilters,
+          },
+          { count: "exact" },
+        )
+        .select(LIST_COLUMNS);
+  if (query.metric && query.status.length)
+    request = request.in("status_id", query.status);
+  if (query.metric && query.channel.length)
+    request = request.in("channel_id", query.channel);
+  const { data, count, error } = await request
     .order("occurred_at", { ascending: false })
     .order("id")
     .limit(COMM_LIST_LIMIT);
-  if (error) throw new Error(`filter_communications: ${error.message}`);
+  if (error) throw new Error(`communication list: ${error.message}`);
   type Row = {
     id: string;
     ref: string;

@@ -75,19 +75,11 @@ function TaskItem({
  * passed in so the lists are decided by one clock: a task is overdue from the day after
  * its due date.
  */
-export function TaskLists({
-  tasks,
-  today,
-  showOwner,
-}: {
-  tasks: TaskRow[];
-  today: string;
-  showOwner: boolean;
-}) {
+/** Mark done / Reopen, shared by the lists. */
+function useTaskToggle() {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const { upcoming, overdue, completed } = partitionTasks(tasks, today);
 
   function toggle(task: TaskRow) {
     start(async () => {
@@ -100,6 +92,20 @@ export function TaskLists({
       router.refresh();
     });
   }
+  return { pending, error, toggle };
+}
+
+export function TaskLists({
+  tasks,
+  today,
+  showOwner,
+}: {
+  tasks: TaskRow[];
+  today: string;
+  showOwner: boolean;
+}) {
+  const { pending, error, toggle } = useTaskToggle();
+  const { upcoming, overdue, completed } = partitionTasks(tasks, today);
 
   const sections = [
     { id: "upcoming", title: "Upcoming", items: upcoming, isOverdue: false },
@@ -142,5 +148,59 @@ export function TaskLists({
         </Panel>
       ))}
     </div>
+  );
+}
+
+/**
+ * One flat list of tasks under a heading: what the calendar page shows when it is opened
+ * from a dashboard number (the tasks that number counts).
+ */
+export function TaskListPanel({
+  id,
+  title,
+  tasks,
+  today,
+}: {
+  id: string;
+  title: string;
+  tasks: TaskRow[];
+  today: string;
+}) {
+  const { pending, error, toggle } = useTaskToggle();
+  return (
+    <Panel aria-labelledby={id}>
+      <PanelHeading
+        id={id}
+        aside={<span data-testid="result-count">{tasks.length}</span>}
+      >
+        {title}
+      </PanelHeading>
+      {error && (
+        <p
+          role="alert"
+          className="px-4 pt-3 text-table text-ink-danger sm:px-5"
+        >
+          {error}
+        </p>
+      )}
+      {tasks.length === 0 ? (
+        <EmptyState title="Nothing here">
+          No follow-ups match these filters.
+        </EmptyState>
+      ) : (
+        <ul className="divide-y divide-line" data-testid="tasks-metric">
+          {tasks.map((t) => (
+            <TaskItem
+              key={t.id}
+              task={t}
+              overdue={t.status === "open" && t.dueDate < today}
+              showOwner
+              pending={pending}
+              onToggle={toggle}
+            />
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

@@ -1,4 +1,6 @@
 import "server-only";
+import { filtersToJson, type Filters } from "@/lib/filters";
+import type { TaskListMetric } from "@/lib/metric-links";
 import type { TaskStatus } from "@/lib/tasks";
 import { createClient } from "@/lib/supabase/server";
 
@@ -93,5 +95,25 @@ export async function listTasksFor(link: {
   if (link.communicationId)
     query = query.eq("communication_id", link.communicationId);
   const { data } = await query;
+  return ((data ?? []) as unknown as Raw[]).map(toRow);
+}
+
+/**
+ * The tasks a dashboard number counts (`metric=followups_overdue` on the calendar page), for
+ * the same filters: exactly the records behind the card (public.metric_tasks).
+ */
+export async function listMetricTasks(
+  key: TaskListMetric,
+  filters: Filters,
+  limit = 1000,
+): Promise<TaskRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("metric_tasks", { p_key: key, p_filters: filtersToJson(filters) })
+    .select(SELECT)
+    .order("due_date")
+    .order("id")
+    .limit(limit);
+  if (error) throw new Error(`metric_tasks: ${error.message}`);
   return ((data ?? []) as unknown as Raw[]).map(toRow);
 }

@@ -2621,6 +2621,137 @@ export type Database = {
         };
         Returns: string[];
       };
+      metric_blockers: {
+        Args: { p_custom?: Json; p_filters?: Json; p_now?: string };
+        Returns: {
+          description: string;
+          id: string;
+          initiative_id: string;
+          needs_leadership_attention: boolean;
+          raised_at: string;
+          raised_by: string | null;
+          resolution_note: string | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          support_needed: string | null;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "blockers";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      metric_communications: {
+        Args: {
+          p_custom?: Json;
+          p_filters?: Json;
+          p_key: string;
+          p_now?: string;
+        };
+        Returns: {
+          channel_id: string;
+          closed_at: string | null;
+          closure_notes: string | null;
+          contact_id: string;
+          created_at: string;
+          created_by: string | null;
+          custom_fields: NonNullable<Json>;
+          department_id: string | null;
+          id: string;
+          occurred_at: string;
+          outcome: string | null;
+          questions_raised: string | null;
+          ref: string;
+          responsible_member_id: string;
+          search_vector: unknown;
+          source_url: string | null;
+          status_id: string;
+          subject: string;
+          summary: string;
+          updated_at: string;
+          updated_by: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "communications";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      metric_initiatives: {
+        Args: {
+          p_custom?: Json;
+          p_filters?: Json;
+          p_group?: string;
+          p_key: string;
+          p_now?: string;
+        };
+        Returns: {
+          category_id: string;
+          closed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          custom_fields: NonNullable<Json>;
+          description: string;
+          handoff_notes: string | null;
+          id: string;
+          last_update_at: string;
+          lessons_learned: string | null;
+          notes: string | null;
+          originating_member_id: string;
+          outcome_explanation: string | null;
+          outcome_id: string | null;
+          progress_summary: string | null;
+          ref: string;
+          search_vector: unknown;
+          start_date: string | null;
+          status_changed_at: string;
+          status_id: string;
+          target_date: string;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "initiatives";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      metric_tasks: {
+        Args: {
+          p_custom?: Json;
+          p_filters?: Json;
+          p_key: string;
+          p_now?: string;
+        };
+        Returns: {
+          closed_at: string | null;
+          closed_by: string | null;
+          communication_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          details: string | null;
+          due_date: string;
+          id: string;
+          initiative_id: string | null;
+          owner_id: string;
+          ref: string;
+          status: Database["public"]["Enums"]["task_status"];
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "tasks";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       metrics: {
         Args: {
           p_custom?: Json;

@@ -4,6 +4,7 @@ import type { CustomFieldFilters } from "@/lib/custom-fields/filters";
 import { valuesOf, type CustomFieldValues } from "@/lib/custom-fields/types";
 import { filtersToJson, type Filters } from "@/lib/filters";
 import type { Scope } from "@/lib/initiative-views";
+import type { MetricLink } from "@/lib/metric-links";
 import {
   canAbandonInitiative,
   canEditInitiative,
@@ -127,6 +128,11 @@ export type ListQuery = {
   customFilters: CustomFieldFilters;
   /** Recently Completed: only closed initiatives, newest first. */
   closedOnly?: boolean;
+  /**
+   * Opened from a dashboard number (`metric=<key>`): exactly the initiatives it counts for
+   * the same filters (public.metric_initiatives). The scope does not apply.
+   */
+  metric?: MetricLink | null;
 };
 
 export type InitiativeList = {
@@ -140,24 +146,35 @@ export async function listInitiativeRows(
   access: Access,
 ): Promise<InitiativeList> {
   const supabase = await createClient();
-  let request = supabase
-    .rpc(
-      "filter_initiatives",
-      {
-        p_filters: filtersToJson(query.filters),
-        p_scope: query.closedOnly ? "all" : query.scope,
-        p_custom: query.customFilters,
-      },
-      { count: "exact" },
-    )
-    .select(COLUMNS);
+  let request = (
+    query.metric
+      ? supabase.rpc(
+          "metric_initiatives",
+          {
+            p_key: query.metric.key,
+            p_filters: filtersToJson(query.filters),
+            p_custom: { initiative: query.customFilters },
+            ...(query.metric.group ? { p_group: query.metric.group } : {}),
+          },
+          { count: "exact" },
+        )
+      : supabase.rpc(
+          "filter_initiatives",
+          {
+            p_filters: filtersToJson(query.filters),
+            p_scope: query.closedOnly ? "all" : query.scope,
+            p_custom: query.customFilters,
+          },
+          { count: "exact" },
+        )
+  ).select(COLUMNS);
   if (query.closedOnly)
     request = request
       .not("closed_at", "is", null)
       .order("closed_at", { ascending: false });
   else request = request.order("created_at", { ascending: false });
   const { data, count, error } = await request.order("id").limit(LIST_LIMIT);
-  if (error) throw new Error(`filter_initiatives: ${error.message}`);
+  if (error) throw new Error(`initiative list: ${error.message}`);
   const found = data ?? [];
 
   const [members, categories, committees, ledCommittees, outcomes] =

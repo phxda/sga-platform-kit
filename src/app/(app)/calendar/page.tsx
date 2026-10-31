@@ -4,10 +4,18 @@ import type { Metadata } from "next";
 import { CalendarViews } from "@/components/calendar/calendar-views";
 import { MemberPicker } from "@/components/calendar/member-picker";
 import { SubscribePanel } from "@/components/calendar/subscribe-panel";
+import { MetricBanner } from "@/components/filters/metric-banner";
 import { AddNextAction } from "@/components/tasks/add-next-action";
-import { TaskLists } from "@/components/tasks/task-lists";
+import { TaskListPanel, TaskLists } from "@/components/tasks/task-lists";
 import { Panel, PanelHeading } from "@/components/ui/panel";
 import { todayIso } from "@/lib/dates";
+import { parseFilters } from "@/lib/filters";
+import {
+  metricLabel,
+  parseMetricParam,
+  withoutMetric,
+  type TaskListMetric,
+} from "@/lib/metric-links";
 import { can } from "@/lib/permissions";
 import {
   getMyCalendarFeed,
@@ -15,7 +23,18 @@ import {
   type CalendarScope,
 } from "@/server/queries/calendar";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
-import { listTasks } from "@/server/queries/tasks";
+import { listMetricTasks, listTasks } from "@/server/queries/tasks";
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+function queryOf(params: SearchParams): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    query.set(key, Array.isArray(value) ? value.join(",") : value);
+  }
+  return query.toString();
+}
 
 export const metadata: Metadata = {
   title: "Calendar and Follow-Ups · SGA Platform",
@@ -23,10 +42,12 @@ export const metadata: Metadata = {
 
 // Everyone sees their own items. Leadership (view_all_calendars) can pick another member or
 // everyone with ?member=<id|all>; for anyone else the parameter is ignored.
+// Opened from a dashboard number (?metric=followups_overdue plus the shared filters), the page
+// first lists exactly the follow-ups that number counts.
 async function Content({
   searchParams,
 }: {
-  searchParams: Promise<{ member?: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
   await connection();
   const [access, members, params, feed] = await Promise.all([
@@ -36,7 +57,14 @@ async function Content({
     getMyCalendarFeed(),
   ]);
   const canViewAll = can(access, "view_all_calendars");
-  const requested = canViewAll ? params.member : undefined;
+  const memberParam = Array.isArray(params.member)
+    ? params.member[0]
+    : params.member;
+  const requested = canViewAll ? memberParam : undefined;
+  const metric = parseMetricParam(params, "tasks");
+  const metricTasks = metric
+    ? await listMetricTasks(metric.key as TaskListMetric, parseFilters(params))
+    : null;
   const chosen = members.find((m) => m.id === requested);
   const scope: CalendarScope | null =
     requested === "all"
@@ -73,6 +101,23 @@ async function Content({
         Calendar and Follow-Ups
       </h1>
       <p className="mt-1 text-ink-muted">{description}</p>
+      {metric && metricTasks && (
+        <div className="mt-5 flex flex-col gap-3">
+          <MetricBanner
+            label={metricLabel(metric)}
+            count={metricTasks.length}
+            noun={["follow-up", "follow-ups"]}
+            clearHref={withoutMetric("/calendar", queryOf(params))}
+            clearLabel="Show my calendar"
+          />
+          <TaskListPanel
+            id="metric-tasks"
+            title={metricLabel(metric)}
+            tasks={metricTasks}
+            today={today}
+          />
+        </div>
+      )}
       {canViewAll && (
         <div className="mt-4">
           <MemberPicker
@@ -113,7 +158,7 @@ async function Content({
 export default function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ member?: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
   return (
     <Suspense fallback={null}>

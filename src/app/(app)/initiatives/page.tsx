@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FilterBar } from "@/components/filters/filter-bar";
+import { MetricBanner } from "@/components/filters/metric-banner";
 import { InitiativeKanban } from "@/components/initiatives/initiative-kanban";
 import { InitiativeTable } from "@/components/initiatives/initiative-table";
 import { RecentlyCompleted } from "@/components/initiatives/recently-completed";
@@ -26,7 +27,16 @@ import {
   VIEW_LABELS,
   type InitiativeView,
 } from "@/lib/initiative-views";
+import {
+  isGroupMetric,
+  metricLabel,
+  parseMetricParam,
+  withoutMetric,
+  type MetricLink,
+} from "@/lib/metric-links";
+import { isStatusKind } from "@/lib/metrics";
 import { can } from "@/lib/permissions";
+import { DEFAULT_STATUS_LABEL } from "@/lib/status-kinds";
 import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { resolvePeriod } from "@/server/queries/filters";
 import {
@@ -59,6 +69,21 @@ function viewHref(query: string, view: InitiativeView): string {
   return next ? `/initiatives?${next}` : "/initiatives";
 }
 
+/** The name of the status, outcome, committee or category a chart segment opened. */
+function groupLabel(
+  metric: MetricLink,
+  options: Awaited<ReturnType<typeof getInitiativeListOptions>>,
+): string | undefined {
+  if (!isGroupMetric(metric.key) || !metric.group) return undefined;
+  const id = metric.group;
+  return (
+    options.statuses.find((s) => s.id === id)?.label ??
+    options.outcomes.find((o) => o.id === id)?.label ??
+    options.committees.find((c) => c.id === id)?.name ??
+    (isStatusKind(id) ? DEFAULT_STATUS_LABEL[id] : undefined)
+  );
+}
+
 async function Content({
   searchParams,
 }: {
@@ -77,6 +102,7 @@ async function Content({
   const customFilters = parseCustomFieldFilters(params, defs);
   const view = parseViewParams(params, access, defs);
   const completed = view.view === "completed";
+  const metric = parseMetricParam(params, "initiatives");
   const [period, list] = await Promise.all([
     resolvePeriod(filters),
     listInitiativeRows(
@@ -85,6 +111,7 @@ async function Content({
         scope: view.scope,
         customFilters,
         closedOnly: completed,
+        metric,
       },
       access,
     ),
@@ -155,7 +182,7 @@ async function Content({
             </Link>
           ))}
         </nav>
-        {completed ? (
+        {completed || metric ? (
           <p className="text-table text-ink-muted">
             Everyone&rsquo;s initiatives, whoever leads them
           </p>
@@ -163,6 +190,18 @@ async function Content({
           <ScopeSwitch query={query} scopes={scopes} value={view.scope} />
         )}
       </div>
+
+      {metric && (
+        <div className="mt-4">
+          <MetricBanner
+            label={metricLabel(metric, groupLabel(metric, options))}
+            count={list.total}
+            noun={["initiative", "initiatives"]}
+            clearHref={withoutMetric("/initiatives", query)}
+            clearLabel="Show every initiative"
+          />
+        </div>
+      )}
 
       <div className="mt-4">
         <FilterBar
