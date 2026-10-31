@@ -53,7 +53,7 @@ import {
   type QuickContext,
 } from "@/server/actions/quick-actions";
 
-const ICONS: Record<
+export const QUICK_ACTION_ICONS: Record<
   QuickActionKey,
   ComponentType<{ className?: string; "aria-hidden"?: "true" }>
 > = {
@@ -88,11 +88,14 @@ export function QuickActions({
   open,
   onOpenChange,
   pathname,
+  launch,
 }: {
   actions: readonly QuickActionKey[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   pathname: string;
+  /** Opens one action's sheet directly (the command palette); `session` makes each request new. */
+  launch?: { key: QuickActionKey; session: number } | null;
 }) {
   const [active, setActive] = useState<{
     key: QuickActionKey;
@@ -116,6 +119,21 @@ export function QuickActions({
     },
     [onOpenChange],
   );
+
+  // The command palette asks for an action by name: open its sheet, skipping the menu.
+  const launched = useRef(0);
+  useEffect(() => {
+    if (!launch || launch.session <= launched.current) return;
+    launched.current = launch.session;
+    if (!actions.includes(launch.key)) return;
+    // Reacting to a request from outside this component.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setActive((current) => ({
+      key: launch.key,
+      open: true,
+      session: (current?.session ?? 0) + 1,
+    }));
+  }, [launch, actions]);
 
   // N, then a letter: the menu is open, so the letter picks an action.
   useEffect(() => {
@@ -155,7 +173,7 @@ export function QuickActions({
       >
         <ul aria-label="Create or log" className="-mx-2 flex flex-col">
           {offered.map((action, index) => {
-            const Icon = ICONS[action.key];
+            const Icon = QUICK_ACTION_ICONS[action.key];
             return (
               <li
                 key={action.key}

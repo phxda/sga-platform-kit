@@ -36,6 +36,7 @@ async function Shell({ children }: { children: ReactNode }) {
           shortcut,
         }))}
         user={{
+          id: member.id,
           name: member.display_name,
           role: top ? TIER_LABELS[top] : "",
         }}

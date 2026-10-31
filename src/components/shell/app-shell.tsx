@@ -27,10 +27,9 @@ import {
   type ReactNode,
 } from "react";
 import { QuickActions } from "@/components/quick-actions/quick-actions";
+import { CommandPalette } from "@/components/search/command-palette";
 import { Avatar, initialsOf } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { EmptyState } from "@/components/ui/empty-state";
 import { CommitteeIcon } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/kbd";
 import { Logo } from "@/components/ui/logo";
@@ -82,7 +81,7 @@ export function AppShell({
 }: {
   /** Only the tabs this member may open. */
   tabs: readonly ShellTab[];
-  user: { name: string; role: string };
+  user: { id: string; name: string; role: string };
   unreadNotifications: number;
   /** The +New actions this member's tier may use (`quickActionsFor`); none hides +New. */
   quickActions: readonly QuickActionKey[];
@@ -95,6 +94,11 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
+  // An action chosen in the search palette; `session` makes each choice a new request.
+  const [launch, setLaunch] = useState<{
+    key: QuickActionKey;
+    session: number;
+  } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const chord = useRef<number | null>(null);
@@ -262,6 +266,7 @@ export function AppShell({
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
+            aria-haspopup="dialog"
             className="hidden h-9 w-full max-w-md items-center gap-2.5 rounded-control border border-line-strong bg-surface px-3 text-left text-table text-ink-subtle hover:bg-surface-hover md:flex"
           >
             <MagnifyingGlassIcon
@@ -276,6 +281,7 @@ export function AppShell({
           <button
             type="button"
             aria-label="Search"
+            aria-haspopup="dialog"
             onClick={() => setSearchOpen(true)}
             className={cx(
               buttonClass("quiet", "md", true),
@@ -473,15 +479,23 @@ export function AppShell({
           open={newOpen}
           onOpenChange={setNewOpen}
           pathname={pathname}
+          launch={launch}
         />
       )}
 
-      <Dialog open={searchOpen} onOpenChange={setSearchOpen} title="Search">
-        <EmptyState title="Search is on its way">
-          Global search across initiatives, communications, contacts and
-          departments arrives with the search task.
-        </EmptyState>
-      </Dialog>
+      <CommandPalette
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        memberId={user.id}
+        tabs={tabs}
+        actions={quickActions}
+        onAction={(key) =>
+          setLaunch((current) => ({
+            key,
+            session: (current?.session ?? 0) + 1,
+          }))
+        }
+      />
     </div>
   );
 }

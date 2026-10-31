@@ -2595,6 +2595,21 @@ export type Database = {
         Args: { p_invitation_id: string };
         Returns: undefined;
       };
+      search: {
+        Args: { p_limit?: number; p_query: string; p_types?: string[] };
+        Returns: {
+          id: string;
+          is_exact: boolean;
+          rank: number;
+          record_type: string;
+          ref: string;
+          status_kind: Database["public"]["Enums"]["status_kind"];
+          status_label: string;
+          subtitle: string;
+          title: string;
+          url: string;
+        }[];
+      };
       set_config_list_default: {
         Args: { p_id: string; p_list: string };
         Returns: undefined;
