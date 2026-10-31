@@ -12,7 +12,7 @@ import { PeriodPicker } from "@/components/my-work/period-picker";
 import { PostUpdateButton } from "@/components/my-work/post-update-button";
 import { QuickLogBar } from "@/components/my-work/quick-log-bar";
 import { RecentCommunications } from "@/components/my-work/recent-communications";
-import { SenatorReport } from "@/components/my-work/senator-report";
+import { SenatorReport } from "@/components/reports/senator-report";
 import { AddNextAction } from "@/components/tasks/add-next-action";
 import { TaskSection } from "@/components/tasks/task-lists";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -23,6 +23,7 @@ import { parseFilters } from "@/lib/filters";
 import { attentionSummary } from "@/lib/my-work";
 import { can, type Access } from "@/lib/permissions";
 import { quickActionsFor } from "@/lib/quick-actions";
+import { periodFilters, recordsHref } from "@/lib/reports";
 import { partitionTasks } from "@/lib/tasks";
 import { listUpcomingDeadlines } from "@/server/queries/dashboard";
 import {
@@ -85,12 +86,16 @@ async function Report({
     ...(metrics.scalars.collaborations?.ids ?? []),
   ]);
   void access;
+  const links = periodFilters(filters, period);
   return (
     <SenatorReport
       metrics={metrics}
       initiatives={initiatives}
       period={period}
       picker={<PeriodPicker query={queryOf(params)} period={period} />}
+      linkFor={(key, group) =>
+        recordsHref({ report: "senator", key, group, subject: memberId }, links)
+      }
     />
   );
 }

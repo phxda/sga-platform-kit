@@ -180,6 +180,7 @@ export function AppShell({
     <div className="flex min-h-screen">
       <a
         href="#main"
+        data-print="hide"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-surface focus:px-3 focus:py-2"
       >
         Skip to content
@@ -187,6 +188,7 @@ export function AppShell({
 
       <nav
         aria-label="Main"
+        data-print="hide"
         data-collapsed={collapsed}
         className={cx(
           "sticky top-0 z-30 hidden h-screen w-(--sga-sidebar-width-collapsed) shrink-0 flex-col bg-sidebar text-on-sidebar md:flex",
@@ -263,7 +265,10 @@ export function AppShell({
       </nav>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-(--sga-topbar-height) items-center gap-2 border-b border-line bg-canvas px-4 sm:gap-3 md:px-6">
+        <header
+          data-print="hide"
+          className="sticky top-0 z-20 flex h-(--sga-topbar-height) items-center gap-2 border-b border-line bg-canvas px-4 sm:gap-3 md:px-6"
+        >
           <span className="md:hidden">
             <Logo size={30} />
           </span>
@@ -373,6 +378,7 @@ export function AppShell({
 
       <nav
         aria-label="Quick"
+        data-print="hide"
         className="fixed inset-x-0 bottom-0 z-30 flex h-(--sga-bottombar-height) border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {first.map((item) => (

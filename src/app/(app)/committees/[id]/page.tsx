@@ -5,15 +5,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Assignments } from "@/components/committees/assignments";
-import {
-  CommitteeReport,
-  ReportControls,
-} from "@/components/committees/committee-report";
+import { ReportControls } from "@/components/committees/report-controls";
 import { CommitteeTabs } from "@/components/committees/committee-tabs";
 import { InitiativeKanban } from "@/components/initiatives/initiative-kanban";
 import { InitiativeTable } from "@/components/initiatives/initiative-table";
 import { PeriodPicker } from "@/components/my-work/period-picker";
 import { RecentCommunications } from "@/components/my-work/recent-communications";
+import { CommitteeReport } from "@/components/reports/committee-report";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
@@ -29,6 +27,7 @@ import {
   tabsFor,
   type CommitteeTab,
 } from "@/lib/committees";
+import { periodFilters, recordsHref } from "@/lib/reports";
 import { getCommitteeAssignments } from "@/server/queries/committees";
 import {
   getCommunicationOptions,
@@ -301,6 +300,12 @@ async function ReportTab({
           metrics={metrics}
           period={period}
           members={members}
+          linkFor={(key, group) =>
+            recordsHref(
+              { report: "committee", key, group, subject: committeeId },
+              periodFilters(filters, period),
+            )
+          }
         />
       )}
     </div>

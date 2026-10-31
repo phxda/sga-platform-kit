@@ -148,3 +148,47 @@
     }
   }
 }
+
+/*
+ * Print (task 7.1): a report prints as a clean document. The shell (navigation, top bar),
+ * filter controls and buttons are hidden, the page is white with dark ink, panels lose
+ * their frames' weight and are kept whole across a page where they fit. Status stays a
+ * glyph plus a label, so nothing is lost on a black-and-white printer. No PDF is generated
+ * here; exports are task 7.3.
+ */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  /* Paper is light whatever the screen was: the tokens resolve to their light values. */
+  :root {
+    color-scheme: light !important;
+  }
+
+  html,
+  body {
+    background: var(--sga-surface) !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none;
+  }
+
+  table {
+    break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+}
