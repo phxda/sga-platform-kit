@@ -12,8 +12,8 @@
 //   notebook entries, notifications (received, or caused by) and notification preferences of the
 //             test members
 //   tasks whose titles start with "E2E "
-//   initiatives whose titles start with "E2E ", with their owners, links, updates, blockers
-//             and history
+//   initiatives whose titles start with "E2E ", with their owners, links, updates, update
+//             requests, blockers and history
 //   documents and decisions whose titles start with "E2E ", with their links, and every
 //             file in the documents bucket under those documents or uploaded by a test member
 //   custom field definitions whose labels start with "E2E ", and their values on records
@@ -47,6 +47,7 @@ delete from public.audit_log where entity_type = 'initiative' and entity_id in (
 delete from public.record_links where (a_type = 'initiative' and a_id in (select id from e2e_initiatives))
   or (b_type = 'initiative' and b_id in (select id from e2e_initiatives));
 delete from public.tasks where initiative_id in (select id from e2e_initiatives);
+delete from public.update_requests where initiative_id in (select id from e2e_initiatives);
 delete from public.progress_updates where initiative_id in (select id from e2e_initiatives);
 delete from public.blockers where initiative_id in (select id from e2e_initiatives);
 delete from public.initiative_owners where initiative_id in (select id from e2e_initiatives);
@@ -70,6 +71,7 @@ delete from public.notifications where recipient_id in (select id from e2e_membe
 delete from public.notification_preferences where member_id in (select id from e2e_members);
 delete from public.invitations where member_id in (select id from e2e_members);
 delete from public.member_positions where id in (select id from e2e_assignments);
+delete from public.update_requests where requested_by in (select id from e2e_members);
 delete from public.members where id in (select id from e2e_members);
 delete from auth.users where (email like '%@demo.sga.test' and email not like 'seed.%') or email like '%@e2e.example.edu';
 delete from public.positions where name like 'E2E %';

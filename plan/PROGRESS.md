@@ -36,7 +36,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 4.2 | Global search and command palette | build-sonnet-high | done | f56efc0 | Notebook entries are never searched (per ARCHITECTURE.md). For 10.2: /sign-in sometimes renders the deactivated-account error as two role=alert elements (seen 3x in invitations.spec:307), likely a real duplicate-announcement bug. e2e/timelines.spec depends on demo ref offsets and dates: fragile if reseeded another day |
 | 5.1 | Notifications | build-sonnet-medium | done | 48618ef | private.notify ready for 5.2 (supplies own dedupe keys); pg_cron schedule for /api/jobs/email goes in docs/LAUNCH.md (10.6). Email failures not retried |
 | 5.2 | Reminders and escalation | build-sonnet-high | done | 0727f8e | Cron snippet in docs/scheduled-jobs.md (fold into docs/LAUNCH.md in 10.6). Dashboard reads Escalated from reminder_log (escalation row for current period_key) |
-| 5.3 | Request an update | build-haiku-medium | todo | | |
+| 5.3 | Request an update | build-haiku-medium | in-progress | | |
 | 5.4 | Calendar and calendar feed | build-sonnet-medium | todo | | |
 | 6.1 | Metrics layer | build-opus-high | todo | | |
 | 6.2 | Home Dashboard | build-opus-high | todo | | |
@@ -122,3 +122,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-31 · 5.1 · done, verify + e2e (104) pass (48618ef)
 2026-10-31 · 5.2 · dispatched to build-sonnet-high
 2026-10-31 · 5.2 · done, verify + e2e (106) pass (0727f8e)
+2026-10-31 · 5.3 · dispatched to build-haiku-medium

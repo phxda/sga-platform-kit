@@ -237,3 +237,16 @@ export function canEditCommunication(
       communication.participantIds.includes(me))
   );
 }
+
+/**
+ * Mirrors `private.can_request_update` (task 5.3): Leadership for any initiative, or a
+ * Committee Lead for an initiative that belongs to a committee they lead.
+ */
+export function canRequestUpdate(
+  access: Access,
+  initiative: Pick<InitiativeFacts, "committeeIds">,
+): boolean {
+  return can(access, "request_update_committee", {
+    committeeIds: initiative.committeeIds,
+  });
+}

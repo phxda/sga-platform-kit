@@ -12,7 +12,9 @@ import {
   InitiativeProperties,
 } from "@/components/initiatives/initiative-fields";
 import { LogCommunicationButton } from "@/components/communications/log-button";
+import { PendingUpdateRequests } from "@/components/initiatives/pending-update-requests";
 import { PostUpdate } from "@/components/initiatives/post-update";
+import { RequestUpdateButton } from "@/components/initiatives/request-update-button";
 import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { LinkedRecords } from "@/components/links/linked-records";
 import { NextActionList } from "@/components/tasks/next-action-list";
@@ -32,6 +34,7 @@ import {
   can,
   canAbandonInitiative,
   canEditInitiative,
+  canRequestUpdate,
 } from "@/lib/permissions";
 import type { StatusKind } from "@/lib/status-kinds";
 import { getConfigList } from "@/server/queries/config-lists";
@@ -49,6 +52,7 @@ import { getMaxUploadMb, listDocumentsFor } from "@/server/queries/documents";
 import { getLinkedRecords } from "@/server/queries/links";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listTasksFor } from "@/server/queries/tasks";
+import { listPendingUpdateRequests } from "@/server/queries/update-requests";
 
 export const metadata: Metadata = { title: "Initiative · SGA Platform" };
 
@@ -121,6 +125,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     overdueDays,
     documents,
     maxUploadMb,
+    pendingRequests,
   ] = await Promise.all([
     getInitiativeFormOptions(record),
     getConfigList("initiative_statuses", true),
@@ -133,6 +138,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     getOverdueUpdateDays(),
     listDocumentsFor("initiative", record.id),
     getMaxUploadMb(),
+    listPendingUpdateRequests(record.id),
   ]);
   const communications = await listCommunicationsByIds(
     linked.filter((l) => l.type === "communication").map((l) => l.id),
@@ -151,6 +157,12 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     originatingMemberId: record.originatingMemberId,
   });
   const canLink = can(access, "log_records");
+  const canRequest = canRequestUpdate(access, {
+    committeeIds: record.committeeIds,
+  });
+  const myRequestPending = pendingRequests.some(
+    (r) => r.requestedBy !== null && r.requestedBy === access.memberId,
+  );
 
   const statusList = allStatuses.map((s) => ({
     id: s.id,
@@ -256,12 +268,19 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
             </p>
           )}
         </div>
-        {(canEdit || canLink || (mayAbandon && !closed)) && (
+        {(canEdit || canLink || canRequest || (mayAbandon && !closed)) && (
           <div className="flex flex-wrap gap-2 lg:shrink-0 lg:pt-7">
             {canLink && (
               <LogCommunicationButton
                 variant="secondary"
                 label="Log communication"
+              />
+            )}
+            {canRequest && !myRequestPending && (
+              <RequestUpdateButton
+                initiativeId={record.id}
+                initiativeRef={record.ref}
+                title={record.title}
               />
             )}
             {canEdit && (
@@ -286,6 +305,11 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-8">
+          <PendingUpdateRequests
+            requests={pendingRequests}
+            viewerId={access.memberId}
+            canEdit={canEdit}
+          />
           {canEdit && (
             <PostUpdate
               initiativeId={record.id}

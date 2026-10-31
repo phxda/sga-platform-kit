@@ -19,6 +19,7 @@ import {
   can,
   canAbandonInitiative,
   canEditCommunication,
+  canRequestUpdate,
   canEditInitiative,
   capabilitiesFor,
   parseAccess,
@@ -297,6 +298,17 @@ describe("record-level mirrors", () => {
     );
 
     expect(canEditInitiative(accessFor(["leadership"]), initiative)).toBe(true);
+  });
+
+  it("canRequestUpdate follows private.can_request_update", () => {
+    const requestable = { committeeIds: [AA] };
+    expect(canRequestUpdate(accessFor(["leadership"]), requestable)).toBe(true);
+    const lead = accessFor(["committee_lead"], { leadCommitteeIds: [AA] });
+    expect(canRequestUpdate(lead, requestable)).toBe(true);
+    expect(canRequestUpdate(lead, { committeeIds: [SS] })).toBe(false);
+    expect(canRequestUpdate(lead, { committeeIds: [] })).toBe(false);
+    expect(canRequestUpdate(accessFor(["senator"]), requestable)).toBe(false);
+    expect(canRequestUpdate(accessFor(["executive"]), requestable)).toBe(false);
   });
 
   it("canAbandonInitiative allows only the originator, or Leadership (D7)", () => {
