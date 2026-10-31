@@ -9,7 +9,6 @@ import type { StatusKind } from "@/lib/status-kinds";
 import type {
   CommitmentItem,
   CommunicationItem,
-  DocumentItem,
   InitiativeItem,
 } from "@/server/queries/directory";
 
@@ -144,38 +143,6 @@ export function AssociatedInitiatives({ items }: { items: InitiativeItem[] }) {
                 kind={i.statusKind as StatusKind}
                 label={i.statusLabel}
               />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-export function LinkedDocuments({ items }: { items: DocumentItem[] }) {
-  return (
-    <Panel aria-labelledby="documents">
-      <PanelHeading id="documents">Documents</PanelHeading>
-      {items.length === 0 ? (
-        <EmptyState title="No documents linked">
-          Documents linked to this record will be listed here.
-        </EmptyState>
-      ) : (
-        <ul className="divide-y divide-line">
-          {items.map((d) => (
-            <li key={d.id} className="px-4 py-3 sm:px-5">
-              {d.url ? (
-                <a
-                  href={d.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ink-link underline-offset-2 hover:underline"
-                >
-                  {d.title}
-                </a>
-              ) : (
-                <span className="text-ink">{d.title}</span>
-              )}
             </li>
           ))}
         </ul>

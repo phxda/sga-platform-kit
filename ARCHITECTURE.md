@@ -1302,6 +1302,7 @@ Task 4.2 adds `public.search(p_query text, p_types text[] default null, p_limit 
 - Upload flow (3.10): the action generates the document ID; the browser uploads to `documents/<id>/<file name>` with the user's session; the action inserts the `documents` row and the `record_links` row to the record. Size is checked against `settings.max_upload_mb` in Zod and the action; the bucket's 50 MB cap and MIME list are the hard limits.
 - Reads use short-lived signed URLs created under the user's session; the storage policy (`can_read_document`) makes a file follow the record it is attached to.
 - Links are `documents` rows with `kind = 'link'`.
+- Built in 3.10: `DocumentsPanel` (`src/components/documents`) on the initiative, communication, contact, department and decision pages; actions `prepareDocumentUpload`, `attachUploadedFile`, `attachLink`, `setDocumentArchived` in `src/server/actions/documents.ts`. The action reads the stored size and type back from Storage rather than trusting the browser, and removes the file if the row or link fails. Documents are archived, never deleted; once attached, only Leadership deletes or replaces the file (5.6). Decisions live at `/decisions`, `/decisions/[ref]`, `/decisions/new` and `/decisions/[ref]/edit`.
 - PDFs preview in the browser's viewer; images inline.
 
 ## 12. Calendar feed

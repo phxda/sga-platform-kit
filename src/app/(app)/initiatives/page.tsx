@@ -125,11 +125,16 @@ async function Content({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-title font-extrabold">Initiatives</h1>
-        {can(access, "create_initiative") && (
-          <Link href="/initiatives/new" className={buttonClass("primary")}>
-            New initiative
+        <div className="flex flex-wrap gap-2">
+          <Link href="/decisions" className={buttonClass("secondary")}>
+            Decisions
           </Link>
-        )}
+          {can(access, "create_initiative") && (
+            <Link href="/initiatives/new" className={buttonClass("primary")}>
+              New initiative
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">

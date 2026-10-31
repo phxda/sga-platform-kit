@@ -1,4 +1,4 @@
-import { cleanupE2eData } from "./helpers/cleanup";
+import { cleanupE2eData, cleanupE2eStorage } from "./helpers/cleanup";
 
 const BASE = process.env.APP_URL ?? "http://localhost:3000";
 
@@ -31,6 +31,11 @@ const ROUTES = [
   "/departments/new",
   "/departments/DEP-0000/edit",
   "/departments/DEP-0000",
+  "/decisions",
+  "/decisions?q=warm-up",
+  "/decisions/new",
+  "/decisions/DEC-0000/edit",
+  "/decisions/DEC-0000",
   "/calendar",
   "/reports",
   "/settings",
@@ -55,7 +60,11 @@ async function warmRoutes() {
 
 // Clean before (a previous run may have been interrupted) and after every run.
 export default async function globalSetup() {
+  await cleanupE2eStorage();
   cleanupE2eData();
   await warmRoutes();
-  return () => cleanupE2eData();
+  return async () => {
+    await cleanupE2eStorage();
+    cleanupE2eData();
+  };
 }

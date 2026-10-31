@@ -11,11 +11,11 @@ import { RelationshipOwners } from "@/components/directory/relationship-owners";
 import {
   AssociatedInitiatives,
   CommunicationHistory,
-  LinkedDocuments,
   NotesPanel,
   OutstandingItems,
 } from "@/components/directory/related-sections";
 import { NextActionPanel } from "@/components/tasks/next-action-panel";
+import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { LinkedRecords } from "@/components/links/linked-records";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -27,7 +27,9 @@ import { can } from "@/lib/permissions";
 import { DEPARTMENT_KIND_LABELS } from "@/lib/schemas/directory";
 import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { getDepartmentPage } from "@/server/queries/directory";
+import { getMaxUploadMb, listDocumentsFor } from "@/server/queries/documents";
 import { getLinkedRecords } from "@/server/queries/links";
+import { RECORD_TYPES } from "@/lib/record-types";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 
 export const metadata: Metadata = { title: "Department · SGA Platform" };
@@ -60,7 +62,11 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     getMemberDirectory(),
   ]);
   if (!page) notFound();
-  const linked = await getLinkedRecords("department", page.department.id);
+  const [linked, documents, maxUploadMb] = await Promise.all([
+    getLinkedRecords("department", page.department.id),
+    listDocumentsFor("department", page.department.id),
+    getMaxUploadMb(),
+  ]);
   const { department: d, parent } = page;
   const canEdit = can(access, "log_records");
 
@@ -248,10 +254,18 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
             defaultOwnerId={access.memberId}
             canAdd={canEdit}
           />
-          <LinkedDocuments items={page.documents} />
+          <DocumentsPanel
+            self={{ type: "department", id: page.department.id }}
+            items={documents}
+            canAttach={canEdit}
+            canEditAny={can(access, "edit_any_record")}
+            memberId={access.memberId}
+            maxUploadMb={maxUploadMb}
+          />
           <LinkedRecords
             self={{ type: "department", id: page.department.id }}
-            items={linked}
+            items={linked.filter((l) => l.type !== "document")}
+            allowedTypes={RECORD_TYPES.filter((t) => t !== "document")}
             canLink={canEdit}
           />
         </div>

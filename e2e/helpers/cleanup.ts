@@ -10,8 +10,11 @@
 //   tasks whose titles start with "E2E "
 //   initiatives whose titles start with "E2E ", with their owners, links, updates, blockers
 //             and history
+//   documents and decisions whose titles start with "E2E ", with their links, and every
+//             file in the documents bucket under those documents or uploaded by a test member
 //   custom field definitions whose labels start with "E2E ", and their values on records
 import { execFileSync } from "node:child_process";
+import { admin } from "./supabase";
 
 const SQL = `
 begin;
@@ -92,6 +95,17 @@ delete from public.relationship_owners where contact_id in (select id from e2e_c
   or department_id in (select id from e2e_departments);
 delete from public.contacts where id in (select id from e2e_contacts);
 delete from public.departments where id in (select id from e2e_departments);
+create temp table e2e_documents on commit drop as
+  select id from public.documents where title like 'E2E %';
+create temp table e2e_decisions on commit drop as
+  select id from public.decisions where title like 'E2E %';
+delete from public.record_links
+  where (a_type = 'document' and a_id in (select id from e2e_documents))
+     or (b_type = 'document' and b_id in (select id from e2e_documents))
+     or (a_type = 'decision' and a_id in (select id from e2e_decisions))
+     or (b_type = 'decision' and b_id in (select id from e2e_decisions));
+delete from public.documents where id in (select id from e2e_documents);
+delete from public.decisions where id in (select id from e2e_decisions);
 commit;
 `;
 
@@ -120,5 +134,36 @@ export function cleanupE2eData() {
     console.warn(
       `[e2e] cleanup failed (is the local database up?):\n${detail}`,
     );
+  }
+}
+
+const STORAGE_SQL = `
+select name from storage.objects
+where bucket_id = 'documents'
+  and (split_part(name, '/', 1) in (select id::text from public.documents where title like 'E2E %')
+       or owner_id in (select id::text from auth.users
+                       where (email like '%@demo.sga.test' and email not like 'seed.%') or email like '%@e2e.example.edu'));
+`;
+
+/**
+ * Removes the files the tests uploaded, through the Storage API (deleting storage.objects rows
+ * would leave the bytes behind). Run before `cleanupE2eData`, which forgets which documents
+ * were the tests'.
+ */
+export async function cleanupE2eStorage() {
+  try {
+    const out = execFileSync(
+      "docker",
+      ["exec", "-i", CONTAINER, "psql", "-U", "postgres", "-At", "-q"],
+      { input: STORAGE_SQL, stdio: ["pipe", "pipe", "pipe"] },
+    )
+      .toString()
+      .split("\n")
+      .filter(Boolean);
+    if (out.length === 0) return;
+    const { error } = await admin().storage.from("documents").remove(out);
+    if (error) throw error;
+  } catch (error) {
+    console.warn(`[e2e] storage cleanup failed:\n${String(error)}`);
   }
 }

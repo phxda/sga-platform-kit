@@ -11,6 +11,7 @@ import {
   EditableSubject,
 } from "@/components/communications/communication-fields";
 import { Responses } from "@/components/communications/responses";
+import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { LinkedRecords } from "@/components/links/linked-records";
 import { NextActionList } from "@/components/tasks/next-action-list";
 import { RecordRef } from "@/components/ui/record-ref";
@@ -24,7 +25,9 @@ import {
 } from "@/server/queries/communications";
 import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { getDirectoryOptions } from "@/server/queries/directory";
+import { getMaxUploadMb, listDocumentsFor } from "@/server/queries/documents";
 import { getLinkedRecords } from "@/server/queries/links";
+import { RECORD_TYPES } from "@/lib/record-types";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listTasksFor } from "@/server/queries/tasks";
 
@@ -45,13 +48,16 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     responsibleMemberId: record.responsibleMemberId,
     participantIds: record.participantIds,
   });
-  const [options, defs, tasks, linked, directory] = await Promise.all([
-    getCommunicationOptions(),
-    getCustomFieldDefs("communication", true),
-    listTasksFor({ communicationId: record.id }),
-    getLinkedRecords("communication", record.id),
-    canEdit ? getDirectoryOptions() : Promise.resolve(null),
-  ]);
+  const [options, defs, tasks, linked, directory, documents, maxUploadMb] =
+    await Promise.all([
+      getCommunicationOptions(),
+      getCustomFieldDefs("communication", true),
+      listTasksFor({ communicationId: record.id }),
+      getLinkedRecords("communication", record.id),
+      canEdit ? getDirectoryOptions() : Promise.resolve(null),
+      listDocumentsFor("communication", record.id),
+      getMaxUploadMb(),
+    ]);
 
   const today = todayIso();
   const status = options.statuses.find((s) => s.id === record.statusId);
@@ -235,11 +241,20 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
             />
           </div>
 
+          <DocumentsPanel
+            self={{ type: "communication", id: record.id }}
+            items={documents}
+            canAttach={canLink}
+            canEditAny={can(access, "edit_any_record")}
+            memberId={access.memberId}
+            maxUploadMb={maxUploadMb}
+          />
           <LinkedRecords
             self={{ type: "communication", id: record.id }}
-            items={linked}
+            items={linked.filter((l) => l.type !== "document")}
             canLink={canLink}
-            empty="Link the initiatives this was about, plus decisions, documents and other communications. The link shows on both records."
+            allowedTypes={RECORD_TYPES.filter((t) => t !== "document")}
+            empty="Link the initiatives this was about, plus decisions and other communications. The link shows on both records."
           />
         </aside>
       </div>

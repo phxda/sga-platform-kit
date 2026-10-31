@@ -1,10 +1,12 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CommunicationTable } from "@/components/communications/communication-table";
 import { LogCommunicationButton } from "@/components/communications/log-button";
 import { SearchBox } from "@/components/communications/search-box";
 import { FilterBar } from "@/components/filters/filter-bar";
+import { buttonClass } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import {
   hasCommunicationParams,
@@ -79,7 +81,12 @@ async function Content({
         <h1 className="font-display text-title font-extrabold">
           Communications
         </h1>
-        {can(access, "log_records") && <LogCommunicationButton />}
+        <div className="flex flex-wrap gap-2">
+          <Link href="/decisions" className={buttonClass("secondary")}>
+            Decisions
+          </Link>
+          {can(access, "log_records") && <LogCommunicationButton />}
+        </div>
       </div>
 
       <div className="mt-4 flex flex-col gap-3">

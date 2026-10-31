@@ -13,6 +13,7 @@ import {
 } from "@/components/initiatives/initiative-fields";
 import { LogCommunicationButton } from "@/components/communications/log-button";
 import { PostUpdate } from "@/components/initiatives/post-update";
+import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { LinkedRecords } from "@/components/links/linked-records";
 import { NextActionList } from "@/components/tasks/next-action-list";
 import { buttonClass } from "@/components/ui/button";
@@ -44,6 +45,7 @@ import {
   listInitiativeAudit,
   listProgressUpdates,
 } from "@/server/queries/initiatives";
+import { getMaxUploadMb, listDocumentsFor } from "@/server/queries/documents";
 import { getLinkedRecords } from "@/server/queries/links";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listTasksFor } from "@/server/queries/tasks";
@@ -117,6 +119,8 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     tasks,
     linked,
     overdueDays,
+    documents,
+    maxUploadMb,
   ] = await Promise.all([
     getInitiativeFormOptions(record),
     getConfigList("initiative_statuses", true),
@@ -127,6 +131,8 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     listTasksFor({ initiativeId: record.id }),
     getLinkedRecords("initiative", record.id),
     getOverdueUpdateDays(),
+    listDocumentsFor("initiative", record.id),
+    getMaxUploadMb(),
   ]);
   const communications = await listCommunicationsByIds(
     linked.filter((l) => l.type === "communication").map((l) => l.id),
@@ -407,15 +413,24 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
             items={linkedOf("communication", "initiative")}
             canLink={canLink}
           />
-          <LinkedRecords
-            id="linked-documents"
+          <DocumentsPanel
+            id="documents"
             self={self}
-            title="Documents and decisions"
-            addLabel="Link a document or decision"
+            items={documents}
+            canAttach={canLink}
+            canEditAny={can(access, "edit_any_record")}
+            memberId={access.memberId}
+            maxUploadMb={maxUploadMb}
+          />
+          <LinkedRecords
+            id="linked-decisions"
+            self={self}
+            title="Decisions"
+            addLabel="Link a decision"
             buttonText="Link"
-            empty="Link proposals, agendas, letters and the decisions that shaped this."
-            allowedTypes={["document", "decision"]}
-            items={linkedOf("document", "decision")}
+            empty="Link the decisions that shaped this."
+            allowedTypes={["decision"]}
+            items={linkedOf("decision")}
             canLink={canLink}
           />
 
