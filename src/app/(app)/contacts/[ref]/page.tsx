@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomFieldList } from "@/components/custom-fields/custom-field-value";
 import { LogCommunicationButton } from "@/components/communications/log-button";
+import { OutreachPanel } from "@/components/communications/outreach-panel";
 import { ArchiveButton } from "@/components/directory/archive-button";
 import { CopyableText } from "@/components/directory/copyable-text";
 import { RelationshipOwners } from "@/components/directory/relationship-owners";
@@ -27,6 +28,7 @@ import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { getContactPage } from "@/server/queries/directory";
 import { getMaxUploadMb, listDocumentsFor } from "@/server/queries/documents";
 import { getLinkedRecords } from "@/server/queries/links";
+import { getOutreachBrief } from "@/server/queries/outreach";
 import { RECORD_TYPES } from "@/lib/record-types";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 
@@ -59,10 +61,11 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
     getMemberDirectory(),
   ]);
   if (!page) notFound();
-  const [linked, documents, maxUploadMb] = await Promise.all([
+  const [linked, documents, maxUploadMb, brief] = await Promise.all([
     getLinkedRecords("contact", page.contact.id),
     listDocumentsFor("contact", page.contact.id),
     getMaxUploadMb(),
+    getOutreachBrief({ contactId: page.contact.id }),
   ]);
   const { contact: c, department } = page;
   const canEdit = can(access, "log_records");
@@ -96,6 +99,12 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
           </div>
         )}
       </div>
+
+      {brief && (
+        <div className="mt-5">
+          <OutreachPanel brief={brief} historyHref="#history" />
+        </div>
+      )}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div className="flex flex-col gap-5">

@@ -2,6 +2,7 @@
 
 import { Cross2Icon, Link2Icon, PlusIcon } from "@radix-ui/react-icons";
 import { useEffect, useMemo, useState } from "react";
+import { OutreachPanelLoader } from "./outreach-panel";
 import { CustomFieldInputs } from "@/components/custom-fields/custom-field-input";
 import { RecordForm } from "@/components/forms/record-form";
 import { OwnerList } from "@/components/initiatives/initiative-form";
@@ -299,6 +300,10 @@ export function CommunicationLogForm({
         const v = form.values;
         const contact = options.contacts.find((c) => c.id === v.contactId);
         const status = options.statuses.find((s) => s.id === v.statusId);
+        // Before you reach out: the chosen contact, else a department the form is linked to.
+        const department = v.contactId
+          ? null
+          : v.links.find((l) => l.type === "department");
         const closing = status?.kind === "closed";
         const detailError =
           DETAIL_FIELDS.some((name) => form.error(name)) ||
@@ -405,6 +410,19 @@ export function CommunicationLogForm({
               }
               error={form.error("contactId")}
             />
+            {contact ? (
+              <OutreachPanelLoader
+                contactId={contact.id}
+                openHref={`/contacts/${contact.ref}`}
+              />
+            ) : department ? (
+              <OutreachPanelLoader
+                departmentId={department.id}
+                openHref={
+                  department.ref ? `/departments/${department.ref}` : undefined
+                }
+              />
+            ) : null}
             <ChannelField
               channels={channels}
               value={v.channelId}

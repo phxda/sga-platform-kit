@@ -2556,6 +2556,10 @@ export type Database = {
         Returns: string[];
       };
       my_access: { Args: Record<PropertyKey, never>; Returns: Json };
+      outreach_brief: {
+        Args: { p_contact_id?: string; p_department_id?: string };
+        Returns: Json;
+      };
       post_progress_update: {
         Args: { p: Json };
         Returns: {

@@ -720,6 +720,8 @@ All views are `security_invoker`, so the caller's RLS applies to every table und
 
 Later tasks add metric views and functions (6.1) on top of these, never a second definition of the same idea.
 
+`public.outreach_brief(contact_id, department_id)` (task 3.12, security invoker) returns the "Before you reach out" brief as one jsonb document for a contact or a department: SGA members who took part (with relationship role labels and current positions), latest distinct subjects, linked initiatives, latest response, open commitments and current relationship owners. Contact and department pages read it through `getOutreachBrief`; the log form fetches it with the `loadOutreachBrief` Server Action as soon as a contact (or a pre-linked department) is chosen. It uses only existing indexes.
+
 ### 3.5 Triggers and invariants
 
 | Trigger (function)                                               | Tables                                                                                        | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Owner task |
