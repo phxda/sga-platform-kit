@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDaysIso,
   formatDate,
   formatDateLong,
   formatDateNumeric,
@@ -80,6 +81,14 @@ describe("todayIso", () => {
     // 01:30 UTC on Oct 31 is still the evening of Oct 30 in Baltimore.
     expect(todayIso(new Date("2026-10-31T01:30:00Z"))).toBe("2026-10-30");
     expect(todayIso(new Date("2026-10-31T05:00:00Z"))).toBe("2026-10-31");
+  });
+});
+
+describe("addDaysIso", () => {
+  it("moves a calendar day forward across months, years and DST", () => {
+    expect(addDaysIso("2026-10-30", 7)).toBe("2026-11-06");
+    expect(addDaysIso("2026-12-28", 7)).toBe("2027-01-04");
+    expect(addDaysIso("2026-03-05", 7)).toBe("2026-03-12");
   });
 });
 

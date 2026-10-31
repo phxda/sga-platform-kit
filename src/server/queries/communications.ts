@@ -28,6 +28,8 @@ export type CommStatusOption = {
 export type CommChannelOption = {
   id: string;
   label: string;
+  /** email, meeting, call or other: "Record meeting outcome" preselects the meeting kind. */
+  kind: string | null;
   isDefault: boolean;
   isArchived: boolean;
 };
@@ -59,6 +61,7 @@ export const getCommunicationOptions = cache(async () => {
     channels: channels.map((c): CommChannelOption => ({
       id: c.id,
       label: c.label,
+      kind: c.kind,
       isDefault: c.isDefault,
       isArchived: c.isArchived,
     })),

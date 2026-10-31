@@ -15,7 +15,14 @@ import {
   resolveMimeType,
   safeFileName,
 } from "@/lib/documents";
-import type { RecordType } from "@/lib/record-types";
+import { RecordPicker } from "@/components/links/record-picker";
+import { RecordRef } from "@/components/ui/record-ref";
+import {
+  RECORD_TYPE_LABELS,
+  RECORD_TYPES,
+  type RecordType,
+} from "@/lib/record-types";
+import type { LinkCandidate } from "@/server/queries/links";
 import { createClient } from "@/lib/supabase/browser";
 import {
   attachLink,
@@ -24,11 +31,17 @@ import {
   prepareDocumentUpload,
 } from "@/server/actions/documents";
 
+/** Every record type but documents themselves can hold a document. */
+const ATTACHABLE = RECORD_TYPES.filter((t) => t !== "document");
+const NONE_EXCLUDED: ReadonlySet<string> = new Set();
+
 const titleFromName = (name: string) =>
   name
     .replace(/\.[A-Za-z0-9]{1,5}$/, "")
     .replace(/[_]+/g, " ")
     .trim();
+
+type Target = { type: RecordType; id: string };
 
 /**
  * "Attach a document": upload a file (straight to Storage under the user's session) or
@@ -38,12 +51,45 @@ export function AttachDocument({
   self,
   maxUploadMb,
 }: {
-  self: { type: RecordType; id: string };
+  self: Target;
+  maxUploadMb: number;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+        Attach document
+      </Button>
+      <AttachDocumentSheet
+        open={open}
+        onOpenChange={setOpen}
+        self={self}
+        maxUploadMb={maxUploadMb}
+      />
+    </>
+  );
+}
+
+/**
+ * The sheet on its own, for a record page and the +New menu. With no `self` (opened over a
+ * list), it first asks which record the document belongs to.
+ */
+export function AttachDocumentSheet({
+  open,
+  onOpenChange,
+  self,
+  maxUploadMb,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  self: (Target & { ref?: string | null; title?: string }) | null;
   maxUploadMb: number;
 }) {
   const router = useRouter();
   const toast = useToast();
-  const [open, setOpen] = useState(false);
+  const setOpen = onOpenChange;
+  const [picked, setPicked] = useState<LinkCandidate | null>(null);
+  const target: Target | null = self ?? picked;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -60,6 +106,7 @@ export function AttachDocument({
     setUrl("");
     setError(null);
     setTab("file");
+    setPicked(null);
   }
 
   function problemWith(next: File): string | null {
@@ -84,6 +131,7 @@ export function AttachDocument({
   }
 
   async function submitFile() {
+    if (!target) return setError("Choose the record to attach it to.");
     if (!file) return setError("Choose a file to upload.");
     const problem = problemWith(file);
     if (problem) return setError(problem);
@@ -106,7 +154,7 @@ export function AttachDocument({
         documentId,
         fileName: safeFileName(file.name),
         title: fileTitle,
-        to: self,
+        to: target,
       });
       if (!saved.ok) {
         await discardUpload(path);
@@ -119,10 +167,11 @@ export function AttachDocument({
   }
 
   async function submitLink() {
+    if (!target) return setError("Choose the record to attach it to.");
     setBusy(true);
     setError(null);
     try {
-      const saved = await attachLink({ title: linkTitle, url, to: self });
+      const saved = await attachLink({ title: linkTitle, url, to: target });
       if (!saved.ok) return setError(saved.error.message);
       done("Link attached");
     } finally {
@@ -133,9 +182,6 @@ export function AttachDocument({
   const uploading = tab === "file";
   return (
     <>
-      <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
-        Attach document
-      </Button>
       <Sheet
         open={open}
         onOpenChange={(next) => {
@@ -144,7 +190,11 @@ export function AttachDocument({
           if (!next) reset();
         }}
         title="Attach a document"
-        description="It is added to this record and readable by everyone who can see it."
+        description={
+          self
+            ? "It is added to this record and readable by everyone who can see it."
+            : "Choose the record it belongs to, then add the file or link."
+        }
         footer={
           <>
             <Button
@@ -171,6 +221,52 @@ export function AttachDocument({
           </>
         }
       >
+        {self?.ref && (
+          <p className="mb-4 flex min-w-0 items-center gap-2 text-table text-ink-muted">
+            <span className="shrink-0">Attaching to</span>
+            <RecordRef id={self.ref} />
+            <span className="truncate text-ink">{self.title}</span>
+          </p>
+        )}
+        {!self && (
+          <div className="mb-5 flex flex-col gap-2">
+            <span className="text-table font-semibold text-ink">
+              Attach to{" "}
+              <span className="font-normal text-ink-muted">(required)</span>
+            </span>
+            {picked ? (
+              <div className="flex min-w-0 items-center gap-2 rounded-control border border-line bg-surface-sunken py-1 pr-1 pl-2.5 text-table">
+                {picked.ref ? (
+                  <RecordRef id={picked.ref} />
+                ) : (
+                  <span className="text-caption text-ink-muted">
+                    {RECORD_TYPE_LABELS[picked.type]}
+                  </span>
+                )}
+                <span className="min-w-0 flex-1 truncate text-ink">
+                  {picked.title}
+                </span>
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  onClick={() => setPicked(null)}
+                >
+                  Change
+                </Button>
+              </div>
+            ) : (
+              <RecordPicker
+                excluded={NONE_EXCLUDED}
+                allowedTypes={ATTACHABLE}
+                pickLabel="Choose"
+                onPick={(record) => {
+                  setPicked(record);
+                  setError(null);
+                }}
+              />
+            )}
+          </div>
+        )}
         <Tabs
           label="How to add the document"
           value={tab}

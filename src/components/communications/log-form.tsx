@@ -218,10 +218,13 @@ export function CommunicationLogForm({
   data,
   onLogged,
   onCancel,
+  variant = "communication",
 }: {
   data: LogFormData;
   onLogged: (logged: LoggedCommunication) => void;
   onCancel?: () => void;
+  /** "meeting": Record meeting outcome, the same form with the Meeting channel preselected. */
+  variant?: "communication" | "meeting";
 }) {
   const { options, defs, meId, prelink } = data;
   const channels = options.channels.filter((c) => !c.isArchived);
@@ -240,7 +243,12 @@ export function CommunicationLogForm({
 
   const defaults: FormValues = {
     contactId: prelink.contactId ?? "",
-    channelId: (channels.find((c) => c.isDefault) ?? channels[0])?.id ?? "",
+    channelId:
+      (
+        (variant === "meeting" && channels.find((c) => c.kind === "meeting")) ||
+        channels.find((c) => c.isDefault) ||
+        channels[0]
+      )?.id ?? "",
     subject: "",
     summary: "",
     statusId: (statuses.find((s) => s.isDefault) ?? statuses[0])?.id ?? "",
@@ -287,7 +295,7 @@ export function CommunicationLogForm({
 
   return (
     <RecordForm
-      formId="communication"
+      formId={variant === "meeting" ? "meeting-outcome" : "communication"}
       schema={schema}
       defaultValues={defaults}
       onSave={(values) => logCommunication(values)}
@@ -295,7 +303,9 @@ export function CommunicationLogForm({
       onCancel={onCancel}
       stickyActions
       savedMessage={(saved) => `Logged ${saved.ref}`}
-      submitLabel="Log communication"
+      submitLabel={
+        variant === "meeting" ? "Record meeting outcome" : "Log communication"
+      }
     >
       {(form) => {
         const v = form.values;
@@ -396,7 +406,11 @@ export function CommunicationLogForm({
 
             <Combobox
               id="comm-contact"
-              label="Who did you contact?"
+              label={
+                variant === "meeting"
+                  ? "Who did you meet with?"
+                  : "Who did you contact?"
+              }
               required
               options={contactOptions}
               value={v.contactId || null}

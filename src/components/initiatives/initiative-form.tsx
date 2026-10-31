@@ -136,6 +136,9 @@ export function InitiativeForm({
   meId,
   canChangeOriginator,
   record,
+  onSaved,
+  onCancel,
+  stickyActions = false,
 }: {
   mode: "create" | "update";
   options: InitiativeFormOptions;
@@ -145,6 +148,11 @@ export function InitiativeForm({
   /** Leadership may record an initiative for another member (RLS and SG009 enforce). */
   canChangeOriginator: boolean;
   record?: InitiativeFormRecord;
+  /** Replaces opening the initiative's page after a save (the +New sheet). */
+  onSaved?: (saved: { id: string; ref: string }) => void;
+  onCancel?: () => void;
+  /** Keeps the buttons at the bottom of a sheet. */
+  stickyActions?: boolean;
 }) {
   const router = useRouter();
   const statuses = options.statuses;
@@ -212,8 +220,14 @@ export function InitiativeForm({
       onSave={(values) =>
         record ? updateInitiative(record.id, values) : createInitiative(values)
       }
-      onSaved={(saved) => router.push(`/initiatives/${saved.ref}`)}
-      savedMessage={record ? "Initiative saved" : "Initiative created"}
+      onSaved={(saved) =>
+        onSaved ? onSaved(saved) : router.push(`/initiatives/${saved.ref}`)
+      }
+      onCancel={onCancel}
+      stickyActions={stickyActions}
+      savedMessage={(saved) =>
+        record ? "Initiative saved" : `Created ${saved.ref}`
+      }
       submitLabel={record ? "Save initiative" : "Create initiative"}
     >
       {(form) => {

@@ -6,7 +6,8 @@ import type { Json, TablesUpdate } from "@/lib/database.types";
 import { toActionError } from "@/lib/db-errors";
 import { localToIso } from "@/lib/dates";
 import { isEmptyValue } from "@/lib/custom-fields/types";
-import { parseRecordRef, type RecordType } from "@/lib/record-types";
+import { recordFromPath } from "@/lib/quick-actions";
+import type { RecordType } from "@/lib/record-types";
 import {
   commitmentSchema,
   commitmentStatusSchema,
@@ -126,7 +127,8 @@ export type LogFormData = {
 /**
  * Everything the log sheet needs, loaded when it opens (it is offered on every page, so
  * the page does not load it). `pathname` is the page it opens over: a contact page
- * pre-selects the contact; an initiative, department or decision page pre-links it.
+ * pre-selects the contact; an initiative, department or decision page pre-links it; a
+ * communication page pre-links it and pre-selects its contact.
  */
 export async function loadLogFormData(
   pathname: unknown,
@@ -142,15 +144,8 @@ export async function loadLogFormData(
     getCustomFieldDefs("communication"),
   ]);
   const prelink: LogFormData["prelink"] = { contactId: null, links: [] };
-  const segments =
-    typeof pathname === "string" ? pathname.split("/").filter(Boolean) : [];
-  const parsed = segments[1] ? parseRecordRef(segments[1]) : null;
-  if (
-    parsed &&
-    ["contacts", "initiatives", "departments", "decisions"].includes(
-      segments[0]!,
-    )
-  ) {
+  const parsed = typeof pathname === "string" ? recordFromPath(pathname) : null;
+  if (parsed) {
     const [found] = await searchLinkable(parsed.ref, [parsed.type], 1);
     if (found) {
       if (found.type === "contact") prelink.contactId = found.id;
@@ -161,6 +156,16 @@ export async function loadLogFormData(
           ref: found.ref,
           title: found.title,
         });
+      // Over a communication (a reply, the meeting it led to): the same contact.
+      if (found.type === "communication") {
+        const supabase = await createClient();
+        const { data } = await supabase
+          .from("communications")
+          .select("contact_id")
+          .eq("id", found.id)
+          .maybeSingle();
+        prelink.contactId = data?.contact_id ?? null;
+      }
     }
   }
   return ok({

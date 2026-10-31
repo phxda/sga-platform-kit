@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TextField } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
+import { cx } from "@/lib/cx";
 import { createTask } from "@/server/actions/tasks";
+
+type TaskLink = { initiativeId?: string; communicationId?: string };
 
 /**
  * Inline "Add next action": a title, a person responsible and a due date, linked to the
@@ -23,51 +26,15 @@ export function AddNextAction({
 }: {
   members: { id: string; name: string }[];
   defaultOwnerId: string | null;
-  link?: { initiativeId?: string; communicationId?: string };
+  link?: TaskLink;
   canAdd: boolean;
   label?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [pending, start] = useTransition();
-  const [title, setTitle] = useState("");
-  const [ownerId, setOwnerId] = useState(defaultOwnerId ?? "");
-  const [dueDate, setDueDate] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [added, setAdded] = useState<string | null>(null);
 
   if (!canAdd) return null;
-
-  function reset() {
-    setTitle("");
-    setOwnerId(defaultOwnerId ?? "");
-    setDueDate(null);
-    setError(null);
-    setFieldErrors({});
-  }
-
-  function submit(event: React.FormEvent) {
-    event.preventDefault();
-    start(async () => {
-      const result = await createTask({
-        title,
-        ownerId,
-        dueDate: dueDate ?? "",
-        initiativeId: link?.initiativeId,
-        communicationId: link?.communicationId,
-      });
-      if (!result.ok) {
-        setError(result.error.message);
-        setFieldErrors(result.error.fieldErrors ?? {});
-        return;
-      }
-      setAdded(result.data.ref);
-      reset();
-      setOpen(false);
-      router.refresh();
-    });
-  }
 
   if (!open) {
     return (
@@ -92,10 +59,83 @@ export function AddNextAction({
   }
 
   return (
+    <NextActionForm
+      label={label}
+      members={members}
+      defaultOwnerId={defaultOwnerId}
+      link={link}
+      className="px-4 py-3 sm:max-w-md sm:px-5"
+      onAdded={(ref) => {
+        setAdded(ref);
+        setOpen(false);
+        router.refresh();
+      }}
+      onCancel={() => setOpen(false)}
+    />
+  );
+}
+
+/**
+ * The next-action fields and their save, on their own: inline above, and in the +New
+ * sheet as "Add follow-up" (with `stickyActions` and a starting title and due date).
+ */
+export function NextActionForm({
+  label,
+  members,
+  defaultOwnerId,
+  link,
+  defaultTitle = "",
+  defaultDueDate = null,
+  submitLabel = "Add",
+  stickyActions = false,
+  className,
+  onAdded,
+  onCancel,
+}: {
+  /** The form's accessible name. */
+  label: string;
+  members: { id: string; name: string }[];
+  defaultOwnerId: string | null;
+  link?: TaskLink;
+  defaultTitle?: string;
+  defaultDueDate?: string | null;
+  submitLabel?: string;
+  stickyActions?: boolean;
+  className?: string;
+  onAdded: (ref: string) => void;
+  onCancel: () => void;
+}) {
+  const [pending, start] = useTransition();
+  const [title, setTitle] = useState(defaultTitle);
+  const [ownerId, setOwnerId] = useState(defaultOwnerId ?? "");
+  const [dueDate, setDueDate] = useState<string | null>(defaultDueDate);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    start(async () => {
+      const result = await createTask({
+        title,
+        ownerId,
+        dueDate: dueDate ?? "",
+        initiativeId: link?.initiativeId,
+        communicationId: link?.communicationId,
+      });
+      if (!result.ok) {
+        setError(result.error.message);
+        setFieldErrors(result.error.fieldErrors ?? {});
+        return;
+      }
+      onAdded(result.data.ref);
+    });
+  }
+
+  return (
     <form
       onSubmit={submit}
       aria-label={label}
-      className="flex flex-col gap-3 px-4 py-3 sm:max-w-md sm:px-5"
+      className={cx("flex flex-col gap-3", className)}
     >
       <TextField
         label="Next action"
@@ -124,20 +164,23 @@ export function AddNextAction({
           {error}
         </p>
       )}
-      <div className="flex items-center gap-2">
+      <div
+        className={
+          stickyActions
+            ? "sticky bottom-0 z-10 -mx-4 -mb-4 mt-1 flex items-center gap-3 border-t border-line bg-surface-raised px-4 py-3 sm:-mx-5 sm:px-5"
+            : "flex items-center gap-2"
+        }
+      >
         <Button
           type="submit"
           variant="primary"
           disabled={pending || !title.trim() || !ownerId || !dueDate}
         >
-          Add
+          {pending ? "Saving" : submitLabel}
         </Button>
         <Button
-          variant="quiet"
-          onClick={() => {
-            reset();
-            setOpen(false);
-          }}
+          variant={stickyActions ? "secondary" : "quiet"}
+          onClick={onCancel}
         >
           Cancel
         </Button>

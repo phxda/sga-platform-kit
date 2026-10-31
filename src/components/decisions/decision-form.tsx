@@ -20,7 +20,14 @@ const schema = asFormValues<Values>(decisionSchema);
 
 export function DecisionForm({
   record,
+  onSaved,
+  onCancel,
+  stickyActions = false,
 }: {
+  /** Replaces opening the decision's page after a save (the +New sheet). */
+  onSaved?: (saved: { id: string; ref: string }) => void;
+  onCancel?: () => void;
+  stickyActions?: boolean;
   record?: {
     id: string;
     ref: string;
@@ -46,7 +53,11 @@ export function DecisionForm({
       onSave={(values) =>
         record ? updateDecision(record.id, values) : createDecision(values)
       }
-      onSaved={(saved) => router.push(`/decisions/${saved.ref}`)}
+      onSaved={(saved) =>
+        onSaved ? onSaved(saved) : router.push(`/decisions/${saved.ref}`)
+      }
+      onCancel={onCancel}
+      stickyActions={stickyActions}
       savedMessage={record ? "Decision saved" : "Decision recorded"}
       submitLabel={record ? "Save decision" : "Record decision"}
     >

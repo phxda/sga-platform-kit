@@ -18,10 +18,13 @@ export function LogCommunicationSheet({
   open,
   onOpenChange,
   pathname,
+  variant = "communication",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   pathname: string;
+  /** "meeting": Record meeting outcome (the Meeting channel preselected). */
+  variant?: "communication" | "meeting";
 }) {
   const router = useRouter();
   const [data, setData] = useState<LogFormData | null>(null);
@@ -51,8 +54,14 @@ export function LogCommunicationSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Log communication"
-      description="Five fields. Everything else is under Add details."
+      title={
+        variant === "meeting" ? "Record meeting outcome" : "Log communication"
+      }
+      description={
+        variant === "meeting"
+          ? "Who you met, what happened and where it stands."
+          : "Five fields. Everything else is under Add details."
+      }
     >
       {error && (
         <p role="alert" className="text-table text-ink-danger">
@@ -68,6 +77,7 @@ export function LogCommunicationSheet({
         <CommunicationLogForm
           key={session}
           data={data}
+          variant={variant}
           onCancel={() => onOpenChange(false)}
           onLogged={() => {
             onOpenChange(false);

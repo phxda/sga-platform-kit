@@ -51,10 +51,20 @@ export function ContactForm({
   members,
   departments,
   record,
+  defaultDepartmentId,
+  onSaved,
+  onCancel,
+  stickyActions = false,
 }: {
   defs: CustomFieldDef[];
   members: MemberChoice[];
   departments: DepartmentChoice[];
+  /** A new contact's department, from the page the +New sheet opened over. */
+  defaultDepartmentId?: string | null;
+  /** Replaces opening the contact's page after a save (the +New sheet). */
+  onSaved?: (saved: { id: string; ref: string }) => void;
+  onCancel?: () => void;
+  stickyActions?: boolean;
   record?: {
     id: string;
     ref: string;
@@ -79,7 +89,7 @@ export function ContactForm({
   const defaults: ContactValues = {
     fullName: record?.fullName ?? "",
     title: record?.title ?? "",
-    departmentId: record?.departmentId ?? "",
+    departmentId: record?.departmentId ?? defaultDepartmentId ?? "",
     email: record?.email ?? "",
     phone: record?.phone ?? "",
     officeLocation: record?.officeLocation ?? "",
@@ -97,7 +107,11 @@ export function ContactForm({
       onSave={(values) =>
         record ? updateContact(record.id, values) : createContact(values)
       }
-      onSaved={(saved) => router.push(`/contacts/${saved.ref}`)}
+      onSaved={(saved) =>
+        onSaved ? onSaved(saved) : router.push(`/contacts/${saved.ref}`)
+      }
+      onCancel={onCancel}
+      stickyActions={stickyActions}
       savedMessage={record ? "Contact saved" : "Contact added"}
       submitLabel={record ? "Save contact" : "Add contact"}
     >

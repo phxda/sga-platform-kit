@@ -26,7 +26,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { LogCommunicationSheet } from "@/components/communications/log-sheet";
+import { QuickActions } from "@/components/quick-actions/quick-actions";
 import { Avatar, initialsOf } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -36,6 +36,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Logo } from "@/components/ui/logo";
 import { Sheet } from "@/components/ui/sheet";
 import { cx } from "@/lib/cx";
+import type { QuickActionKey } from "@/lib/quick-actions";
 import { tabForPath, type TabKey } from "@/lib/nav";
 import { signOut } from "@/server/actions/auth";
 
@@ -76,20 +77,15 @@ export function AppShell({
   tabs,
   user,
   unreadNotifications,
-  canCreate,
-  canCreateInitiative = false,
-  canLogCommunication = false,
+  quickActions,
   children,
 }: {
   /** Only the tabs this member may open. */
   tabs: readonly ShellTab[];
   user: { name: string; role: string };
   unreadNotifications: number;
-  canCreate: boolean;
-  /** Senators, Committee Leads and Leadership (D2): offers "New initiative". */
-  canCreateInitiative?: boolean;
-  /** Everyone who can log records: offers "Log communication" in a side sheet. */
-  canLogCommunication?: boolean;
+  /** The +New actions this member's tier may use (`quickActionsFor`); none hides +New. */
+  quickActions: readonly QuickActionKey[];
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -99,10 +95,10 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
-  const [logOpen, setLogOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const chord = useRef<number | null>(null);
+  const canCreate = quickActions.length > 0;
 
   useEffect(() => {
     try {
@@ -125,7 +121,8 @@ export function AppShell({
     });
   }, []);
 
-  // Keyboard: Cmd/Ctrl+K search, N new, [ collapse, G then a letter for a tab.
+  // Keyboard: Cmd/Ctrl+K search, N new (then a letter, handled by the menu), [ collapse,
+  // G then a letter for a tab.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -470,43 +467,11 @@ export function AppShell({
         </ul>
       </Sheet>
 
-      <Sheet open={newOpen} onOpenChange={setNewOpen} title="New">
-        <ul className="mb-4 flex flex-col gap-1">
-          {canCreateInitiative && (
-            <li>
-              <MenuLink
-                href="/initiatives/new"
-                onNavigate={() => setNewOpen(false)}
-              >
-                New initiative
-              </MenuLink>
-            </li>
-          )}
-          {canLogCommunication && (
-            <li>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewOpen(false);
-                  setLogOpen(true);
-                }}
-                className="flex h-9 w-full items-center rounded-control px-3 text-left text-table hover:bg-surface-hover"
-              >
-                Log communication
-              </button>
-            </li>
-          )}
-        </ul>
-        <EmptyState title="More is on its way">
-          Follow-ups and decisions can be created here once their screens are
-          built.
-        </EmptyState>
-      </Sheet>
-
-      {canLogCommunication && (
-        <LogCommunicationSheet
-          open={logOpen}
-          onOpenChange={setLogOpen}
+      {canCreate && (
+        <QuickActions
+          actions={quickActions}
+          open={newOpen}
+          onOpenChange={setNewOpen}
           pathname={pathname}
         />
       )}

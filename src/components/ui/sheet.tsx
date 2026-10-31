@@ -18,16 +18,20 @@ export function Sheet({
   children,
   footer,
   draftState,
+  onCloseAutoFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description?: string;
+  description?: ReactNode;
   children: ReactNode;
   /** Buttons on the right of the footer: Cancel and the primary action. */
   footer?: ReactNode;
   /** Left of the footer, e.g. "Draft saved". */
   draftState?: ReactNode;
+  /** Runs first when the sheet closes; `preventDefault()` keeps focus where it is (the +New
+   * menu, when the chosen action's sheet is taking over). */
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   const body = useRef<HTMLDivElement>(null);
   const restoreFocus = useRestoreFocus(open);
@@ -36,7 +40,10 @@ export function Sheet({
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-scrim" />
         <RadixDialog.Content
-          onCloseAutoFocus={restoreFocus}
+          onCloseAutoFocus={(event) => {
+            onCloseAutoFocus?.(event);
+            if (!event.defaultPrevented) restoreFocus(event);
+          }}
           // Start in the first field rather than on Close, as a quick log expects.
           onOpenAutoFocus={(event) => {
             const first = body.current?.querySelector<HTMLElement>(

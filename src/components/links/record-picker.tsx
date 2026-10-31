@@ -25,12 +25,15 @@ export function RecordPicker({
   excluded,
   allowedTypes = RECORD_TYPES,
   pending = false,
+  pickLabel = "Link",
 }: {
   onPick: (record: LinkCandidate) => void;
   /** `type:id` keys that cannot be picked. */
   excluded: ReadonlySet<string>;
   allowedTypes?: readonly RecordType[];
   pending?: boolean;
+  /** The verb on each result's button ("Choose" when picking where a document goes). */
+  pickLabel?: string;
 }) {
   const uid = useId();
   const [type, setType] = useState<string>("all");
@@ -129,10 +132,10 @@ export function RecordPicker({
                 size="sm"
                 variant="secondary"
                 disabled={unavailable || pending}
-                aria-label={`${unavailable ? "Already linked" : "Link"} ${record.title}`}
+                aria-label={`${unavailable ? "Already linked" : pickLabel} ${record.title}`}
                 onClick={() => onPick(record)}
               >
-                {unavailable ? "Linked" : "Link"}
+                {unavailable ? "Linked" : pickLabel}
               </Button>
             </li>
           );

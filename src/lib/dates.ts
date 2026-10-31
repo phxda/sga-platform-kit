@@ -82,6 +82,12 @@ export function todayIso(now: Date = new Date()): string {
   }).format(now);
 }
 
+/** A calendar day `days` after `day` ("2026-10-30", 7 -> "2026-11-06"), across months and years. */
+export function addDaysIso(day: string, days: number): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
+}
+
 /** The time of day in Baltimore as "14:30" (24-hour), the form value of a time input. */
 export function timeHm(input: DateInput = new Date()): string {
   const date = input instanceof Date ? input : new Date(input);

@@ -6,6 +6,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { ToastProvider } from "@/components/ui/toast";
 import { TIER_LABELS, TIERS } from "@/lib/permissions";
 import { visibleTabs } from "@/lib/nav";
+import { quickActionsFor } from "@/lib/quick-actions";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentMember, getMyAccess } from "@/server/queries/members";
 
@@ -39,12 +40,7 @@ async function Shell({ children }: { children: ReactNode }) {
           role: top ? TIER_LABELS[top] : "",
         }}
         unreadNotifications={count ?? 0}
-        canCreateInitiative={access.capabilities.includes("create_initiative")}
-        canLogCommunication={access.capabilities.includes("log_records")}
-        canCreate={
-          access.capabilities.includes("create_initiative") ||
-          access.capabilities.includes("log_records")
-        }
+        quickActions={quickActionsFor(access)}
       >
         {children}
       </AppShell>
