@@ -232,8 +232,11 @@ type SheetProps = {
   pathname: string;
 };
 
-/** The chosen action's sheet. Keyed by opening, so each starts fresh and loads anew. */
-function ActionSheet({
+/**
+ * The chosen action's sheet. Keyed by opening, so each starts fresh and loads anew. Also
+ * the sheets My Work's quick-log bar and its "Post update" buttons open (task 6.3).
+ */
+export function ActionSheet({
   action,
   ...props
 }: SheetProps & { action: QuickActionKey }) {

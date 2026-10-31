@@ -23,3 +23,8 @@ export const setTaskStatusSchema = z.object({
   id: z.guid(),
   status: z.enum(["open", "done", "cancelled"]),
 });
+
+export const setTaskDueDateSchema = z.object({
+  id: z.guid(),
+  dueDate: isoDay,
+});

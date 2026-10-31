@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { fail, invalidInput, ok, type ActionResult } from "@/lib/action-result";
 import { toActionError } from "@/lib/db-errors";
-import { createTaskSchema, setTaskStatusSchema } from "@/lib/schemas/tasks";
+import {
+  createTaskSchema,
+  setTaskDueDateSchema,
+  setTaskStatusSchema,
+} from "@/lib/schemas/tasks";
 import type { TablesInsert } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,6 +47,25 @@ export async function setTaskStatus(
   const { data, error } = await supabase
     .from("tasks")
     .update({ status: parsed.data.status })
+    .eq("id", parsed.data.id)
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, error: toActionError(error) };
+  if (!data) return fail("forbidden", "You can't change that task.");
+  revalidatePath("/", "layout");
+  return ok({ id: data.id });
+}
+
+/** Change when a task is due (My Work edits it in place). RLS decides who may. */
+export async function setTaskDueDate(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  const parsed = setTaskDueDateSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({ due_date: parsed.data.dueDate })
     .eq("id", parsed.data.id)
     .select("id")
     .maybeSingle();

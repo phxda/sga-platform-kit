@@ -1,0 +1,29 @@
+// Small, pure facts for My Work (task 6.3). Client-safe: no server imports.
+
+export type AssignedRole = "lead" | "supporter" | "originator";
+
+export const ROLE_LABELS: Record<AssignedRole, string> = {
+  lead: "You lead",
+  supporter: "You support",
+  originator: "You started",
+};
+
+/**
+ * The line under the page title: what is overdue or waiting, or plainly that nothing is.
+ * The same numbers the sections below count.
+ */
+export function attentionSummary(counts: {
+  overdueFollowUps: number;
+  overdueUpdates: number;
+  updateRequests: number;
+}): string {
+  const parts = [
+    counts.overdueFollowUps > 0 &&
+      `${counts.overdueFollowUps} overdue ${counts.overdueFollowUps === 1 ? "follow-up" : "follow-ups"}`,
+    counts.overdueUpdates > 0 &&
+      `${counts.overdueUpdates} overdue ${counts.overdueUpdates === 1 ? "update" : "updates"}`,
+    counts.updateRequests > 0 &&
+      `${counts.updateRequests} update ${counts.updateRequests === 1 ? "request" : "requests"}`,
+  ].filter((p): p is string => p !== false);
+  return parts.length ? `Needs you: ${parts.join(", ")}.` : "Nothing overdue.";
+}

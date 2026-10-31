@@ -1,15 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import { InlineEdit } from "@/components/initiatives/inline-edit";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelHeading } from "@/components/ui/panel";
 import { RecordRef } from "@/components/ui/record-ref";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDateWeekday } from "@/lib/dates";
 import { partitionTasks } from "@/lib/tasks";
-import { setTaskStatus } from "@/server/actions/tasks";
+import { setTaskDueDate, setTaskStatus } from "@/server/actions/tasks";
 import type { TaskRow } from "@/server/queries/tasks";
 
 function TaskItem({
@@ -18,12 +20,15 @@ function TaskItem({
   showOwner,
   pending,
   onToggle,
+  dueEditable = false,
 }: {
   task: TaskRow;
   overdue: boolean;
   showOwner: boolean;
   pending: boolean;
   onToggle: (task: TaskRow) => void;
+  /** My Work: the due date changes in place (open tasks only). */
+  dueEditable?: boolean;
 }) {
   const done = task.status === "done";
   return (
@@ -53,9 +58,30 @@ function TaskItem({
       <div className="flex items-center gap-3">
         {overdue && <StatusBadge kind="attention" label="Overdue" size="sm" />}
         {done && <StatusBadge kind="done" label="Done" size="sm" />}
-        <span className="text-table text-ink-muted">
-          Due {formatDateWeekday(task.dueDate)}
-        </span>
+        {dueEditable && !done ? (
+          <InlineEdit
+            label={`due date of ${task.title}`}
+            canEdit
+            initial={task.dueDate}
+            block={false}
+            className="text-table text-ink-muted"
+            display={<span>Due {formatDateWeekday(task.dueDate)}</span>}
+            editor={({ value, set, error }) => (
+              <DatePicker
+                label="Due date"
+                value={value || null}
+                onValueChange={(next) => set(next ?? "")}
+                error={error("dueDate")}
+              />
+            )}
+            save={(dueDate) => setTaskDueDate({ id: task.id, dueDate })}
+            savedMessage={`${task.ref} due date saved`}
+          />
+        ) : (
+          <span className="text-table text-ink-muted">
+            Due {formatDateWeekday(task.dueDate)}
+          </span>
+        )}
         <Button
           size="sm"
           variant="quiet"
@@ -201,6 +227,72 @@ export function TaskListPanel({
           ))}
         </ul>
       )}
+    </Panel>
+  );
+}
+
+/**
+ * One panel of tasks under a heading of the caller's choosing (My Work's "Overdue
+ * follow-ups" and "Next actions"). Mark done / Reopen as in the lists above; `dueEditable`
+ * lets the due date be changed where it sits.
+ */
+export function TaskSection({
+  id,
+  title,
+  tasks,
+  today,
+  overdue = false,
+  emptyTitle,
+  emptyText,
+  dueEditable = false,
+  footer,
+}: {
+  id: string;
+  title: string;
+  tasks: TaskRow[];
+  today: string;
+  /** Mark every row as overdue (the list holds only overdue tasks). */
+  overdue?: boolean;
+  emptyTitle: string;
+  emptyText: string;
+  dueEditable?: boolean;
+  footer?: ReactNode;
+}) {
+  const { pending, error, toggle } = useTaskToggle();
+  return (
+    <Panel aria-labelledby={id}>
+      <PanelHeading
+        id={id}
+        aside={<span className="tabular-nums">{tasks.length}</span>}
+      >
+        {title}
+      </PanelHeading>
+      {error && (
+        <p
+          role="alert"
+          className="px-4 pt-3 text-table text-ink-danger sm:px-5"
+        >
+          {error}
+        </p>
+      )}
+      {tasks.length === 0 ? (
+        <EmptyState title={emptyTitle}>{emptyText}</EmptyState>
+      ) : (
+        <ul className="divide-y divide-line">
+          {tasks.map((t) => (
+            <TaskItem
+              key={t.id}
+              task={t}
+              overdue={overdue || (t.status === "open" && t.dueDate < today)}
+              showOwner={false}
+              pending={pending}
+              onToggle={toggle}
+              dueEditable={dueEditable}
+            />
+          ))}
+        </ul>
+      )}
+      {footer}
     </Panel>
   );
 }

@@ -40,6 +40,7 @@ const ROUTES = [
   "/reports",
   "/settings",
   "/settings/members",
+  "/api/search?q=warm-up",
   "/api/jobs/email",
   "/api/calendar/warm-up",
   "/api/jobs/reminders",
