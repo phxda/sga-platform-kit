@@ -113,6 +113,24 @@ union all select 'Average time to close (days, rounded up)', coalesce(ceil(avg(c
     return [name, Number(value)];
   });
 
+// The same cards and Needs attention groups through the metrics layer (task 6.1), for the
+// default period.
+const layer = psql(`
+select 'metrics layer: ' || m.key, m.value
+from public.metrics('{}', '{}', array[
+  'initiatives_total', 'initiatives_in_progress', 'initiatives_completed', 'roadblocks',
+  'overdue_updates', 'communications_active', 'communications_pending', 'followups_overdue',
+  'blockers_open', 'unowned', 'avg_days_to_close']) m
+order by m.key
+`)
+  .trim()
+  .split("\n")
+  .map((line) => {
+    const [name, value] = line.split("|");
+    return [name, Number(value)];
+  });
+metrics.push(...layer);
+
 for (const [name, value] of metrics) {
   console.log(`${value > 0 ? "ok  " : "FAIL"} ${name}: ${value}`);
   if (!(value > 0)) failures.push(`metric has no demo data: ${name}`);

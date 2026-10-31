@@ -2448,6 +2448,15 @@ export type Database = {
           url: string;
         }[];
       };
+      committee_report_metrics: {
+        Args: { p_committee: string; p_filters?: Json; p_now?: string };
+        Returns: {
+          group_key: string;
+          ids: string[];
+          key: string;
+          value: number;
+        }[];
+      };
       confirm_profile: {
         Args: { p_full_name: string; p_preferred_name: string };
         Returns: undefined;
@@ -2462,6 +2471,17 @@ export type Database = {
       custom_fields_match: {
         Args: { p_filter: Json; p_values: Json };
         Returns: boolean;
+      };
+      dashboard_cards: {
+        Args: { p_custom?: Json; p_filters?: Json; p_now?: string };
+        Returns: {
+          ids: string[];
+          key: string;
+          previous_from: string;
+          previous_to: string;
+          previous_value: number;
+          value: number;
+        }[];
       };
       default_period: {
         Args: Record<PropertyKey, never>;
@@ -2537,6 +2557,32 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      filter_tasks: {
+        Args: { p_extra?: Json; p_filters?: Json };
+        Returns: {
+          closed_at: string | null;
+          closed_by: string | null;
+          communication_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          details: string | null;
+          due_date: string;
+          id: string;
+          initiative_id: string | null;
+          owner_id: string;
+          ref: string;
+          status: Database["public"]["Enums"]["task_status"];
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "tasks";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       invite_member: {
         Args: {
           p_email: string;
@@ -2575,6 +2621,20 @@ export type Database = {
         };
         Returns: string[];
       };
+      metrics: {
+        Args: {
+          p_custom?: Json;
+          p_filters?: Json;
+          p_keys?: string[];
+          p_now?: string;
+        };
+        Returns: {
+          group_key: string;
+          ids: string[];
+          key: string;
+          value: number;
+        }[];
+      };
       my_access: { Args: Record<PropertyKey, never>; Returns: Json };
       outreach_brief: {
         Args: { p_contact_id?: string; p_department_id?: string };
@@ -2587,6 +2647,13 @@ export type Database = {
           ref: string;
           task_id: string;
           update_id: string;
+        }[];
+      };
+      previous_period: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          period_from: string;
+          period_to: string;
         }[];
       };
       public_branding: { Args: Record<PropertyKey, never>; Returns: string };
@@ -2637,6 +2704,15 @@ export type Database = {
           subtitle: string;
           title: string;
           url: string;
+        }[];
+      };
+      senator_report_metrics: {
+        Args: { p_filters?: Json; p_member: string; p_now?: string };
+        Returns: {
+          group_key: string;
+          ids: string[];
+          key: string;
+          value: number;
         }[];
       };
       set_config_list_default: {
