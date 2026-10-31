@@ -33,7 +33,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 3.13 | Related-record suggestions | build-sonnet-medium | done | df8a11d | outreach.spec 500ms median failed once (1.7s) in a full run, passes 16/16 alone: watch |
 | 3.R | Phase 3 review | phase-reviewer | done | bac6548 | 0 must-fix; should-fix batch + initiative-views locator fix applied. Nice-to-have left: outreach.spec median-of-5; members-manager own date format + plain-text invitation status (1.4); timeline newest-first vs SPEC chronological. Load-sensitive e2e (fail occasionally when host load >12): outreach.spec 500ms, people.spec crawl, invitations resend/deactivate and custom-fields add-field (5s server-action notice) |
 | 4.1 | +New quick actions | build-opus-high | done | 493895d | outreach.spec 500ms median hit 628ms in a loaded full run (60-200ms alone): measure against a production build in 10.4 |
-| 4.2 | Global search and command palette | build-sonnet-high | todo | | |
+| 4.2 | Global search and command palette | build-sonnet-high | done | f56efc0 | Notebook entries are never searched (per ARCHITECTURE.md). For 10.2: /sign-in sometimes renders the deactivated-account error as two role=alert elements (seen 3x in invitations.spec:307), likely a real duplicate-announcement bug. e2e/timelines.spec depends on demo ref offsets and dates: fragile if reseeded another day |
 | 5.1 | Notifications | build-sonnet-medium | todo | | |
 | 5.2 | Reminders and escalation | build-sonnet-high | todo | | |
 | 5.3 | Request an update | build-haiku-medium | todo | | |
@@ -116,3 +116,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-10-30 · 3.R · done (bac6548), verify passes; e2e 1 clean full run (86) + 1 run with 2 load-related failures (outreach, people); tagged phase-3-done
 2026-10-30 · 4.1 · dispatched to build-opus-high
 2026-10-31 · 4.1 · done, verify passes; e2e 92 pass twice for builder, one loaded run of mine failed only on known outreach timing spec (493895d)
+2026-10-31 · 4.2 · dispatched to build-sonnet-high
+2026-10-31 · 4.2 · done, verify passes; builder e2e 101 twice; my run: 1 failure (invitations deactivated duplicate alert, known) (f56efc0)
