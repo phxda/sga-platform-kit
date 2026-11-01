@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CommunicationTable } from "@/components/communications/communication-table";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { LogCommunicationButton } from "@/components/communications/log-button";
 import { SearchBox } from "@/components/communications/search-box";
 import { FilterBar } from "@/components/filters/filter-bar";
@@ -94,6 +95,7 @@ async function Content({
           Communications
         </h1>
         <div className="flex flex-wrap gap-2">
+          <ExportLink href={csvHref("communications", query)} />
           <Link href="/decisions" className={buttonClass("secondary")}>
             Decisions
           </Link>

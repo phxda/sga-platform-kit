@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { MetricBanner } from "@/components/filters/metric-banner";
 import { InitiativeKanban } from "@/components/initiatives/initiative-kanban";
@@ -153,6 +154,7 @@ async function Content({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-title font-extrabold">Initiatives</h1>
         <div className="flex flex-wrap gap-2">
+          <ExportLink href={csvHref("initiatives", query)} />
           <Link href="/decisions" className={buttonClass("secondary")}>
             Decisions
           </Link>

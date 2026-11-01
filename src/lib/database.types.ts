@@ -2874,6 +2874,10 @@ export type Database = {
         Returns: undefined;
       };
       sign_in_check: { Args: { p_email: string }; Returns: string };
+      term_export_gate: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       update_initiative: {
         Args: { p: Json };
         Returns: {

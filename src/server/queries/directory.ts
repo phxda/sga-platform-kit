@@ -1,17 +1,11 @@
 import "server-only";
 import { cache } from "react";
 import { valuesOf, type CustomFieldValues } from "@/lib/custom-fields/types";
+import type { DirectoryFilters } from "@/lib/directory-filters";
 import type { DepartmentKind } from "@/lib/schemas/directory";
 import { createClient } from "@/lib/supabase/server";
 
-export type DirectoryFilters = {
-  view: "people" | "organizations";
-  q: string;
-  kind: DepartmentKind | "";
-  departmentId: string;
-  subject: string;
-  archived: boolean;
-};
+export type { DirectoryFilters };
 
 /** Strips characters that would break a PostgREST filter expression. */
 export function safeSearch(q: string): string {

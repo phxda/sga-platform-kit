@@ -12,6 +12,7 @@ import { PeriodPicker } from "@/components/my-work/period-picker";
 import { PostUpdateButton } from "@/components/my-work/post-update-button";
 import { QuickLogBar } from "@/components/my-work/quick-log-bar";
 import { RecentCommunications } from "@/components/my-work/recent-communications";
+import { ExportLink } from "@/components/exports/export-link";
 import { SenatorReport } from "@/components/reports/senator-report";
 import { AddNextAction } from "@/components/tasks/add-next-action";
 import { TaskSection } from "@/components/tasks/task-lists";
@@ -87,12 +88,34 @@ async function Report({
   ]);
   void access;
   const links = periodFilters(filters, period);
+  const exportQs = new URLSearchParams({
+    report: "senator",
+    subject: memberId,
+    from: period.from,
+    to: period.to,
+  }).toString();
   return (
     <SenatorReport
       metrics={metrics}
       initiatives={initiatives}
       period={period}
-      picker={<PeriodPicker query={queryOf(params)} period={period} />}
+      picker={
+        <div className="flex flex-wrap items-center gap-2">
+          <PeriodPicker query={queryOf(params)} period={period} />
+          <ExportLink
+            href={`/api/export/csv/report?${exportQs}`}
+            size="sm"
+            data-testid="export-csv"
+          />
+          <ExportLink
+            href={`/api/export/pdf/report?${exportQs}`}
+            size="sm"
+            data-testid="export-pdf"
+          >
+            Download PDF
+          </ExportLink>
+        </div>
+      }
       linkFor={(key, group) =>
         recordsHref({ report: "senator", key, group, subject: memberId }, links)
       }

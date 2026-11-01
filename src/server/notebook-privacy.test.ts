@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { TERM_TABLES } from "@/server/exports/term";
 
 // Personal notebook entries are owner-only by every route: tables, search and exports
 // (ARCHITECTURE.md 5 and 13). Row security is tested in pgTAP; this guards the application
@@ -74,5 +75,17 @@ describe("notebook privacy (application side)", () => {
     // The only list that is not filtered by owner asks for shared entries explicitly.
     expect(queries).toMatch(/\.eq\("visibility", "shared"\)/);
     expect(queries).toMatch(/\.eq\("owner_id", memberId\)/);
+  });
+
+  it("the exports are checked: the folder exists and the term allow-list has no notebook table", () => {
+    const exportFiles = sources.filter(({ path }) =>
+      path.startsWith("server/exports/"),
+    );
+    expect(exportFiles.length).toBeGreaterThan(5);
+    expect(TERM_TABLES.map((t) => t.table).join(" ")).not.toMatch(/notebook/i);
+    // Every route under api/export is covered by the scan above.
+    expect(
+      sources.filter(({ path }) => path.startsWith("app/api/export/")).length,
+    ).toBeGreaterThan(4);
   });
 });

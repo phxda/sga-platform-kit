@@ -34,7 +34,17 @@ import type { FilterBarOptions } from "@/components/filters/filter-bar";
 import type { PreviewResult } from "@/lib/report-preview";
 import { previewReport } from "@/server/actions/report-builder";
 import { BuilderControls } from "./controls";
+import { ExportLink } from "@/components/exports/export-link";
 import { ReportPreview, type StatusMaps } from "./preview";
+
+/** The export URL's query for the definition on screen (saved or not). */
+function customExportQuery(definition: unknown, name: string): string {
+  return new URLSearchParams({
+    report: "custom",
+    definition: JSON.stringify(definition),
+    name,
+  }).toString();
+}
 import { SavedReportActions, type OpenReport } from "./saved-actions";
 
 /** How long the builder waits after the last change before it asks for a preview. */
@@ -191,6 +201,23 @@ export function ReportBuilder(props: BuilderProps) {
         >
           {props.notice}
         </p>
+      )}
+
+      {validation.success && (
+        <div className="flex flex-wrap gap-2 print:hidden">
+          <ExportLink
+            href={`/api/export/csv/report?${customExportQuery(validation.data, title)}`}
+            data-testid="export-csv"
+          >
+            Export CSV
+          </ExportLink>
+          <ExportLink
+            href={`/api/export/pdf/report?${customExportQuery(validation.data, title)}`}
+            data-testid="export-pdf"
+          >
+            Download PDF
+          </ExportLink>
+        </div>
       )}
 
       <div className="flex flex-col gap-3 print:hidden">

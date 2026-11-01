@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import {
   ContactsTable,
   DepartmentsTable,
@@ -13,17 +14,16 @@ import { Panel } from "@/components/ui/panel";
 import { cx } from "@/lib/cx";
 import { memberNames } from "@/lib/custom-fields/engine";
 import { can } from "@/lib/permissions";
+import { parseDirectoryFilters } from "@/lib/directory-filters";
 import {
   DEPARTMENT_KIND_LABELS,
   DEPARTMENT_KINDS,
-  type DepartmentKind,
 } from "@/lib/schemas/directory";
 import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import {
   getDirectoryOptions,
   listContacts,
   listDepartments,
-  type DirectoryFilters,
 } from "@/server/queries/directory";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 
@@ -32,22 +32,16 @@ export const metadata: Metadata = {
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-const one = (v: string | string[] | undefined) =>
-  (Array.isArray(v) ? v[0] : v) ?? "";
 
-function parseFilters(params: SearchParams): DirectoryFilters {
-  const kind = one(params.kind);
-  const dep = one(params.department);
-  return {
-    view: one(params.view) === "organizations" ? "organizations" : "people",
-    q: one(params.q).slice(0, 120),
-    kind: (DEPARTMENT_KINDS as readonly string[]).includes(kind)
-      ? (kind as DepartmentKind)
-      : "",
-    departmentId: /^[0-9a-f-]{36}$/i.test(dep) ? dep : "",
-    subject: one(params.subject).slice(0, 80),
-    archived: one(params.archived) === "1",
-  };
+/** The page's filters as the export's query string. */
+function exportQuery(f: ReturnType<typeof parseDirectoryFilters>): string {
+  const query = new URLSearchParams();
+  if (f.q) query.set("q", f.q);
+  if (f.kind) query.set("kind", f.kind);
+  if (f.departmentId) query.set("department", f.departmentId);
+  if (f.subject) query.set("subject", f.subject);
+  if (f.archived) query.set("archived", "1");
+  return query.toString();
 }
 
 const selectClass = cx(inputClass, "h-10 w-auto min-w-40");
@@ -58,7 +52,7 @@ async function Directory({
   searchParams: Promise<SearchParams>;
 }) {
   await connection();
-  const f = parseFilters(await searchParams);
+  const f = parseDirectoryFilters(await searchParams);
   const people = f.view === "people";
   const [access, options, members, defs] = await Promise.all([
     getMyAccess(),
@@ -72,7 +66,7 @@ async function Directory({
   const departments = people ? [] : await listDepartments(f);
   const filtered = Boolean(f.q || f.kind || f.departmentId || f.subject);
 
-  const tab = (view: DirectoryFilters["view"], label: string) => (
+  const tab = (view: "people" | "organizations", label: string) => (
     <Link
       href={view === "people" ? "/contacts" : "/contacts?view=organizations"}
       aria-current={f.view === view ? "page" : undefined}
@@ -93,16 +87,24 @@ async function Directory({
         <h1 className="font-display text-title font-extrabold">
           Contacts and Departments
         </h1>
-        {canAdd && (
-          <div className="flex gap-2">
-            <Link href="/contacts/new" className={buttonClass("primary")}>
-              Add contact
-            </Link>
-            <Link href="/departments/new" className={buttonClass("secondary")}>
-              Add department
-            </Link>
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <ExportLink
+            href={csvHref(people ? "contacts" : "departments", exportQuery(f))}
+          />
+          {canAdd && (
+            <>
+              <Link href="/contacts/new" className={buttonClass("primary")}>
+                Add contact
+              </Link>
+              <Link
+                href="/departments/new"
+                className={buttonClass("secondary")}
+              >
+                Add department
+              </Link>
+            </>
+          )}
+        </div>
       </div>
 
       <nav aria-label="Directory view" className="mt-4 flex gap-1">

@@ -12,6 +12,8 @@ const PUBLIC_PREFIXES = [
   "/api/jobs",
   "/api/calendar",
 ];
+// /api/export/* (CSV, PDF, the end-of-term ZIP) is deliberately not public: it needs a
+// signed-in, active member, and each handler reads under that member's session.
 // Developer-only pages. They are open only when APP_ENV is "local"; the pages and the
 // sign-in shortcut also refuse to run elsewhere.
 const LOCAL_ONLY_PREFIXES = ["/prototypes", "/dev"];

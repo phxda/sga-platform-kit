@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ExportLink } from "@/components/exports/export-link";
 import { Activity, type UpdateEntry } from "@/components/initiatives/activity";
 import { AbandonButton } from "@/components/initiatives/abandon-button";
 import { Blockers } from "@/components/initiatives/blockers";
@@ -268,39 +269,47 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
             </p>
           )}
         </div>
-        {(canEdit || canLink || canRequest || (mayAbandon && !closed)) && (
-          <div className="flex flex-wrap gap-2 lg:shrink-0 lg:pt-7">
-            {canLink && (
-              <LogCommunicationButton
-                variant="secondary"
-                label="Log communication"
-              />
-            )}
-            {canRequest && !myRequestPending && (
-              <RequestUpdateButton
-                initiativeId={record.id}
-                initiativeRef={record.ref}
-                title={record.title}
-              />
-            )}
-            {canEdit && (
-              <Link
-                href={`/initiatives/${record.ref}/edit`}
-                className={buttonClass("secondary")}
-              >
-                Edit all fields
-              </Link>
-            )}
-            {mayAbandon && !closed && (
-              <AbandonButton
-                initiativeId={record.id}
-                initiativeRef={record.ref}
-                title={record.title}
-                outcomes={options.outcomes}
-              />
-            )}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2 lg:shrink-0 lg:pt-7">
+          <ExportLink
+            href={`/api/export/pdf/initiative/${record.ref}`}
+            data-testid="export-pdf"
+          >
+            Download PDF
+          </ExportLink>
+          {(canEdit || canLink || canRequest || (mayAbandon && !closed)) && (
+            <>
+              {canLink && (
+                <LogCommunicationButton
+                  variant="secondary"
+                  label="Log communication"
+                />
+              )}
+              {canRequest && !myRequestPending && (
+                <RequestUpdateButton
+                  initiativeId={record.id}
+                  initiativeRef={record.ref}
+                  title={record.title}
+                />
+              )}
+              {canEdit && (
+                <Link
+                  href={`/initiatives/${record.ref}/edit`}
+                  className={buttonClass("secondary")}
+                >
+                  Edit all fields
+                </Link>
+              )}
+              {mayAbandon && !closed && (
+                <AbandonButton
+                  initiativeId={record.id}
+                  initiativeRef={record.ref}
+                  title={record.title}
+                  outcomes={options.outcomes}
+                />
+              )}
+            </>
+          )}
+        </div>
       </header>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_22rem]">

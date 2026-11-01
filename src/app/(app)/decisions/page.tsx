@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { DecisionTable } from "@/components/decisions/decision-table";
 import { buttonClass } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field-styles";
@@ -30,11 +31,16 @@ async function Decisions({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-title font-extrabold">Decisions</h1>
-        {can(access, "log_records") && (
-          <Link href="/decisions/new" className={buttonClass("primary")}>
-            Record decision
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <ExportLink
+            href={csvHref("decisions", q ? `q=${encodeURIComponent(q)}` : "")}
+          />
+          {can(access, "log_records") && (
+            <Link href="/decisions/new" className={buttonClass("primary")}>
+              Record decision
+            </Link>
+          )}
+        </div>
       </div>
       <p className="mt-1 max-w-[68ch] text-ink-muted">
         What SGA decided, when and by whom, linked to the initiatives,

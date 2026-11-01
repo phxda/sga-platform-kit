@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ExportLink } from "@/components/exports/export-link";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { CommitteeReport } from "@/components/reports/committee-report";
 import {
@@ -186,6 +187,8 @@ async function Reports({
   const type = parseReportType(params.report);
   const filters = parseFilters(params);
   const query = queryOf(params);
+  const exportQuery = new URLSearchParams(query);
+  exportQuery.set("report", type);
   const rawSubject = Array.isArray(params.subject)
     ? params.subject[0]
     : params.subject;
@@ -223,7 +226,19 @@ async function Reports({
           <h1 className="font-display text-title font-extrabold tracking-[-0.015em] text-ink">
             Reports and Analytics
           </h1>
-          <PrintButton />
+          <div className="flex flex-wrap gap-2">
+            <ExportLink
+              href={`/api/export/csv/report?${exportQuery}`}
+              data-testid="export-csv"
+            />
+            <ExportLink
+              href={`/api/export/pdf/report?${exportQuery}`}
+              data-testid="export-pdf"
+            >
+              Download PDF
+            </ExportLink>
+            <PrintButton />
+          </div>
         </div>
         <ReportTabs current={type} query={query} />
         <div className="flex flex-col gap-3 print:hidden">
