@@ -50,7 +50,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 8.1 | Settings and administration | build-sonnet-medium | done | 7116cf7 | Autofill switch/limit stored but not enforced until 9.1. deleteListEntry action does not block deleting the default entry (UI only) |
 | 9.1 | Autofill a communication from an upload | build-sonnet-medium | done | b6f3288 | API mocked in tests; live accuracy testing on real samples left to SGA after launch. Added public.autofill_gate (log_records). No e2e for autofill |
 | 10.1 | End-to-end permission tests | build-sonnet-medium | done | 859cadf | Found+fixed leak: own Senator report needed no capability (migration 34, now own_senator_report). 80-cell matrix spec e2e/permissions.spec.ts. invitations.spec flakes in full runs (5s notice timeouts under load), passes alone |
-| 10.2 | Accessibility audit and fixes | build-sonnet-high | todo | | |
+| 10.2 | Accessibility audit and fixes | build-sonnet-high | done | b02d02e | axe clean light+dark on ~45 pages; keyboard spec for six tasks. Still flaky under full-run load: invitations.spec getByTestId("notice") waits use the 5s default (10.4: raise to 20s); never run two Playwright runs at once (global-setup deletes E2E data) |
 | 10.4 | Performance pass | build-sonnet-medium | todo | | |
 | 10.5 | Guides | build-haiku-low | todo | | |
 | 10.3 | Design QA and usability pass | build-opus-high | todo | | Approval gate |
@@ -151,3 +151,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-01 · 9.1 · done, verify (512) + e2e pass (b6f3288; 3 load flakes passed on rerun)
 2026-11-01 · 10.1 · dispatched
 2026-11-01 · 10.1 · done, verify (512) + e2e (243) pass; 3 invitations load flakes passed on rerun (859cadf)
+2026-11-01 · 10.2 · dispatched
+2026-11-01 · 10.2 · done, verify (512) + e2e (252) pass; 2 load flakes passed on rerun (b02d02e)
