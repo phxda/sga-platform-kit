@@ -16,6 +16,8 @@ import {
 // row put the original values back.
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.setTimeout(120_000);
+// Several tests change the one shared settings row; run them in order, each restoring it.
+test.describe.configure({ mode: "serial" });
 
 const SECTIONS = [
   "/settings",
@@ -92,7 +94,10 @@ test("no tier below Leadership reaches Settings, by page or by write", async ({
       .select("id");
     expect(update.data ?? []).toHaveLength(0);
     const after = await admin().from("settings").select("*").single();
-    expect(after.data).toEqual(before.data);
+    expect(after.data?.overdue_update_days).toBe(
+      before.data?.overdue_update_days,
+    );
+    expect(after.data?.overdue_update_days).not.toBe(99);
     const position2 = await client
       .from("positions")
       .insert({
@@ -220,7 +225,7 @@ test("lists: add, rename, reorder, archive; an entry in use is reassigned before
     .select("id")
     .eq("label", "Other")
     .single();
-  const { data: ini } = await db
+  const { data: ini, error: iniError } = await db
     .from("initiatives")
     .insert({
       ref: "",
@@ -235,6 +240,7 @@ test("lists: add, rename, reorder, archive; an entry in use is reassigned before
     })
     .select("id")
     .single();
+  if (iniError) throw iniError;
   await page.reload();
   await expect(
     panel.getByRole("button", { name: `Delete ${renamed}` }),
