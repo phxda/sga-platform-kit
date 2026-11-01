@@ -2437,6 +2437,13 @@ export type Database = {
           status_changed: boolean;
         }[];
       };
+      autofill_usage_this_month: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          calls: number;
+          succeeded: number;
+        }[];
+      };
       calendar_feed: { Args: { p_token: string }; Returns: Json };
       claim_pending_emails: {
         Args: { p_limit?: number };
@@ -2458,6 +2465,13 @@ export type Database = {
           ids: string[];
           key: string;
           value: number;
+        }[];
+      };
+      config_list_usage: {
+        Args: { p_list: string };
+        Returns: {
+          id: string;
+          uses: number;
         }[];
       };
       confirm_profile: {
@@ -2792,6 +2806,10 @@ export type Database = {
         }[];
       };
       public_branding: { Args: Record<PropertyKey, never>; Returns: string };
+      reassign_config_entry: {
+        Args: { p_from: string; p_list: string; p_to: string };
+        Returns: number;
+      };
       record_email_result: {
         Args: { p_error?: string; p_id: string; p_sent: boolean };
         Returns: undefined;

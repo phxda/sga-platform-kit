@@ -17,6 +17,7 @@
 //             requests, blockers and history
 //   documents and decisions whose titles start with "E2E ", with their links, and every
 //             file in the documents bucket under those documents or uploaded by a test member
+//   list entries (statuses, channels, outcomes) and autofill_calls rows made by the Settings spec
 //   custom field definitions whose labels start with "E2E ", and their values on records
 import { execFileSync } from "node:child_process";
 import { admin } from "./supabase";
@@ -95,6 +96,10 @@ create temp table e2e_tasks on commit drop as
 delete from public.audit_log where table_name = 'tasks' and row_id in (select id from e2e_tasks);
 delete from public.tasks where id in (select id from e2e_tasks);
 delete from public.committees where name like 'E2E %';
+delete from public.autofill_calls where model like 'e2e-%';
+delete from public.initiative_statuses where label like 'E2E %';
+delete from public.communication_channels where label like 'E2E %';
+delete from public.outcomes where label like 'E2E %';
 create temp table e2e_contacts on commit drop as
   select id from public.contacts where full_name like 'E2E %';
 create temp table e2e_departments on commit drop as

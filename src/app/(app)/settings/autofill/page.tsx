@@ -1,0 +1,47 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { PageLoading } from "@/components/auth/auth-shell";
+import { AutofillForm } from "@/components/settings/autofill-form";
+import {
+  effectiveAutofillLimit,
+  getAutofillUsage,
+  getSettings,
+} from "@/server/queries/settings";
+
+export const metadata: Metadata = { title: "Autofill · SGA Platform" };
+
+async function Content() {
+  await connection();
+  const [settings, usage] = await Promise.all([
+    getSettings(),
+    getAutofillUsage(),
+  ]);
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="font-display text-title font-extrabold">Autofill</h1>
+      <p className="max-w-[68ch] text-table text-ink-muted">
+        Reads a screenshot or PDF and suggests the fields of a communication or
+        initiative. Each upload is one call to the AI service; at SGA&apos;s
+        expected volume that costs well under a dollar a month.
+      </p>
+      <AutofillForm
+        enabled={settings.autofill_enabled}
+        monthlyLimit={settings.autofill_monthly_limit}
+        effectiveLimit={effectiveAutofillLimit(settings.autofill_monthly_limit)}
+        calls={usage.calls}
+      />
+    </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <Content />
+    </Suspense>
+  );
+}
+
+// Behind a request-time access check (the layout), so there is nothing to validate as instant.
+export const instant = false;

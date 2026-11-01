@@ -5,6 +5,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageLoading } from "@/components/auth/auth-shell";
 import { MembersManager } from "@/components/members/members-manager";
+import { MemberAssignments } from "@/components/settings/member-assignments";
+import { listAssignments, listPositions } from "@/server/queries/settings";
 import {
   getInviteOptions,
   getMyAccess,
@@ -14,7 +16,6 @@ import {
 
 export const metadata: Metadata = { title: "Members · SGA Platform" };
 
-// The full Settings area arrives in task 8.1; this is the invitation and account slice.
 async function MembersSettingsPageContent() {
   await connection();
   const access = await getMyAccess();
@@ -22,11 +23,14 @@ async function MembersSettingsPageContent() {
 
   // The Settings layout already refused anyone without "administer".
 
-  const [options, invitations, members] = await Promise.all([
-    getInviteOptions(),
-    listInvitations(),
-    listMembers(),
-  ]);
+  const [options, invitations, members, assignments, allPositions] =
+    await Promise.all([
+      getInviteOptions(),
+      listInvitations(),
+      listMembers(),
+      listAssignments(),
+      listPositions(),
+    ]);
 
   return (
     <div className="flex max-w-4xl flex-col gap-8">
@@ -41,6 +45,12 @@ async function MembersSettingsPageContent() {
         invitations={invitations}
         members={members}
         currentMemberId={access.memberId}
+      />
+      <MemberAssignments
+        members={members}
+        assignments={assignments}
+        positions={allPositions.filter((p) => !p.is_archived)}
+        committees={options.committees}
       />
     </div>
   );

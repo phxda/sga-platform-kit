@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { TIER_LABELS, TIERS } from "@/lib/permissions";
 import { visibleTabs } from "@/lib/nav";
 import { quickActionsFor } from "@/lib/quick-actions";
+import { getLogoSrc } from "@/server/queries/settings";
 import { getCurrentMember, getMyAccess } from "@/server/queries/members";
 import { getMyNotifications } from "@/server/queries/notifications";
 
@@ -18,6 +19,7 @@ async function Shell({ children }: { children: ReactNode }) {
 
   const access = await getMyAccess();
   const notifications = await getMyNotifications();
+  const logoSrc = await getLogoSrc();
 
   // The highest tier is the member's role line in the account menu.
   const top = [...TIERS].reverse().find((tier) => access.tiers.includes(tier));
@@ -39,6 +41,7 @@ async function Shell({ children }: { children: ReactNode }) {
         unreadNotifications={notifications.unread}
         notifications={notifications.items}
         quickActions={quickActionsFor(access)}
+        logoSrc={logoSrc}
       >
         {children}
       </AppShell>

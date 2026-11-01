@@ -81,6 +81,7 @@ export function AppShell({
   unreadNotifications,
   notifications,
   quickActions,
+  logoSrc = null,
   children,
 }: {
   /** Only the tabs this member may open. */
@@ -90,6 +91,8 @@ export function AppShell({
   notifications: BellNotification[];
   /** The +New actions this member's tier may use (`quickActionsFor`); none hides +New. */
   quickActions: readonly QuickActionKey[];
+  /** Public URL of the uploaded logo; null shows the placeholder (D8). */
+  logoSrc?: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -196,7 +199,7 @@ export function AppShell({
         )}
       >
         <div className="flex h-(--sga-topbar-height) items-center gap-3 px-3.5 lg:px-4">
-          <Logo tone="sidebar" size={36} />
+          <Logo src={logoSrc} tone="sidebar" size={36} />
           {!collapsed && (
             <span className="hidden font-display text-table leading-tight font-semibold lg:block">
               Johns Hopkins
@@ -270,7 +273,7 @@ export function AppShell({
           className="sticky top-0 z-20 flex h-(--sga-topbar-height) items-center gap-2 border-b border-line bg-canvas px-4 sm:gap-3 md:px-6"
         >
           <span className="md:hidden">
-            <Logo size={30} />
+            <Logo src={logoSrc} size={30} />
           </span>
 
           <button
