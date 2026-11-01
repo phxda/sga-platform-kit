@@ -47,7 +47,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 7.2 | Custom report builder | build-opus-high | done | 8d002b5 | 7.3 should reuse runReport and private.report_compile. Phone layout: preview sits below Build panel |
 | 7.3 | Exports and transition package | build-sonnet-medium | done | 716d7bf | CSV, PDF, initiative PDF, term ZIP + scripts/import-term-export.mjs; see docs/exports.md. Full e2e flaked under host load (other specs); passed on rerun |
 | 7.R | Phase 7 review | phase-reviewer | done | 4e61608 | Must-fix fixed (Organization report export gated; committee report export). Should-fix fixed (members/committees CSV, filtered follow-ups). Nice: unprotectCell drops a genuine leading apostrophe on re-import; custom report export sends definition in GET URL; term gate reuses administer. Untested: metric= filter on follow-ups export |
-| 8.1 | Settings and administration | build-sonnet-medium | todo | | |
+| 8.1 | Settings and administration | build-sonnet-medium | done | 7116cf7 | Autofill switch/limit stored but not enforced until 9.1. deleteListEntry action does not block deleting the default entry (UI only) |
 | 9.1 | Autofill a communication from an upload | build-sonnet-medium | todo | | |
 | 10.1 | End-to-end permission tests | build-sonnet-medium | todo | | |
 | 10.2 | Accessibility audit and fixes | build-sonnet-high | todo | | |
@@ -145,3 +145,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-01 · 7.3 · done, verify (497) + e2e (154 incl. perf) pass (716d7bf)
 2026-11-01 · 7.R · dispatched to phase-reviewer
 2026-11-01 · 7.R · done, fixes verified (4e61608), tagged phase-7-done
+2026-11-01 · 8.1 · dispatched to build-sonnet-medium
+2026-11-01 · 8.1 · done, verify (497) + e2e (164 + 8 perf) pass (7116cf7)
