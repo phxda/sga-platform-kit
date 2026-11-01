@@ -22,6 +22,8 @@ import {
   getCommunicationOptions,
   type CommunicationOptions,
 } from "@/server/queries/communications";
+import { autofillOffered } from "@/server/autofill/run";
+import { getAutofillGate, hasAutofillKey } from "@/server/queries/autofill";
 import { searchLinkable } from "@/server/queries/links";
 import { getMyAccess } from "@/server/queries/members";
 import type { CustomFieldDef } from "@/lib/custom-fields/types";
@@ -112,6 +114,8 @@ export type LogFormData = {
   defs: CustomFieldDef[];
   meId: string | null;
   canLog: boolean;
+  /** Autofill is on in Settings and a key is set: show "Fill from screenshot or PDF". */
+  autofill: boolean;
   /** Set from the page the form was opened on. */
   prelink: {
     contactId: string | null;
@@ -139,9 +143,10 @@ export async function loadLogFormData(
       "forbidden",
       "You don't have permission to log communications.",
     );
-  const [options, defs] = await Promise.all([
+  const [options, defs, gate] = await Promise.all([
     getCommunicationOptions(),
     getCustomFieldDefs("communication"),
+    getAutofillGate(),
   ]);
   const prelink: LogFormData["prelink"] = { contactId: null, links: [] };
   const parsed = typeof pathname === "string" ? recordFromPath(pathname) : null;
@@ -173,6 +178,7 @@ export async function loadLogFormData(
     defs,
     meId: access.memberId,
     canLog: true,
+    autofill: autofillOffered(gate, hasAutofillKey()),
     prelink,
   });
 }

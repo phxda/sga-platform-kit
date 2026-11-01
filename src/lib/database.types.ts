@@ -2437,6 +2437,14 @@ export type Database = {
           status_changed: boolean;
         }[];
       };
+      autofill_gate: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          calls: number;
+          enabled: boolean;
+          monthly_limit: number;
+        }[];
+      };
       autofill_usage_this_month: {
         Args: Record<PropertyKey, never>;
         Returns: {

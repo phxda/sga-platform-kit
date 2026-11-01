@@ -2,6 +2,7 @@
 
 import { Cross2Icon, Link2Icon, PlusIcon } from "@radix-ui/react-icons";
 import { useEffect, useMemo, useState } from "react";
+import { AutofillUpload } from "./autofill-upload";
 import { OutreachPanelLoader } from "./outreach-panel";
 import { RelatedSuggestionsLoader } from "./related-suggestions";
 import { CustomFieldInputs } from "@/components/custom-fields/custom-field-input";
@@ -404,6 +405,22 @@ export function CommunicationLogForm({
               </div>
             )}
 
+            {data.autofill && (
+              <AutofillUpload
+                onSuggestion={(s) => {
+                  // Only what the file showed; blanks leave the form alone.
+                  if (s.contactId) form.setValue("contactId", s.contactId);
+                  if (s.channelId) form.setValue("channelId", s.channelId);
+                  if (s.subject) form.setValue("subject", s.subject);
+                  if (s.summary) form.setValue("summary", s.summary);
+                  if (s.occurredOn) {
+                    form.setValue("occurredOn", s.occurredOn);
+                    form.setValue("occurredTime", s.occurredTime || now);
+                    setChangingWhen(true);
+                  }
+                }}
+              />
+            )}
             <Combobox
               id="comm-contact"
               label={
