@@ -49,7 +49,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 7.R | Phase 7 review | phase-reviewer | done | 4e61608 | Must-fix fixed (Organization report export gated; committee report export). Should-fix fixed (members/committees CSV, filtered follow-ups). Nice: unprotectCell drops a genuine leading apostrophe on re-import; custom report export sends definition in GET URL; term gate reuses administer. Untested: metric= filter on follow-ups export |
 | 8.1 | Settings and administration | build-sonnet-medium | done | 7116cf7 | Autofill switch/limit stored but not enforced until 9.1. deleteListEntry action does not block deleting the default entry (UI only) |
 | 9.1 | Autofill a communication from an upload | build-sonnet-medium | done | b6f3288 | API mocked in tests; live accuracy testing on real samples left to SGA after launch. Added public.autofill_gate (log_records). No e2e for autofill |
-| 10.1 | End-to-end permission tests | build-sonnet-medium | todo | | |
+| 10.1 | End-to-end permission tests | build-sonnet-medium | done | 859cadf | Found+fixed leak: own Senator report needed no capability (migration 34, now own_senator_report). 80-cell matrix spec e2e/permissions.spec.ts. invitations.spec flakes in full runs (5s notice timeouts under load), passes alone |
 | 10.2 | Accessibility audit and fixes | build-sonnet-high | todo | | |
 | 10.4 | Performance pass | build-sonnet-medium | todo | | |
 | 10.5 | Guides | build-haiku-low | todo | | |
@@ -149,3 +149,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-01 · 8.1 · done, verify (497) + e2e (164 + 8 perf) pass (7116cf7)
 2026-11-01 · 9.1 · dispatched
 2026-11-01 · 9.1 · done, verify (512) + e2e pass (b6f3288; 3 load flakes passed on rerun)
+2026-11-01 · 10.1 · dispatched
+2026-11-01 · 10.1 · done, verify (512) + e2e (243) pass; 3 invitations load flakes passed on rerun (859cadf)
