@@ -113,7 +113,12 @@ test("CSV of a list holds exactly the visible rows, for a Viewer and for Leaders
   const counts: Record<string, number> = {};
 
   for (const who of [viewer, lead]) {
-    await signIn(page, who.email, "/initiatives");
+    // Filtered to one fresh member so parallel specs cannot change the count.
+    await signIn(
+      page,
+      who.email,
+      `/initiatives?scope=all&member=${lead.memberId}`,
+    );
     const shown = Number(
       (await page.getByTestId("result-count").first().innerText()).match(
         /\d+/,
