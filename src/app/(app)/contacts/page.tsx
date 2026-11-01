@@ -194,7 +194,10 @@ async function Directory({
         )}
       </form>
 
-      <Panel className="mt-5 overflow-x-auto" aria-labelledby="results">
+      <Panel
+        className="relative mt-5 overflow-x-auto"
+        aria-labelledby="results"
+      >
         <h2 id="results" className="sr-only">
           {people ? "Contacts" : "Departments and organizations"}
         </h2>

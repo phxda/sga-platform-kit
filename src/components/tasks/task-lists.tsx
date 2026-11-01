@@ -55,7 +55,7 @@ function TaskItem({
           {showOwner && <span>{task.ownerName}</span>}
         </span>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {overdue && <StatusBadge kind="attention" label="Overdue" size="sm" />}
         {done && <StatusBadge kind="done" label="Done" size="sm" />}
         {dueEditable && !done ? (
@@ -65,7 +65,11 @@ function TaskItem({
             initial={task.dueDate}
             block={false}
             className="text-table text-ink-muted"
-            display={<span>Due {formatDateWeekday(task.dueDate)}</span>}
+            display={
+              <span className="whitespace-nowrap tabular-nums">
+                Due {formatDateWeekday(task.dueDate)}
+              </span>
+            }
             editor={({ value, set, error }) => (
               <DatePicker
                 label="Due date"
@@ -78,7 +82,7 @@ function TaskItem({
             savedMessage={`${task.ref} due date saved`}
           />
         ) : (
-          <span className="text-table text-ink-muted">
+          <span className="text-table whitespace-nowrap text-ink-muted tabular-nums">
             Due {formatDateWeekday(task.dueDate)}
           </span>
         )}

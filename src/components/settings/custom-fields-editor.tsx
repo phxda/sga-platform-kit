@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import {
   buttonClass,
+  controlClass,
   fieldClass,
   secondaryButtonClass,
 } from "@/components/auth/auth-shell";
@@ -81,9 +82,9 @@ export function CustomFieldsEditor({ defs }: { defs: CustomFieldDef[] }) {
       <Notice notice={notice} />
       <section
         aria-labelledby="add-field"
-        className="rounded-panel border border-line bg-surface p-5"
+        className="rounded-panel border border-line bg-surface p-4 sm:p-5"
       >
-        <h2 id="add-field" className="font-display text-section font-bold">
+        <h2 id="add-field" className="font-display text-section font-semibold">
           Add a field
         </h2>
         <form
@@ -98,7 +99,7 @@ export function CustomFieldsEditor({ defs }: { defs: CustomFieldDef[] }) {
             <select
               id="cf-entity"
               name="entity"
-              className={`${fieldClass} w-auto`}
+              className={`${controlClass} w-auto`}
               defaultValue="initiative"
             >
               {CUSTOM_FIELD_ENTITIES.map((e) => (
@@ -126,7 +127,7 @@ export function CustomFieldsEditor({ defs }: { defs: CustomFieldDef[] }) {
               id="cf-type"
               value={type}
               onChange={(e) => setType(e.target.value as CustomFieldType)}
-              className={`${fieldClass} w-auto`}
+              className={`${controlClass} w-auto`}
             >
               {CUSTOM_FIELD_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -172,11 +173,11 @@ export function CustomFieldsEditor({ defs }: { defs: CustomFieldDef[] }) {
           <section
             key={entity}
             aria-labelledby={`cf-${entity}`}
-            className="rounded-panel border border-line bg-surface p-5"
+            className="rounded-panel border border-line bg-surface p-4 sm:p-5"
           >
             <h2
               id={`cf-${entity}`}
-              className="font-display text-section font-bold"
+              className="font-display text-section font-semibold"
             >
               {CUSTOM_FIELD_ENTITY_LABELS[entity]}
             </h2>
@@ -211,7 +212,7 @@ export function CustomFieldsEditor({ defs }: { defs: CustomFieldDef[] }) {
                           name="label"
                           aria-label={`New name for ${def.label}`}
                           defaultValue={def.label}
-                          className={`${fieldClass} w-auto`}
+                          className={`${controlClass} w-auto`}
                         />
                         <button
                           type="submit"

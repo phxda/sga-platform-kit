@@ -54,6 +54,7 @@ import { getLinkedRecords } from "@/server/queries/links";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listTasksFor } from "@/server/queries/tasks";
 import { listPendingUpdateRequests } from "@/server/queries/update-requests";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export const metadata: Metadata = { title: "Initiative · SGA Platform" };
 
@@ -223,15 +224,12 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
 
   return (
     <article className="max-w-[90rem]">
-      <nav aria-label="Breadcrumb" className="mb-3 text-table text-ink-muted">
-        <Link href="/initiatives" className="hover:text-ink hover:underline">
-          Initiatives
-        </Link>
-        <span aria-hidden="true" className="mx-2">
-          /
-        </span>
-        <span aria-current="page">{record.ref}</span>
-      </nav>
+      <Breadcrumb
+        items={[
+          { label: "Initiatives", href: "/initiatives" },
+          { label: record.ref },
+        ]}
+      />
 
       <header className="flex flex-col gap-4 border-b border-line pb-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">

@@ -73,6 +73,33 @@ const cumulative = (tier: Tier): readonly Capability[] =>
     (lower) => ADDED_BY_TIER[lower],
   );
 
+/** Each capability in the words the Profile page shows a member (never the code). */
+export const CAPABILITY_LABELS: Record<Capability, string> = {
+  view_records:
+    "See every initiative, communication, committee, contact and department",
+  log_records:
+    "Log communications, contacts, departments, decisions, follow-ups and documents",
+  create_initiative: "Create initiatives",
+  edit_owned_initiative: "Edit initiatives you started, lead or support",
+  abandon_own_initiative: "Mark initiatives you started Abandoned",
+  own_senator_report: "See your own Senator report",
+  edit_committee_initiative: "Edit your committee's initiatives",
+  request_update_committee: "Request updates on your committee's initiatives",
+  committee_report_own: "Generate your committee's report",
+  manage_committee_roster: "Manage your committee's roster",
+  assign_relationship_owners: "Assign relationship owners (liaisons)",
+  edit_any_initiative: "Edit any initiative",
+  abandon_any_initiative: "Mark any initiative Abandoned",
+  request_update_any: "Request updates on any initiative",
+  view_all_calendars: "See every member's calendar",
+  committee_report_any: "Generate any committee's report",
+  reports_tab: "Use Reports and Analytics",
+  administer: "Administer members, positions and settings",
+  edit_any_record:
+    "Edit or close anyone's communications, follow-ups, decisions and documents",
+  read_shared_notebooks: "Read members' shared notebooks",
+};
+
 /** Capabilities per tier, cumulative from Viewer to Leadership. */
 export const TIER_CAPABILITIES: Record<Tier, readonly Capability[]> = {
   viewer: cumulative("viewer"),

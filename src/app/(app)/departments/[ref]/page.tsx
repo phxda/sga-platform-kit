@@ -36,6 +36,7 @@ import { getLinkedRecords } from "@/server/queries/links";
 import { getOutreachBrief } from "@/server/queries/outreach";
 import { RECORD_TYPES } from "@/lib/record-types";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export const metadata: Metadata = { title: "Department · SGA Platform" };
 
@@ -92,13 +93,16 @@ async function Content({
 
   return (
     <>
-      <Link
-        href="/contacts?view=organizations"
-        className="text-ink-link underline"
-      >
-        Contacts and Departments
-      </Link>
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+      <Breadcrumb
+        items={[
+          {
+            label: "Contacts and Departments",
+            href: "/contacts?view=organizations",
+          },
+          { label: d.ref },
+        ]}
+      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-title font-extrabold">{d.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">

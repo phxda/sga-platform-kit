@@ -12,6 +12,7 @@ import {
   type Access,
   type Capability,
   CAPABILITIES,
+  CAPABILITY_LABELS,
   NO_ACCESS,
   TIER_CAPABILITIES,
   TIERS,
@@ -117,6 +118,16 @@ describe("capability names elsewhere", () => {
       (name) => !(CAPABILITIES as readonly string[]).includes(name),
     );
     expect(unknown).toEqual([]);
+  });
+});
+
+describe("CAPABILITY_LABELS", () => {
+  it("names every capability in words, never the code", () => {
+    for (const capability of CAPABILITIES) {
+      const label = CAPABILITY_LABELS[capability];
+      expect(label, capability).toMatch(/^[A-Z]/);
+      expect(label, capability).not.toMatch(/_/);
+    }
   });
 });
 

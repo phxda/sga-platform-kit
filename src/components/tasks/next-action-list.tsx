@@ -7,6 +7,7 @@ import { Panel, PanelHeading } from "@/components/ui/panel";
 import { RecordRef } from "@/components/ui/record-ref";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { useToast } from "@/components/ui/toast";
+import { cx } from "@/lib/cx";
 import { formatDateWeekday } from "@/lib/dates";
 import { daysBetween } from "@/lib/initiative-page";
 import { isOverdue } from "@/lib/tasks";
@@ -136,7 +137,12 @@ export function NextActionList({
         </p>
       )}
       {open.length === 0 && (
-        <p className="px-4 pt-3 text-table text-ink-muted sm:px-5">
+        <p
+          className={cx(
+            "px-4 text-table text-ink-muted sm:px-5",
+            canAdd && done.length === 0 ? "pt-3" : "py-3",
+          )}
+        >
           No open next actions. Add what needs to happen next, who does it and
           by when.
         </p>
@@ -162,7 +168,15 @@ export function NextActionList({
         </div>
       )}
       {canAdd && (
-        <div className="border-t border-line">
+        // Under the "No open next actions" line the button follows the sentence; under a
+        // list it is a row of its own.
+        <div
+          className={
+            open.length > 0 || done.length > 0
+              ? "border-t border-line"
+              : undefined
+          }
+        >
           <AddNextAction
             members={members}
             defaultOwnerId={defaultOwnerId}

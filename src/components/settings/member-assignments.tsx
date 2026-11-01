@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { fieldClass, secondaryButtonClass } from "@/components/auth/auth-shell";
+import {
+  controlClass,
+  secondaryButtonClass,
+} from "@/components/auth/auth-shell";
 import { assignPosition, removeAssignment } from "@/server/actions/settings";
 import { Notice, noticeFor, type NoticeState } from "./notice";
 
@@ -48,11 +51,11 @@ export function MemberAssignments({
   return (
     <section
       aria-labelledby="assignments-heading"
-      className="rounded-panel border border-line bg-surface p-5"
+      className="rounded-panel border border-line bg-surface p-4 sm:p-5"
     >
       <h2
         id="assignments-heading"
-        className="font-display text-section font-bold"
+        className="font-display text-section font-semibold"
       >
         Positions held
       </h2>
@@ -60,10 +63,8 @@ export function MemberAssignments({
         Assign or remove positions for active members. Removing ends the
         assignment today; the history stays.
       </p>
-      <div className="mt-3">
-        <Notice notice={notice} />
-      </div>
-      <ul className="mt-2 flex flex-col divide-y divide-line">
+      <Notice notice={notice} />
+      <ul className="mt-3 flex flex-col divide-y divide-line">
         {active.map((member) => {
           const mine = assignments.filter((a) => a.memberId === member.id);
           const d = draft[member.id] ?? {
@@ -94,7 +95,7 @@ export function MemberAssignments({
                       type="button"
                       disabled={pending}
                       aria-label={`Remove ${a.label} from ${name}`}
-                      className="text-ink-link underline"
+                      className="font-medium text-ink-link hover:underline"
                       onClick={() =>
                         start(async () => {
                           setNotice(
@@ -118,7 +119,7 @@ export function MemberAssignments({
                   onChange={(e) =>
                     patch(member.id, { positionId: e.target.value })
                   }
-                  className={`${fieldClass} w-auto`}
+                  className={`${controlClass} w-auto`}
                 >
                   <option value="">Choose a position</option>
                   {positions.map((p) => (
@@ -134,7 +135,7 @@ export function MemberAssignments({
                     onChange={(e) =>
                       patch(member.id, { committeeId: e.target.value })
                     }
-                    className={`${fieldClass} w-auto`}
+                    className={`${controlClass} w-auto`}
                   >
                     <option value="">Choose a committee</option>
                     {committees.map((c) => (
@@ -153,7 +154,7 @@ export function MemberAssignments({
                     onChange={(e) =>
                       patch(member.id, { classYear: e.target.value })
                     }
-                    className={`${fieldClass} w-auto`}
+                    className={`${controlClass} w-auto`}
                   />
                 )}
                 <button

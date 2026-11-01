@@ -3,9 +3,11 @@
 import { useState, useTransition, type FormEvent } from "react";
 import {
   buttonClass,
+  controlClass,
   fieldClass,
   secondaryButtonClass,
 } from "@/components/auth/auth-shell";
+import { Panel, PanelHeading } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { ActionResult } from "@/lib/action-result";
 import { formatDate } from "@/lib/dates";
@@ -137,7 +139,8 @@ export function MembersManager({
 
   return (
     <>
-      <div aria-live="polite">
+      {/* Out of the layout while empty, so the page leaves no gap for it. */}
+      <div aria-live="polite" className={notice ? undefined : "sr-only"}>
         {notice && (
           <p
             role={notice.kind === "error" ? "alert" : "status"}
@@ -168,9 +171,12 @@ export function MembersManager({
 
       <section
         aria-labelledby="invite-heading"
-        className="rounded-panel border border-line bg-surface p-5"
+        className="rounded-panel border border-line bg-surface p-4 sm:p-5"
       >
-        <h2 id="invite-heading" className="font-display text-section font-bold">
+        <h2
+          id="invite-heading"
+          className="font-display text-section font-semibold"
+        >
           Invite someone
         </h2>
         <form
@@ -236,7 +242,7 @@ export function MembersManager({
                       onChange={(e) =>
                         update(position.id, { committeeId: e.target.value })
                       }
-                      className={`${fieldClass} w-auto`}
+                      className={`${controlClass} w-auto`}
                     >
                       <option value="">Choose a committee</option>
                       {options.committees.map((c) => (
@@ -255,7 +261,7 @@ export function MembersManager({
                       onChange={(e) =>
                         update(position.id, { classYear: e.target.value })
                       }
-                      className={`${fieldClass} w-auto`}
+                      className={`${controlClass} w-auto`}
                     />
                   )}
                 </div>
@@ -281,57 +287,88 @@ export function MembersManager({
         </form>
       </section>
 
-      <section aria-labelledby="invitations-heading">
-        <h2
+      <Panel aria-labelledby="invitations-heading">
+        <PanelHeading
           id="invitations-heading"
-          className="font-display text-section font-bold"
+          aside={
+            invitations.length > 0 ? (
+              <span className="tabular-nums">{invitations.length}</span>
+            ) : undefined
+          }
         >
           Invitations
-        </h2>
+        </PanelHeading>
         {invitations.length === 0 ? (
-          <p className="mt-2 text-body text-ink-muted">No invitations yet.</p>
+          <p className="px-4 py-3 text-table text-ink-muted sm:px-5">
+            No invitations yet. Invitations you send appear here until they are
+            accepted, with Resend and Revoke.
+          </p>
         ) : (
-          <div className="mt-2 overflow-x-auto">
-            <table className="w-full text-left text-table">
-              <thead>
-                <tr className="border-b border-line-strong">
-                  <th scope="col" className="py-2 pr-3">
+          <div className="relative overflow-x-auto">
+            <table className="w-full text-left text-table text-ink max-md:block">
+              <thead className="max-md:sr-only">
+                <tr className="border-b border-line">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                  >
                     Email
                   </th>
-                  <th scope="col" className="py-2 pr-3">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                  >
                     Positions
                   </th>
-                  <th scope="col" className="py-2 pr-3">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                  >
                     Status
                   </th>
-                  <th scope="col" className="py-2 pr-3">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                  >
                     Expires
                   </th>
-                  <th scope="col" className="py-2">
+                  <th
+                    scope="col"
+                    className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                  >
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-md:block">
                 {invitations.map((inv) => (
                   <tr
                     key={inv.id}
-                    className="border-b border-line align-top"
+                    className="border-b border-line align-top last:border-b-0 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-4 max-md:py-3"
                     data-testid={`invitation-${inv.email}`}
                   >
-                    <td className="py-2 pr-3">{inv.email}</td>
-                    <td className="py-2 pr-3">{inv.positions.join("; ")}</td>
-                    <td className="py-2 pr-3">
+                    <td className="px-4 py-3 first:sm:pl-5 max-md:p-0 max-md:first:basis-full">
+                      {inv.email}
+                    </td>
+                    <td className="px-4 py-3 first:sm:pl-5 max-md:p-0 max-md:first:basis-full">
+                      {inv.positions.join("; ")}
+                    </td>
+                    <td className="px-4 py-3 first:sm:pl-5 max-md:p-0 max-md:first:basis-full">
                       <StatusBadge
                         kind={INVITATION_BADGE[inv.status].kind}
                         label={INVITATION_BADGE[inv.status].label}
                       />
                     </td>
-                    <td className="py-2 pr-3">{formatDate(inv.expiresAt)}</td>
-                    <td className="flex gap-2 py-2">
+                    <td className="px-4 py-3 first:sm:pl-5 max-md:p-0 max-md:first:basis-full">
+                      <span className="text-ink-muted md:hidden">Expires </span>
+                      <span className="tabular-nums">
+                        {formatDate(inv.expiresAt)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 sm:pr-5 max-md:basis-full max-md:p-0">
                       {(inv.status === "pending" ||
                         inv.status === "expired") && (
-                        <>
+                        <div className="flex gap-2">
                           <button
                             type="button"
                             className={secondaryButtonClass}
@@ -366,7 +403,7 @@ export function MembersManager({
                           >
                             Revoke
                           </button>
-                        </>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -375,55 +412,69 @@ export function MembersManager({
             </table>
           </div>
         )}
-      </section>
+      </Panel>
 
-      <section aria-labelledby="members-heading">
-        <h2
+      <Panel aria-labelledby="members-heading">
+        <PanelHeading
           id="members-heading"
-          className="font-display text-section font-bold"
+          aside={<span className="tabular-nums">{members.length}</span>}
         >
           Members
-        </h2>
-        <div className="mt-2 overflow-x-auto">
-          <table className="w-full text-left text-table">
-            <thead>
-              <tr className="border-b border-line-strong">
-                <th scope="col" className="py-2 pr-3">
+        </PanelHeading>
+        <div className="relative overflow-x-auto">
+          <table className="w-full text-left text-table text-ink max-md:block">
+            <thead className="max-md:sr-only">
+              <tr className="border-b border-line">
+                <th
+                  scope="col"
+                  className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                >
                   Name
                 </th>
-                <th scope="col" className="py-2 pr-3">
+                <th
+                  scope="col"
+                  className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                >
                   Positions
                 </th>
-                <th scope="col" className="py-2 pr-3">
+                <th
+                  scope="col"
+                  className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                >
                   Status
                 </th>
-                <th scope="col" className="py-2">
+                <th
+                  scope="col"
+                  className="px-4 py-2 font-semibold text-ink-muted first:sm:pl-5"
+                >
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-md:block">
               {members.map((m) => (
                 <tr
                   key={m.id}
-                  className="border-b border-line align-top"
+                  className="border-b border-line align-top last:border-b-0 max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-4 max-md:py-3"
                   data-testid={`member-${m.email}`}
                 >
-                  <td className="py-2 pr-3">
+                  <td className="px-4 py-3 first:sm:pl-5 max-md:p-0 max-md:first:basis-full">
                     {m.name}
                     <span className="block text-caption text-ink-muted">
                       {m.email}
                     </span>
                   </td>
-                  <td className="py-2 pr-3">{m.positions.join("; ")}</td>
-                  <td className="py-2 pr-3">
+                  <td className="px-4 py-3 first:sm:pl-5 max-md:p-0 max-md:first:basis-full">
+                    {m.positions.join("; ")}
+                  </td>
+                  <td className="px-4 py-3 first:sm:pl-5 max-md:p-0 max-md:first:basis-full">
                     {m.status === "active" ? (
                       <StatusBadge kind="active" label="Active" />
                     ) : (
                       <StatusBadge kind="paused" label="Deactivated" />
                     )}
                   </td>
-                  <td className="py-2">
+                  <td className="px-4 py-3 sm:pr-5 max-md:basis-full max-md:p-0">
                     {m.id !== currentMemberId && (
                       <button
                         type="button"
@@ -451,7 +502,7 @@ export function MembersManager({
             </tbody>
           </table>
         </div>
-      </section>
+      </Panel>
     </>
   );
 }

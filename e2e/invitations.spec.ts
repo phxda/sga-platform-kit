@@ -155,7 +155,13 @@ test("invite, accept and land with exactly the positions' access", async ({
   await expect(guest.getByTestId("tiers")).toHaveText(
     /Senator.*Committee Lead|Committee Lead.*Senator/,
   );
-  const capabilities = (await guest.getByTestId("capabilities").textContent())!;
+  // Shown in words; each item carries its capability code.
+  const capabilities = await guest
+    .getByTestId("capabilities")
+    .locator("[data-capability]")
+    .evaluateAll((items) =>
+      items.map((i) => i.getAttribute("data-capability")),
+    );
   expect(capabilities).toContain("create_initiative");
   expect(capabilities).toContain("manage_committee_roster");
   expect(capabilities).not.toContain("administer");

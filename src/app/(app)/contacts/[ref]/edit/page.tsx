@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm } from "@/components/directory/contact-form";
 import { AccessDenied } from "@/components/shell/access-denied";
@@ -13,6 +12,7 @@ import {
   getContactPage,
 } from "@/server/queries/directory";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export const metadata: Metadata = { title: "Edit contact · SGA Platform" };
 
@@ -31,10 +31,14 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
   const r = page.contact;
   return (
     <>
-      <Link href={`/contacts/${r.ref}`} className="text-ink-link underline">
-        Back to {r.full_name}
-      </Link>
-      <h1 className="mt-2 font-display text-title font-extrabold">
+      <Breadcrumb
+        items={[
+          { label: "Contacts and Departments", href: "/contacts" },
+          { label: r.ref, href: `/contacts/${r.ref}` },
+          { label: "Edit" },
+        ]}
+      />
+      <h1 className="font-display text-title font-extrabold">
         Edit {r.full_name}
       </h1>
       <Panel className="mt-5 max-w-2xl p-4 sm:p-5">

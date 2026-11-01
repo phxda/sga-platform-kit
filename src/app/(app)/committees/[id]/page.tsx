@@ -15,7 +15,7 @@ import { RecentCommunications } from "@/components/my-work/recent-communications
 import { CommitteeReport } from "@/components/reports/committee-report";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Panel } from "@/components/ui/panel";
+import { Panel, PanelHeading } from "@/components/ui/panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cx } from "@/lib/cx";
 import { memberNames } from "@/lib/custom-fields/engine";
@@ -43,6 +43,7 @@ import {
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { getCommitteeReportMetrics } from "@/server/queries/metrics";
 import { getCommitteePage } from "@/server/queries/people";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export const metadata: Metadata = { title: "Committee · SGA Platform" };
 
@@ -63,9 +64,12 @@ function queryOf(params: SearchParams): string {
 function MembersTab({ members }: { members: Page["members"] }) {
   return (
     <Panel aria-labelledby="committee-members">
-      <h2 id="committee-members" className="px-4 pt-3 font-bold">
+      <PanelHeading
+        id="committee-members"
+        aside={<span className="tabular-nums">{members.length}</span>}
+      >
         Members
-      </h2>
+      </PanelHeading>
       {members.length === 0 ? (
         <EmptyState title="No members yet">
           Members assigned to this committee will appear here.
@@ -75,18 +79,18 @@ function MembersTab({ members }: { members: Page["members"] }) {
           {members.map((m) => (
             <li
               key={m.id}
-              className="flex items-center justify-between gap-3 px-4 py-3"
+              className="flex items-center justify-between gap-3 px-4 py-3 text-table sm:px-5"
             >
               <Link
                 href={`/members/${m.id}`}
-                className="text-ink-link underline"
+                className="font-medium text-ink-link hover:underline"
               >
                 {m.name}
               </Link>
               {m.role ? (
                 <span
                   data-testid="committee-role"
-                  className="rounded-full border border-line px-2 text-table font-bold"
+                  className="rounded-control bg-surface-sunken px-2 py-0.5 text-caption font-semibold text-ink-muted"
                 >
                   {ROLE_LABEL[m.role]}
                 </span>
@@ -150,7 +154,7 @@ async function InitiativesTab({
                   : "text-ink-muted hover:bg-surface-hover hover:text-ink",
               )}
             >
-              {v === "table" ? "Table" : "Board"}
+              {v === "table" ? "Table" : "Kanban"}
             </Link>
           ))}
         </nav>
@@ -357,14 +361,19 @@ async function CommitteeContent({
   const leads = canSeeCommitteeReport(access, committee.id);
   return (
     <>
-      <Link href="/committees?all=1" className="text-ink-link underline">
-        All committees
-      </Link>
-      <h1 className="mt-2 font-display text-title font-extrabold">
+      <Breadcrumb
+        items={[
+          { label: "All committees", href: "/committees?all=1" },
+          { label: committee.name },
+        ]}
+      />
+      <h1 className="font-display text-title font-extrabold">
         {committee.name}
       </h1>
       {committee.description ? (
-        <p className="mt-2 text-ink-muted">{committee.description}</p>
+        <p className="mt-2 max-w-[68ch] text-ink-muted">
+          {committee.description}
+        </p>
       ) : null}
       <CommitteeTabs committeeId={committee.id} tabs={offered} current={tab} />
       <div className="mt-5" data-testid="committee-tab" data-tab={tab}>

@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InitiativeForm } from "@/components/initiatives/initiative-form";
 import { AccessDenied } from "@/components/shell/access-denied";
@@ -13,6 +12,7 @@ import {
   getInitiativeRecord,
 } from "@/server/queries/initiatives";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export const metadata: Metadata = { title: "Edit initiative · SGA Platform" };
 
@@ -41,13 +41,14 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
   ]);
   return (
     <>
-      <Link
-        href={`/initiatives/${record.ref}`}
-        className="text-ink-link underline"
-      >
-        Back to {record.ref}
-      </Link>
-      <h1 className="mt-2 font-display text-title font-extrabold">
+      <Breadcrumb
+        items={[
+          { label: "Initiatives", href: "/initiatives" },
+          { label: record.ref, href: `/initiatives/${record.ref}` },
+          { label: "Edit" },
+        ]}
+      />
+      <h1 className="font-display text-title font-extrabold">
         Edit {record.title}
       </h1>
       <Panel className="mt-5 max-w-2xl p-4 sm:p-5">

@@ -174,6 +174,7 @@ Build these in `src/components/ui` on Radix primitives and the tokens above. The
 | PersonChip                 | 22–28px initials avatar plus name, optional role in muted text.                                                                                                                           |
 | DataTable shell            | TanStack Table; 13.5px rows, sunken group headers, hover rows, stacked rows on phones.                                                                                                    |
 | EmptyState                 | One sentence on what will appear, one action.                                                                                                                                             |
+| Breadcrumb                 | Above every detail, new and edit page title: "Initiatives / INI-0042". Earlier steps are quiet links; the last is the page. (Added in 10.3.)                                              |
 | Skeleton                   | `surface-sunken` blocks, no shimmer under reduced motion.                                                                                                                                 |
 | Avatar                     | Initials on `surface-selected`, or an image.                                                                                                                                              |
 

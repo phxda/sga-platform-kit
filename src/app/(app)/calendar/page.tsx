@@ -98,10 +98,13 @@ async function Content({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-title font-extrabold">
-          Calendar and Follow-Ups
-        </h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-title font-extrabold">
+            Calendar and Follow-Ups
+          </h1>
+          <p className="mt-1 text-ink-muted">{description}</p>
+        </div>
         <ExportLink
           href={csvHref("tasks", queryOf(params))}
           data-testid="export-csv"
@@ -109,7 +112,6 @@ async function Content({
           Export follow-ups CSV
         </ExportLink>
       </div>
-      <p className="mt-1 text-ink-muted">{description}</p>
       {metric && metricTasks && (
         <div className="mt-5 flex flex-col gap-3">
           <MetricBanner

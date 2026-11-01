@@ -36,7 +36,10 @@ async function MembersSettingsPageContent() {
     <div className="flex max-w-4xl flex-col gap-8">
       <header className="flex items-baseline justify-between gap-4">
         <h1 className="font-display text-title font-extrabold">Members</h1>
-        <Link href="/account" className="text-ink-link underline">
+        <Link
+          href="/account"
+          className="text-table text-ink-link hover:underline"
+        >
           Your account
         </Link>
       </header>

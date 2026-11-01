@@ -13,10 +13,13 @@ export function noticeFor(
     : { kind: "error", text: result.error.message };
 }
 
-/** One live region per screen: confirmations and errors from Settings actions. */
+/**
+ * One live region per screen: confirmations and errors from Settings actions. While empty it
+ * stays in the page for screen readers but out of the layout, so it leaves no gap.
+ */
 export function Notice({ notice }: { notice: NoticeState }) {
   return (
-    <div aria-live="polite" className="min-h-6">
+    <div aria-live="polite" className={notice ? undefined : "sr-only"}>
       {notice && (
         <p
           role={notice.kind === "error" ? "alert" : "status"}

@@ -35,7 +35,7 @@ export function Tabs({
           <RadixTabs.Trigger
             key={item.value}
             value={item.value}
-            className="-mb-px h-9 rounded-t-control border-b-2 border-transparent px-3 text-table font-semibold text-ink-muted transition-colors duration-150 hover:text-ink data-[state=active]:border-brand data-[state=active]:bg-surface-selected data-[state=active]:text-ink"
+            className="-mb-px h-9 rounded-t-control border-b-2 border-transparent px-2 text-table whitespace-nowrap sm:px-3 font-semibold text-ink-muted transition-colors duration-150 hover:text-ink data-[state=active]:border-brand data-[state=active]:bg-surface-selected data-[state=active]:text-ink"
           >
             {item.label}
           </RadixTabs.Trigger>

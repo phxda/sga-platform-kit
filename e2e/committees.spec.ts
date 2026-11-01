@@ -136,12 +136,12 @@ test("a Committee Lead lands on their committee and generates its report", async
   await expect(row).toContainText("You lead this committee");
   await row.getByRole("link", { name: COMMITTEE, exact: true }).click();
 
-  // Initiatives (table, then board) scoped to the committee.
+  // Initiatives (table, then kanban) scoped to the committee.
   await tabs.getByRole("link", { name: "Initiatives" }).click();
   await expect(visible(page).getByRole("link", { name: title })).toBeVisible();
   await page
     .getByRole("navigation", { name: "Initiative views" })
-    .getByRole("link", { name: "Board" })
+    .getByRole("link", { name: "Kanban" })
     .click();
   await expect(visible(page).getByText(title)).toBeVisible();
 

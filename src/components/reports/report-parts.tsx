@@ -219,7 +219,7 @@ export function TableScroll({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto print:overflow-visible">
+    <div className="relative overflow-x-auto print:overflow-visible">
       <table className="w-full text-left text-table" style={{ minWidth }}>
         {children}
       </table>

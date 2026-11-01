@@ -30,6 +30,7 @@ import { getLinkedRecords } from "@/server/queries/links";
 import { RECORD_TYPES } from "@/lib/record-types";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listTasksFor } from "@/server/queries/tasks";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export const metadata: Metadata = { title: "Communication · SGA Platform" };
 
@@ -82,15 +83,12 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
 
   return (
     <article className="max-w-[90rem]">
-      <nav aria-label="Breadcrumb" className="mb-3 text-table text-ink-muted">
-        <Link href="/communications" className="hover:text-ink hover:underline">
-          Communications
-        </Link>
-        <span aria-hidden="true" className="mx-2">
-          /
-        </span>
-        <span aria-current="page">{record.ref}</span>
-      </nav>
+      <Breadcrumb
+        items={[
+          { label: "Communications", href: "/communications" },
+          { label: record.ref },
+        ]}
+      />
 
       <header className="border-b border-line pb-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

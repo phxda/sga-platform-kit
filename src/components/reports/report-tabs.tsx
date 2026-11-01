@@ -18,7 +18,7 @@ export function ReportTabs({
 }) {
   const tabClass = (active: boolean) =>
     cx(
-      "rounded-control px-3 py-1.5 text-table font-semibold",
+      "rounded-control px-2 py-1.5 text-table font-semibold sm:px-3",
       active
         ? "bg-brand text-on-brand"
         : "text-ink-muted hover:bg-surface-hover hover:text-ink",

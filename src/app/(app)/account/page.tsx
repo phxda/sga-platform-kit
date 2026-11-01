@@ -9,7 +9,13 @@ import {
   secondaryButtonClass,
 } from "@/components/auth/auth-shell";
 import { EmailPreferences } from "@/components/notifications/email-preferences";
-import { can, TIER_LABELS, type Tier } from "@/lib/permissions";
+import {
+  CAPABILITY_LABELS,
+  can,
+  TIER_LABELS,
+  type Capability,
+  type Tier,
+} from "@/lib/permissions";
 import { signOut } from "@/server/actions/auth";
 import {
   getCurrentMember,
@@ -45,7 +51,7 @@ async function AccountPageContent() {
       <section aria-labelledby="positions-heading">
         <h2
           id="positions-heading"
-          className="font-display text-section font-bold"
+          className="font-display text-section font-semibold"
         >
           Your positions
         </h2>
@@ -57,24 +63,31 @@ async function AccountPageContent() {
       </section>
 
       <section aria-labelledby="access-heading">
-        <h2 id="access-heading" className="font-display text-section font-bold">
+        <h2
+          id="access-heading"
+          className="font-display text-section font-semibold"
+        >
           Your access
         </h2>
         <p data-testid="tiers" className="mt-2">
           {access.tiers.map((t) => TIER_LABELS[t as Tier]).join(", ") || "None"}
         </p>
-        <p
-          className="mt-1 text-table text-ink-muted"
+        <ul
+          className="mt-2 list-disc pl-5 text-table text-ink-muted"
           data-testid="capabilities"
         >
-          {access.capabilities.join(", ")}
-        </p>
+          {access.capabilities.map((capability) => (
+            <li key={capability} data-capability={capability}>
+              {CAPABILITY_LABELS[capability as Capability] ?? capability}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="notifications-heading">
         <h2
           id="notifications-heading"
-          className="font-display text-section font-bold"
+          className="font-display text-section font-semibold"
         >
           Email notifications
         </h2>

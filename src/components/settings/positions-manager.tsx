@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import {
   buttonClass,
+  controlClass,
   fieldClass,
   secondaryButtonClass,
 } from "@/components/auth/auth-shell";
@@ -59,9 +60,12 @@ export function PositionsManager({ positions }: { positions: PositionRow[] }) {
       <Notice notice={notice} />
       <section
         aria-labelledby="add-position"
-        className="rounded-panel border border-line bg-surface p-5"
+        className="rounded-panel border border-line bg-surface p-4 sm:p-5"
       >
-        <h2 id="add-position" className="font-display text-section font-bold">
+        <h2
+          id="add-position"
+          className="font-display text-section font-semibold"
+        >
           Add a position
         </h2>
         <form
@@ -142,7 +146,10 @@ export function PositionsManager({ positions }: { positions: PositionRow[] }) {
       </section>
 
       <section aria-labelledby="all-positions">
-        <h2 id="all-positions" className="font-display text-section font-bold">
+        <h2
+          id="all-positions"
+          className="font-display text-section font-semibold"
+        >
           Positions and tiers
         </h2>
         <p className="mt-1 text-table text-ink-muted">
@@ -178,7 +185,7 @@ export function PositionsManager({ positions }: { positions: PositionRow[] }) {
                     `${position.name} is now ${TIER_LABELS[e.target.value as Tier]}.`,
                   )
                 }
-                className={`${fieldClass} w-auto`}
+                className={`${controlClass} w-auto`}
               >
                 {TIERS.map((t) => (
                   <option key={t} value={t}>

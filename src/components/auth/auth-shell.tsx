@@ -22,8 +22,12 @@ export function AuthShell({
   );
 }
 
-export const fieldClass =
-  "w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-body text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+/** A text input or native select, sized by its content (Settings rows put several in a line). */
+export const controlClass =
+  "rounded-control border border-line-strong bg-surface px-3 py-2 text-body text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60";
+
+/** The same control, full width (forms). */
+export const fieldClass = `w-full ${controlClass}`;
 
 export const buttonClass =
   "inline-flex items-center justify-center rounded-control bg-brand px-4 py-2 text-body font-semibold text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60";

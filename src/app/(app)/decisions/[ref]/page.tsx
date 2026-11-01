@@ -15,6 +15,7 @@ import { getDecision } from "@/server/queries/decisions";
 import { getMaxUploadMb, listDocumentsFor } from "@/server/queries/documents";
 import { getLinkedRecords } from "@/server/queries/links";
 import { getMyAccess } from "@/server/queries/members";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 export const metadata: Metadata = { title: "Decision · SGA Platform" };
 
@@ -38,10 +39,10 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
 
   return (
     <>
-      <Link href="/decisions" className="text-ink-link underline">
-        Decisions
-      </Link>
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+      <Breadcrumb
+        items={[{ label: "Decisions", href: "/decisions" }, { label: d.ref }]}
+      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-title font-extrabold [overflow-wrap:anywhere]">
             {d.title}

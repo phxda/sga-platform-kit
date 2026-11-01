@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import {
   buttonClass,
+  controlClass,
   fieldClass,
   secondaryButtonClass,
 } from "@/components/auth/auth-shell";
@@ -82,15 +83,13 @@ export function ListEditor({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-panel border border-line bg-surface p-5"
+      className="rounded-panel border border-line bg-surface p-4 sm:p-5"
     >
-      <h2 id={headingId} className="font-display text-section font-bold">
+      <h2 id={headingId} className="font-display text-section font-semibold">
         {spec.title}
       </h2>
-      <div className="mt-3">
-        <Notice notice={notice} />
-      </div>
-      <ul className="mt-2 divide-y divide-line">
+      <Notice notice={notice} />
+      <ul className="mt-3 divide-y divide-line">
         {entries.map((entry, index) => {
           const uses = usage[entry.id] ?? 0;
           const others = entries.filter(
@@ -126,7 +125,7 @@ export function ListEditor({
                       name="label"
                       aria-label={`New name for ${entry.label}`}
                       defaultValue={entry.label}
-                      className={`${fieldClass} w-auto`}
+                      className={`${controlClass} w-auto`}
                     />
                     <button
                       type="submit"
@@ -173,7 +172,7 @@ export function ListEditor({
                             `${entry.label} kind saved.`,
                           )
                         }
-                        className={`${fieldClass} w-auto`}
+                        className={`${controlClass} w-auto`}
                       >
                         {spec.kinds.map((k) => (
                           <option key={k.value} value={k.value}>
@@ -302,7 +301,7 @@ export function ListEditor({
                     aria-label={`Move records from ${entry.label} to`}
                     value={target}
                     onChange={(e) => setTarget(e.target.value)}
-                    className={`${fieldClass} w-auto`}
+                    className={`${controlClass} w-auto`}
                   >
                     <option value="">Choose a {spec.noun}</option>
                     {others.map((o) => (
@@ -365,7 +364,7 @@ export function ListEditor({
             <select
               id={`${spec.key}-kind`}
               name="kind"
-              className={`${fieldClass} w-auto`}
+              className={`${controlClass} w-auto`}
             >
               {spec.kinds.map((k) => (
                 <option key={k.value} value={k.value}>
@@ -386,7 +385,7 @@ export function ListEditor({
             <select
               id={`${spec.key}-committee`}
               name="committeeId"
-              className={`${fieldClass} w-auto`}
+              className={`${controlClass} w-auto`}
             >
               <option value="">None</option>
               {committees.map((c) => (
