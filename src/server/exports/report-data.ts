@@ -24,7 +24,8 @@ import type { CsvValue } from "@/server/exports/csv";
 import { getConfigList } from "@/server/queries/config-lists";
 import { resolvePeriod } from "@/server/queries/filters";
 import { getInitiativeListOptions } from "@/server/queries/initiative-list";
-import { getMemberDirectory } from "@/server/queries/members";
+import { can } from "@/lib/permissions";
+import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import {
   getCommitteeReportMetrics,
   getMetrics,
@@ -82,8 +83,17 @@ export async function loadReport(params: URLSearchParams): Promise<ReportLoad> {
     const type = parseReportType(kind ?? undefined);
     const filters = parseFilters(params);
     const period = await resolvePeriod(filters);
-    if (type === "organization")
+    if (type === "organization") {
+      // The Organization report is the Reports tab's (Leadership, D4); the metrics function
+      // itself has no capability check, so the export checks it here as the page does.
+      if (!can(await getMyAccess(), "reports_tab"))
+        return {
+          ok: false,
+          status: 403,
+          message: "The Organization report is for Leadership.",
+        };
       return { ok: true, doc: await organization(filters, period) };
+    }
     const subject = params.get("subject") ?? "";
     if (!guid.safeParse(subject).success)
       return {

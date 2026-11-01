@@ -7,6 +7,7 @@ import {
   admin,
   createActiveMember,
   demoEmail,
+  ensureCommittee,
   ensurePosition,
   unique,
 } from "./helpers/supabase";
@@ -318,4 +319,125 @@ test("the export buttons fit a 375px screen", async ({ page }) => {
   await expect(csv).toBeVisible();
   const box = (await csv.boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(375);
+});
+
+test("the Organization report export is for Leadership, as the Reports tab is", async ({
+  page,
+}) => {
+  const lead = await member("orglead", "E2E President");
+  const senator = await member("orgsen", "Caucus Senator");
+  const viewer = await member("orgview", "E2E Advisor");
+  for (const who of [senator, viewer]) {
+    await signIn(page, who.email, "/account");
+    for (const route of ["csv", "pdf"]) {
+      const res = await page.request.get(
+        `/api/export/${route}/report?report=organization`,
+      );
+      expect(res.status(), `${route} for ${who.email}`).toBe(403);
+    }
+  }
+  await signIn(page, lead.email, "/account");
+  const ok = await page.request.get(
+    "/api/export/csv/report?report=organization",
+  );
+  expect(ok.status()).toBe(200);
+});
+
+test("a Committee Lead exports their own committee's report from the Committees tab, and no other's", async ({
+  page,
+}) => {
+  await ensurePosition("E2E Committee Chair", "committee_lead", {
+    group: "senate_internal",
+    requiresCommittee: true,
+  });
+  const own = await ensureCommittee("E2E Export Committee", "e2e-export-own");
+  const other = await ensureCommittee("E2E Export Other", "e2e-export-other");
+  const chair = await member("chair", "Caucus Senator");
+  const { data: position } = await admin()
+    .from("positions")
+    .select("id")
+    .eq("name", "E2E Committee Chair")
+    .single();
+  await admin().from("member_positions").insert({
+    member_id: chair.memberId,
+    position_id: position!.id,
+    committee_id: own,
+  });
+
+  await signIn(page, chair.email, `/committees/${own}?tab=report&report=1`);
+  const csv = await download(page, page.getByTestId("export-csv"));
+  expect(csv.bytes.toString("utf8")).toContain("Active initiatives");
+  const pdf = await download(page, page.getByTestId("export-pdf"));
+  expect(await pdfText(pdf.bytes)).toContain("E2E Export Committee report");
+
+  const refused = await page.request.get(
+    `/api/export/csv/report?report=committee&subject=${other}`,
+  );
+  expect(refused.status()).toBe(403);
+});
+
+test("Members, Committees and follow-ups export what their pages show, follow-ups honoring the page's parameters", async ({
+  page,
+}) => {
+  const lead = await member("tasks-lead", "E2E President");
+  const a = await member("tasks-a", "Caucus Senator");
+  const b = await member("tasks-b", "Caucus Senator");
+  const db = admin();
+  await db.from("tasks").insert([
+    {
+      ref: "",
+      title: `E2E task for A ${unique("t")}`,
+      owner_id: a.memberId,
+      due_date: "2035-01-01",
+    },
+    {
+      ref: "",
+      title: `E2E task for B ${unique("t")}`,
+      owner_id: b.memberId,
+      due_date: "2035-01-02",
+    },
+  ]);
+  const { data: all } = await db
+    .from("tasks")
+    .select("title")
+    .like("title", "E2E task for %");
+  const titleA = all!.find((t) => t.title.startsWith("E2E task for A"))!.title;
+  const titleB = all!.find((t) => t.title.startsWith("E2E task for B"))!.title;
+
+  // Leadership narrows the page to A, and the export follows it.
+  await signIn(page, lead.email, `/calendar?member=${a.memberId}`);
+  const href = await page.getByTestId("export-csv").getAttribute("href");
+  expect(href).toContain(`member=${a.memberId}`);
+  const mine = await (await page.request.get(href!)).text();
+  expect(mine).toContain(titleA);
+  expect(mine).not.toContain(titleB);
+
+  // A Senator cannot widen it: the parameter is ignored, as on the page.
+  await signIn(page, b.email, `/calendar?member=${a.memberId}`);
+  const own = await (
+    await page.request.get(`/api/export/csv/tasks?member=${a.memberId}`)
+  ).text();
+  expect(own).toContain(titleB);
+  expect(own).not.toContain(titleA);
+
+  // Members: every member the page lists is a row (others may join while parallel specs run).
+  await signIn(page, lead.email, "/members");
+  const listed = await page
+    .getByRole("main")
+    .locator('a[href^="/members/"]')
+    .allInnerTexts();
+  const members = csvRows(
+    Buffer.from(
+      await (await page.request.get("/api/export/csv/members")).body(),
+    ),
+  ).map((r) => r[0]);
+  expect(listed.length).toBeGreaterThan(0);
+  for (const name of listed) expect(members).toContain(name.trim());
+
+  // Committees: the seven standing committees at least, with the names the app uses.
+  const committees = await (
+    await page.request.get("/api/export/csv/committees")
+  ).text();
+  expect(committees).toContain("Academic Affairs");
+  expect(committees).toContain("Active initiatives");
 });

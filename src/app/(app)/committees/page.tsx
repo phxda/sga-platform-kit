@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { CommitteeIndex } from "@/components/committees/committee-index";
 import { committeeLanding } from "@/lib/committees";
 import { getCommitteeIndex } from "@/server/queries/committees";
@@ -26,7 +27,10 @@ async function Committees({
   const rows = await getCommitteeIndex();
   return (
     <>
-      <h1 className="font-display text-title font-extrabold">Committees</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-title font-extrabold">Committees</h1>
+        <ExportLink href={csvHref("committees", "")} />
+      </div>
       <p className="mt-2">
         <Link href="/members" className="text-ink-link underline">
           All members

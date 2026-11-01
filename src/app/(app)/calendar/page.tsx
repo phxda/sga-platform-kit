@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { CalendarViews } from "@/components/calendar/calendar-views";
 import { MemberPicker } from "@/components/calendar/member-picker";
 import { SubscribePanel } from "@/components/calendar/subscribe-panel";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { MetricBanner } from "@/components/filters/metric-banner";
 import { AddNextAction } from "@/components/tasks/add-next-action";
 import { TaskListPanel, TaskLists } from "@/components/tasks/task-lists";
@@ -97,9 +98,17 @@ async function Content({
 
   return (
     <>
-      <h1 className="font-display text-title font-extrabold">
-        Calendar and Follow-Ups
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-title font-extrabold">
+          Calendar and Follow-Ups
+        </h1>
+        <ExportLink
+          href={csvHref("tasks", queryOf(params))}
+          data-testid="export-csv"
+        >
+          Export follow-ups CSV
+        </ExportLink>
+      </div>
       <p className="mt-1 text-ink-muted">{description}</p>
       {metric && metricTasks && (
         <div className="mt-5 flex flex-col gap-3">

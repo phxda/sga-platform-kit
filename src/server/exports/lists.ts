@@ -24,7 +24,11 @@ import {
   listInitiativeRows,
 } from "@/server/queries/initiative-list";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
-import { listTasks } from "@/server/queries/tasks";
+import { can } from "@/lib/permissions";
+import { getCommitteeIndex } from "@/server/queries/committees";
+import { listMembers } from "@/server/queries/members";
+import { listMetricTasks, listTasks } from "@/server/queries/tasks";
+import type { TaskListMetric } from "@/lib/metric-links";
 import type { CustomFieldDef } from "@/lib/custom-fields/types";
 
 // CSV for the list pages (task 7.3). Each export reads with the same query function, the same
@@ -40,6 +44,8 @@ export const LIST_KINDS = [
   "departments",
   "decisions",
   "tasks",
+  "members",
+  "committees",
 ] as const;
 export type ListKind = (typeof LIST_KINDS)[number];
 
@@ -81,7 +87,11 @@ export async function listCsv(
     case "decisions":
       return decisions(params);
     case "tasks":
-      return tasks();
+      return tasks(params);
+    case "members":
+      return members();
+    case "committees":
+      return committeesCsv();
   }
 }
 
@@ -289,12 +299,37 @@ async function decisions(params: ParamsLike): Promise<CsvTable> {
   };
 }
 
-/** The signed-in member's own follow-ups (My Work), the list the tasks table shows. */
-async function tasks(): Promise<CsvTable> {
-  const access = await getMyAccess();
-  const rows = access.memberId
-    ? await listTasks({ ownerId: access.memberId })
-    : [];
+/**
+ * The Calendar and Follow-Ups page's task list, from its own parameters: `metric=<key>` plus
+ * the shared filters (a dashboard number's follow-ups), else `member=<id|all>` (Leadership
+ * only, as on the page) or the caller's own.
+ */
+async function tasks(params: URLSearchParams): Promise<CsvTable> {
+  const [access, directory] = await Promise.all([
+    getMyAccess(),
+    getMemberDirectory(),
+  ]);
+  const metric = parseMetricParam(params, "tasks");
+  let rows;
+  if (metric) {
+    rows = await listMetricTasks(
+      metric.key as TaskListMetric,
+      parseFilters(params),
+    );
+  } else {
+    const requested = can(access, "view_all_calendars")
+      ? params.get("member")
+      : null;
+    const chosen = directory.find((m) => m.id === requested);
+    rows =
+      requested === "all"
+        ? await listTasks({ all: true })
+        : chosen
+          ? await listTasks({ ownerId: chosen.id })
+          : access.memberId
+            ? await listTasks({ ownerId: access.memberId })
+            : [];
+  }
   return {
     fileName: "follow-ups.csv",
     headers: [
@@ -319,5 +354,31 @@ async function tasks(): Promise<CsvTable> {
       r.initiative?.ref ?? null,
       r.communication?.ref ?? null,
     ]),
+  };
+}
+
+/** The Members page: active members with their current positions. */
+async function members(): Promise<CsvTable> {
+  const rows = (await listMembers()).filter((m) => m.status === "active");
+  return {
+    fileName: "members.csv",
+    headers: ["Name", "Positions"],
+    rows: rows.map((m) => [m.name, join(m.positions)]),
+  };
+}
+
+/** The Committees page: each committee with its active and overdue-update counts. */
+async function committeesCsv(): Promise<CsvTable> {
+  const rows = await getCommitteeIndex();
+  return {
+    fileName: "committees.csv",
+    headers: [
+      "Committee",
+      "Kind",
+      "Description",
+      "Active initiatives",
+      "Overdue updates",
+    ],
+    rows: rows.map((c) => [c.name, c.kind, c.description, c.active, c.overdue]),
   };
 }

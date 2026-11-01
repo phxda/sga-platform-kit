@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { Panel } from "@/components/ui/panel";
 import { listActiveMemberIds } from "@/server/queries/people";
 
@@ -31,7 +32,10 @@ async function Members() {
 export default function Page() {
   return (
     <>
-      <h1 className="font-display text-title font-extrabold">Members</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-title font-extrabold">Members</h1>
+        <ExportLink href={csvHref("members", "")} />
+      </div>
       <Suspense fallback={null}>
         <Members />
       </Suspense>

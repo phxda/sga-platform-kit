@@ -1,3 +1,4 @@
+import { ExportLink } from "@/components/exports/export-link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -283,6 +284,12 @@ async function ReportTab({
   const generate = new URLSearchParams(query);
   generate.set("tab", "report");
   generate.set("report", "1");
+  const exportQs = new URLSearchParams({
+    report: "committee",
+    subject: committeeId,
+    from: period.from,
+    to: period.to,
+  }).toString();
   const generated = params.report === "1";
   const metrics = generated
     ? await getCommitteeReportMetrics({ committeeId, filters })
@@ -290,7 +297,23 @@ async function ReportTab({
   return (
     <div className="flex flex-col gap-5">
       <ReportControls
-        picker={<PeriodPicker query={query} period={period} />}
+        picker={
+          <div className="flex flex-wrap items-center gap-2">
+            <PeriodPicker query={query} period={period} />
+            <ExportLink
+              href={`/api/export/csv/report?${exportQs}`}
+              size="sm"
+              data-testid="export-csv"
+            />
+            <ExportLink
+              href={`/api/export/pdf/report?${exportQs}`}
+              size="sm"
+              data-testid="export-pdf"
+            >
+              Download PDF
+            </ExportLink>
+          </div>
+        }
         generateHref={`/committees/${committeeId}?${generate.toString()}`}
         generated={generated}
       />
