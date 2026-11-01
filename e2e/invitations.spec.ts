@@ -67,7 +67,7 @@ test("re-inviting after expiry replaces the first positions", async ({
   await page.getByLabel("Email", { exact: true }).fill(invitee);
   await page.getByLabel("E2E Advisor", { exact: true }).check();
   await page.getByRole("button", { name: "Send invitation" }).click();
-  await expect(page.getByTestId("notice")).toContainText(
+  await noticeExpect(page.getByTestId("notice")).toContainText(
     `Invitation sent to ${invitee}.`,
   );
   const { error } = await admin()
@@ -84,7 +84,7 @@ test("re-inviting after expiry replaces the first positions", async ({
     .getByLabel("Class year for E2E Class of YYYY Senator")
     .fill("2027");
   await page.getByRole("button", { name: "Send invitation" }).click();
-  await expect(page.getByTestId("notice")).toContainText(
+  await noticeExpect(page.getByTestId("notice")).toContainText(
     `Invitation sent to ${invitee}.`,
   );
   const link = await page.getByTestId("dev-invite-link").getAttribute("href");
@@ -122,7 +122,7 @@ test("invite, accept and land with exactly the positions' access", async ({
     .selectOption({ label: "E2E Student Services" });
   await page.getByRole("button", { name: "Send invitation" }).click();
 
-  await expect(page.getByTestId("notice")).toContainText(
+  await noticeExpect(page.getByTestId("notice")).toContainText(
     `Invitation sent to ${invitee}.`,
   );
   const link = await page.getByTestId("dev-invite-link").getAttribute("href");
@@ -228,7 +228,7 @@ test("an expired invitation fails with a clear message, and resending fixes it",
   const row = page.getByTestId(`invitation-${email}`);
   await expect(row).toContainText("Expired");
   await row.getByRole("button", { name: "Resend" }).click();
-  await expect(page.getByTestId("notice")).toContainText(
+  await noticeExpect(page.getByTestId("notice")).toContainText(
     `Invitation resent to ${email}.`,
   );
   const link = await page.getByTestId("dev-invite-link").getAttribute("href");
@@ -275,7 +275,7 @@ test("a revoked or unknown invitation link is refused", async ({
     .getByTestId(`invitation-${pending}`)
     .getByRole("button", { name: "Revoke" })
     .click();
-  await expect(page.getByTestId("notice")).toContainText("revoked");
+  await noticeExpect(page.getByTestId("notice")).toContainText("revoked");
   await guest.goto(`/invite/${open.token}`);
   await noticeExpect(guest.locator("main").getByRole("alert")).toContainText(
     "no longer valid",
@@ -342,7 +342,7 @@ test("a deactivated member can't sign in, and their records stay", async ({
   await newAdmin(page);
   const row = page.getByTestId(`member-${email}`);
   await row.getByRole("button", { name: "Deactivate" }).click();
-  await expect(page.getByTestId("notice")).toContainText(
+  await noticeExpect(page.getByTestId("notice")).toContainText(
     "Their records are kept",
   );
   await expect(row).toContainText("Deactivated");
