@@ -51,7 +51,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 9.1 | Autofill a communication from an upload | build-sonnet-medium | done | b6f3288 | API mocked in tests; live accuracy testing on real samples left to SGA after launch. Added public.autofill_gate (log_records). No e2e for autofill |
 | 10.1 | End-to-end permission tests | build-sonnet-medium | done | 859cadf | Found+fixed leak: own Senator report needed no capability (migration 34, now own_senator_report). 80-cell matrix spec e2e/permissions.spec.ts. invitations.spec flakes in full runs (5s notice timeouts under load), passes alone |
 | 10.2 | Accessibility audit and fixes | build-sonnet-high | done | b02d02e | axe clean light+dark on ~45 pages; keyboard spec for six tasks. Still flaky under full-run load: invitations.spec getByTestId("notice") waits use the 5s default (10.4: raise to 20s); never run two Playwright runs at once (global-setup deletes E2E data) |
-| 10.4 | Performance pass | build-sonnet-medium | todo | | |
+| 10.4 | Performance pass | build-sonnet-medium | done | a33e523 | Measured at 5x in scratch DB (docs/performance.md): all far inside budgets; indexes added but made no measurable difference. Page render time not measured (app talks to one stack); recheck against production build in 10.6 |
 | 10.5 | Guides | build-haiku-low | todo | | |
 | 10.3 | Design QA and usability pass | build-opus-high | todo | | Approval gate |
 | 10.6 | Launch preparation | build-sonnet-low | todo | | Approval gate |
@@ -153,3 +153,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-01 · 10.1 · done, verify (512) + e2e (243) pass; 3 invitations load flakes passed on rerun (859cadf)
 2026-11-01 · 10.2 · dispatched
 2026-11-01 · 10.2 · done, verify (512) + e2e (252) pass; 2 load flakes passed on rerun (b02d02e)
+2026-11-01 · 10.4 · dispatched
+2026-11-01 · 10.4 · done, verify (512) + e2e (253) pass; 1 load flake passed on rerun (a33e523)
