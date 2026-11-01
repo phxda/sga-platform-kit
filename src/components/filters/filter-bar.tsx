@@ -138,13 +138,13 @@ export function FilterBar({
         <Popover.Trigger asChild>
           <button
             type="button"
-            aria-label={`Period: ${formatDate(period.from)} to ${formatDate(period.to)}`}
             className={cx(
               buttonClass("secondary", "sm"),
               !periodIsDefault && "border-brand bg-surface-selected",
             )}
           >
             <CalendarIcon aria-hidden="true" />
+            <span className="sr-only">Period: </span>
             <span className="tabular-nums">
               {formatDateShort(period.from)} – {formatDate(period.to)}
             </span>

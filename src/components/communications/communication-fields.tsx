@@ -339,6 +339,7 @@ export function CommunicationProperties(p: CommunicationPropertiesProps) {
       <Property label="Contact">
         <InlineEdit
           label="contact"
+          linked
           canEdit={p.canEdit}
           initial={r.contact.id}
           display={
@@ -346,7 +347,7 @@ export function CommunicationProperties(p: CommunicationPropertiesProps) {
               <Link
                 href={`/contacts/${r.contact.ref}`}
                 onClick={(e) => e.stopPropagation()}
-                className="text-table font-medium text-ink-link hover:underline"
+                className="pointer-events-auto relative text-table font-medium text-ink-link hover:underline"
               >
                 {r.contact.name}
               </Link>
@@ -382,6 +383,7 @@ export function CommunicationProperties(p: CommunicationPropertiesProps) {
       <Property label="Department">
         <InlineEdit
           label="department"
+          linked
           canEdit={p.canEdit}
           initial={r.department?.id ?? ""}
           display={
@@ -389,7 +391,7 @@ export function CommunicationProperties(p: CommunicationPropertiesProps) {
               <Link
                 href={`/departments/${r.department.ref}`}
                 onClick={(e) => e.stopPropagation()}
-                className="text-table font-medium text-ink-link hover:underline"
+                className="pointer-events-auto relative text-table font-medium text-ink-link hover:underline"
               >
                 {r.department.name}
               </Link>

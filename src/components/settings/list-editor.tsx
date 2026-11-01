@@ -226,7 +226,7 @@ export function ListEditor({
                         type="button"
                         disabled={pending}
                         className={secondaryButtonClass}
-                        aria-label={`Make ${entry.label} the default`}
+                        aria-label={`Make default: ${entry.label}`}
                         onClick={() =>
                           run(
                             setListDefault({ list: spec.key, id: entry.id }),

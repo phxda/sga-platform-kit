@@ -249,7 +249,10 @@ async function Content({
               <ul className="divide-y divide-line">
                 {page.contacts.map((c) => (
                   <li key={c.id} className="px-4 py-3 sm:px-5">
-                    <Link href={`/contacts/${c.ref}`} className={linkClass}>
+                    <Link
+                      href={`/contacts/${c.ref}`}
+                      className="text-ink-link underline"
+                    >
                       {c.full_name}
                     </Link>
                     {c.title && (

@@ -89,7 +89,7 @@ export function OutstandingItems({
                 {c.dueDate ? `, due ${formatDate(c.dueDate)}` : ""} ·{" "}
                 <Link
                   href={`/communications/${c.communicationRef}`}
-                  className="text-ink-link hover:underline"
+                  className="text-ink-link underline"
                 >
                   {c.communicationRef}
                 </Link>
@@ -105,7 +105,7 @@ export function OutstandingItems({
                 Open question ·{" "}
                 <Link
                   href={`/communications/${q.ref}`}
-                  className="text-ink-link hover:underline"
+                  className="text-ink-link underline"
                 >
                   {q.ref}
                 </Link>

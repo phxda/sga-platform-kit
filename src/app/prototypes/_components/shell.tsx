@@ -228,10 +228,10 @@ function TopBar({
         </button>
         <button
           type="button"
-          aria-label={`Account menu for ${user.name}`}
           className="flex h-9 items-center gap-2 rounded-control px-1 text-left hover:bg-surface-hover sm:px-1.5"
         >
           <Avatar initials={user.initials} size={28} />
+          <span className="sr-only">Account menu: </span>
           <span className="hidden flex-col leading-tight xl:flex">
             <span className="text-table font-semibold text-ink">
               {user.name}

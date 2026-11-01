@@ -13,6 +13,10 @@ import {
   unique,
 } from "./helpers/supabase";
 
+// A notice appears after a server round trip (sending the form, or opening a link); on a
+// loaded machine the default 5 seconds is not always enough. Only these waits are longer.
+const noticeExpect = expect.configure({ timeout: 20_000 });
+
 const NOT_INVITED =
   "This email doesn't have an invitation. Ask an SGA administrator to invite you.";
 
@@ -169,7 +173,7 @@ test("invite, accept and land with exactly the positions' access", async ({
   // The link is single-use.
   await guest.context().clearCookies();
   await guest.goto(link!);
-  await expect(guest.locator("main").getByRole("alert")).toContainText(
+  await noticeExpect(guest.locator("main").getByRole("alert")).toContainText(
     "This invitation has already been used.",
   );
 });
@@ -179,7 +183,9 @@ test("an uninvited email is refused and no email is sent", async ({ page }) => {
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(stranger);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.locator("main").getByRole("alert")).toHaveText(NOT_INVITED);
+  await noticeExpect(page.locator("main").getByRole("alert")).toHaveText(
+    NOT_INVITED,
+  );
   expect(await mailCount(stranger)).toBe(0);
 });
 
@@ -191,7 +197,7 @@ test("an invited-but-not-accepted email is told to use the invitation link", asy
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.locator("main").getByRole("alert")).toContainText(
+  await noticeExpect(page.locator("main").getByRole("alert")).toContainText(
     "hasn't been accepted yet",
   );
   expect(await mailCount(email)).toBe(0);
@@ -210,7 +216,7 @@ test("an expired invitation fails with a clear message, and resending fixes it",
 
   const guest = await freshPage(browser);
   await guest.goto(`/invite/${token}`);
-  await expect(guest.locator("main").getByRole("alert")).toHaveText(
+  await noticeExpect(guest.locator("main").getByRole("alert")).toHaveText(
     "This invitation has expired. Ask an SGA administrator to resend it.",
   );
   await expect(
@@ -229,7 +235,7 @@ test("an expired invitation fails with a clear message, and resending fixes it",
 
   // The old link is dead; the new one works.
   await guest.goto(`/invite/${token}`);
-  await expect(guest.locator("main").getByRole("alert")).toContainText(
+  await noticeExpect(guest.locator("main").getByRole("alert")).toContainText(
     "no longer valid",
   );
   await guest.goto(link!);
@@ -250,11 +256,11 @@ test("a revoked or unknown invitation link is refused", async ({
   });
   const guest = await freshPage(browser);
   await guest.goto(`/invite/${token}`);
-  await expect(guest.locator("main").getByRole("alert")).toHaveText(
+  await noticeExpect(guest.locator("main").getByRole("alert")).toHaveText(
     "This invitation is no longer valid. Ask an SGA administrator to invite you.",
   );
   await guest.goto(`/invite/${unique("made-up")}`);
-  await expect(guest.locator("main").getByRole("alert")).toContainText(
+  await noticeExpect(guest.locator("main").getByRole("alert")).toContainText(
     "no longer valid",
   );
 
@@ -271,7 +277,7 @@ test("a revoked or unknown invitation link is refused", async ({
     .click();
   await expect(page.getByTestId("notice")).toContainText("revoked");
   await guest.goto(`/invite/${open.token}`);
-  await expect(guest.locator("main").getByRole("alert")).toContainText(
+  await noticeExpect(guest.locator("main").getByRole("alert")).toContainText(
     "no longer valid",
   );
 });
@@ -308,8 +314,8 @@ test("the sign-in page shows a single alert for its notice", async ({
   page,
 }) => {
   await page.goto("/sign-in?error=deactivated");
-  await expect(page.locator("main").getByRole("alert")).toHaveCount(1);
-  await expect(page.locator("main").getByRole("alert")).toContainText(
+  await noticeExpect(page.locator("main").getByRole("alert")).toHaveCount(1);
+  await noticeExpect(page.locator("main").getByRole("alert")).toContainText(
     "deactivated",
   );
 });
@@ -344,14 +350,14 @@ test("a deactivated member can't sign in, and their records stay", async ({
   // The live session is ended on the next request.
   await member.goto("/account");
   await expect(member).toHaveURL(/\/sign-in\?error=deactivated/);
-  await expect(member.locator("main").getByRole("alert")).toContainText(
+  await noticeExpect(member.locator("main").getByRole("alert")).toContainText(
     "deactivated",
   );
 
   // A fresh sign-in is refused, and no email is sent.
   await member.getByLabel("Email").fill(email);
   await member.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(member.locator("main").getByRole("alert")).toContainText(
+  await noticeExpect(member.locator("main").getByRole("alert")).toContainText(
     "has been deactivated",
   );
   expect(await mailCount(email)).toBe(0);

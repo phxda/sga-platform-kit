@@ -37,6 +37,7 @@ export function InlineEdit<V>({
   savedMessage,
   className,
   block = true,
+  linked = false,
 }: {
   /** Names the field: "Edit {label}". */
   label: string;
@@ -49,6 +50,11 @@ export function InlineEdit<V>({
   className?: string;
   /** false: the trigger hugs its content (badges). */
   block?: boolean;
+  /**
+   * The display holds a link. A control may not contain another, so the edit button sits
+   * behind the display instead of around it; give the link `pointer-events-auto`.
+   */
+  linked?: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -153,6 +159,30 @@ export function InlineEdit<V>({
           </Button>
         </div>
       </form>
+    );
+  }
+
+  if (linked) {
+    return (
+      <div
+        className={cx(
+          "group relative -mx-2 rounded-control px-2 py-1 pr-7 transition-colors duration-150 focus-within:bg-surface-hover hover:bg-surface-hover",
+          block ? "block" : "inline-flex",
+          className,
+        )}
+      >
+        <button
+          type="button"
+          onClick={open}
+          aria-label={`Edit ${label}`}
+          className="peer absolute inset-0 cursor-pointer rounded-control"
+        />
+        <div className="pointer-events-none relative">{display}</div>
+        <Pencil1Icon
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1.5 right-1.5 text-ink-subtle opacity-0 group-hover:opacity-100 peer-focus-visible:opacity-100"
+        />
+      </div>
     );
   }
 

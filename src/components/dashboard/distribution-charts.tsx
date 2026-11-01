@@ -63,11 +63,13 @@ export function StatusChart({
             const content = (
               <>
                 <StatusBadge kind={s.kind} label={s.label} bare />
+                {/* Spaces between the cells keep the link's visible text readable as
+                    words, so its accessible name can contain it (WCAG 2.5.3). */}{" "}
                 <span className="text-right text-table font-semibold text-ink tabular-nums">
                   {s.count}
-                </span>
+                </span>{" "}
                 <span className="text-right text-table text-ink-muted tabular-nums">
-                  {percentOf(s.count, total)}%
+                  {`${percentOf(s.count, total)}%`}
                 </span>
               </>
             );
@@ -81,7 +83,7 @@ export function StatusChart({
                       { key: "status_distribution", group: s.id },
                       filters,
                     )}
-                    aria-label={`${s.label}: ${s.count} ${s.count === 1 ? "initiative" : "initiatives"}, ${percentOf(s.count, total)}%`}
+                    aria-label={`${s.label}: ${s.count} ${percentOf(s.count, total)}% of initiatives`}
                     className={cx(row, "hover:bg-surface-hover")}
                   >
                     {content}
@@ -160,7 +162,6 @@ export function OutcomeChart({
                       { key: "outcome_distribution", group: o.id },
                       filters,
                     )}
-                    aria-label={`${o.label}: ${o.count} ${o.count === 1 ? "initiative" : "initiatives"}`}
                     className="group block rounded-control"
                   >
                     {content}
