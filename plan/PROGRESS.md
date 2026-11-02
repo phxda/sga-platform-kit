@@ -54,7 +54,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 10.4 | Performance pass | build-sonnet-medium | done | a33e523 | Measured at 5x in scratch DB (docs/performance.md): all far inside budgets; indexes added but made no measurable difference. Page render time not measured (app talks to one stack); recheck against production build in 10.6 |
 | 10.5 | Guides | build-haiku-low | done | 5831971 | Docs only; labels spot-checked against source. docs/LAUNCH.md referenced but created in 10.6 |
 | 10.3 | Design QA and usability pass | build-opus-high | done | b01c30e | Approval gate. Six tasks timed 2-7s (e2e/usability-timing.spec.ts). Open SGA decision: timeline newest-first vs SPEC "chronological" (asked in usability script) |
-| 10.6 | Launch preparation | build-sonnet-low | todo | | Approval gate |
+| 10.6 | Launch preparation | build-sonnet-low | awaiting-approval | cb98765 | Approval gate. Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
 
 ## Log
 
@@ -161,3 +161,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-01 · 10.3 · awaiting-approval, verify (515) + e2e (253 + 3 load flakes pass alone) + perf (10) (b01c30e)
 2026-11-01 · 10.3 · approved by SGA
 2026-11-01 · FOLLOW-UP (SGA, after launch prep): restyle frontend to JHU brand (https://brand.jhu.edu/resources/download-library/ colors especially), drop generic 'vibe-coded' agent look, light mode must be the default theme. Not yet scheduled; frontend is SGA's area of jurisdiction
+2026-11-01 · 10.6 · dispatched
+2026-11-01 · 10.6 · awaiting-approval (cb98765)
