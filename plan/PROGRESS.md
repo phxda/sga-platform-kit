@@ -53,7 +53,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 10.2 | Accessibility audit and fixes | build-sonnet-high | done | b02d02e | axe clean light+dark on ~45 pages; keyboard spec for six tasks. Still flaky under full-run load: invitations.spec getByTestId("notice") waits use the 5s default (10.4: raise to 20s); never run two Playwright runs at once (global-setup deletes E2E data) |
 | 10.4 | Performance pass | build-sonnet-medium | done | a33e523 | Measured at 5x in scratch DB (docs/performance.md): all far inside budgets; indexes added but made no measurable difference. Page render time not measured (app talks to one stack); recheck against production build in 10.6 |
 | 10.5 | Guides | build-haiku-low | done | 5831971 | Docs only; labels spot-checked against source. docs/LAUNCH.md referenced but created in 10.6 |
-| 10.3 | Design QA and usability pass | build-opus-high | awaiting-approval | b01c30e | Approval gate. Six tasks timed 2-7s (e2e/usability-timing.spec.ts). Open SGA decision: timeline newest-first vs SPEC "chronological" (asked in usability script) |
+| 10.3 | Design QA and usability pass | build-opus-high | done | b01c30e | Approval gate. Six tasks timed 2-7s (e2e/usability-timing.spec.ts). Open SGA decision: timeline newest-first vs SPEC "chronological" (asked in usability script) |
 | 10.6 | Launch preparation | build-sonnet-low | todo | | Approval gate |
 
 ## Log
@@ -159,3 +159,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-01 · 10.5 · done (5831971)
 2026-11-01 · 10.3 · dispatched
 2026-11-01 · 10.3 · awaiting-approval, verify (515) + e2e (253 + 3 load flakes pass alone) + perf (10) (b01c30e)
+2026-11-01 · 10.3 · approved by SGA
+2026-11-01 · FOLLOW-UP (SGA, after launch prep): restyle frontend to JHU brand (https://brand.jhu.edu/resources/download-library/ colors especially), drop generic 'vibe-coded' agent look, light mode must be the default theme. Not yet scheduled; frontend is SGA's area of jurisdiction
