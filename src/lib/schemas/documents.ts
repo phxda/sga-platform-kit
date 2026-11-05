@@ -10,7 +10,10 @@ const title = z
   .min(1, "Give the document a title")
   .max(200, "Keep the title under 200 characters");
 
-const target = z.object({ type: z.enum(RECORD_TYPES), id: z.guid() });
+const target = z.object({
+  type: z.enum([...RECORD_TYPES, "finance_request"]),
+  id: z.guid(),
+});
 
 /** Step 1 of an upload: ask the server for an id and path, after it checks size and type. */
 export const prepareUploadSchema = z.object({

@@ -37,7 +37,7 @@ export async function getMaxUploadMb(): Promise<number> {
 
 /** Documents attached to a record, newest first. Archived ones are left out. */
 export async function listDocumentsFor(
-  type: RecordType,
+  type: RecordType | "finance_request",
   id: string,
 ): Promise<DocumentItem[]> {
   const supabase = await createClient();
