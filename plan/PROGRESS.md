@@ -54,7 +54,29 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 10.4 | Performance pass | build-sonnet-medium | done | a33e523 | Measured at 5x in scratch DB (docs/performance.md): all far inside budgets; indexes added but made no measurable difference. Page render time not measured (app talks to one stack); recheck against production build in 10.6 |
 | 10.5 | Guides | build-haiku-low | done | 5831971 | Docs only; labels spot-checked against source. docs/LAUNCH.md referenced but created in 10.6 |
 | 10.3 | Design QA and usability pass | build-opus-high | done | b01c30e | Approval gate. Six tasks timed 2-7s (e2e/usability-timing.spec.ts). Open SGA decision: timeline newest-first vs SPEC "chronological" (asked in usability script) |
-| 10.6 | Launch preparation | build-sonnet-low | awaiting-approval | cb98765 | Approval gate. Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
+| 11.1 | Finance schema, access and audit trail | build-opus-high | todo | |  |
+| 11.2 | Finance server actions and queries | build-sonnet-medium | todo | |  |
+| 11.3 | Finance tab: list and request page | build-sonnet-medium | todo | |  |
+| 11.4 | Finance in the rest of the platform | build-sonnet-medium | todo | |  |
+| 11.5 | Finance demo data | build-haiku-medium | todo | | Load demo data only in a scratch DB; never reset the main one |
+| 11.6 | Finance tests: permissions, accessibility, keyboard | build-sonnet-medium | todo | |  |
+| 11.R | Phase 11 review | phase-reviewer | todo | |  |
+| 12.1 | Minutes storage and extraction service | build-sonnet-high | todo | | Read the claude-api skill; MINUTES_MODEL default claude-sonnet-5-5 |
+| 12.2 | Review and accept screen | build-sonnet-high | todo | |  |
+| 12.3 | Minutes in settings, search, exports and reminders | build-sonnet-medium | todo | |  |
+| 12.4 | Minutes tests | build-sonnet-medium | todo | |  |
+| 12.R | Phase 12 review | phase-reviewer | todo | |  |
+| 13.1 | Design rounds in the Claude canvas | human | todo | | Approval gate. Not dispatched to a builder: orchestrator works with SGA in the design canvas (https://claude.ai/artifact/W9utdAietZy19EwbZLY4Ss), writes plan/DESIGN-DIRECTION.md, then sets awaiting-approval |
+| 13.2 | Tokens, theme default and fonts | build-sonnet-high | todo | |  |
+| 13.3 | App shell and shared components | build-opus-high | todo | |  |
+| 13.4 | Restyle pages, batch 1: Home, Initiatives, Communications | build-sonnet-high | todo | |  |
+| 13.5 | Restyle pages, batch 2: Committees, Contacts, Calendar, My Work, Finance | build-sonnet-high | todo | |  |
+| 13.6 | Restyle pages, batch 3: Reports, Settings, Sign-in, Welcome, Profile, Minutes, emails and PDFs | build-sonnet-high | todo | |  |
+| 13.7 | Visual regression and test repair | build-sonnet-medium | todo | |  |
+| 13.8 | Design QA | build-opus-high | todo | | Approval gate |
+| 13.R | Phase 13 review | phase-reviewer | todo | |  |
+| 14.1 | Update guides | build-haiku-low | todo | |  |
+| 10.6 | Launch preparation | build-sonnet-low | awaiting-approval | cb98765 | Approval gate. Moved to the end 2026-11-05 (work done in cb98765, depends 14.1). Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
 
 ## Log
 
@@ -163,3 +185,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-01 · FOLLOW-UP (SGA, after launch prep): restyle frontend to JHU brand (https://brand.jhu.edu/resources/download-library/ colors especially), drop generic 'vibe-coded' agent look, light mode must be the default theme. Not yet scheduled; frontend is SGA's area of jurisdiction
 2026-11-01 · 10.6 · dispatched
 2026-11-01 · 10.6 · awaiting-approval (cb98765)
+2026-11-05 · plan · merged phases 11-14 from plan/NEXT-PHASES.md into TASKS.md and PROGRESS.md; 10.6 moved to the end (still awaiting-approval)
