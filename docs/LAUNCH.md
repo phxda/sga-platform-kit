@@ -33,18 +33,18 @@ Then run the contents of `supabase/seed/seed.sql` in the Supabase SQL editor. Th
 
 ## 4. Environment variables (Vercel > Settings > Environment Variables, Production)
 
-| Name | Value |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | service-role key (secret) |
-| `APP_URL` | the production URL, no trailing slash |
-| `APP_ENV` | `production` |
-| `RESEND_API_KEY` | from step 5 |
-| `EMAIL_FROM` | for example `SGA Platform <noreply@your-domain>` |
-| `CRON_SECRET` | a long random string (`openssl rand -hex 32`) |
-| `ANTHROPIC_API_KEY` | optional, step 6 |
-| `AUTOFILL_MONTHLY_LIMIT` | optional, default 1000 |
+| Name                            | Value                                            |
+| ------------------------------- | ------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Project URL                                      |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key                                         |
+| `SUPABASE_SERVICE_ROLE_KEY`     | service-role key (secret)                        |
+| `APP_URL`                       | the production URL, no trailing slash            |
+| `APP_ENV`                       | `production`                                     |
+| `RESEND_API_KEY`                | from step 5                                      |
+| `EMAIL_FROM`                    | for example `SGA Platform <noreply@your-domain>` |
+| `CRON_SECRET`                   | a long random string (`openssl rand -hex 32`)    |
+| `ANTHROPIC_API_KEY`             | optional, step 6                                 |
+| `AUTOFILL_MONTHLY_LIMIT`        | optional, default 1000                           |
 
 Always set `APP_ENV=production`. The developer pages (`/dev/*`, `/prototypes`) and the demo sign-in shortcut work only when `APP_ENV` is `local`. Then deploy.
 
@@ -62,10 +62,10 @@ Autofill reads screenshots and PDFs with the Anthropic API. Set `ANTHROPIC_API_K
 
 Two jobs run on a schedule. `pg_cron` calls them through `pg_net`; each route checks `Authorization: Bearer <CRON_SECRET>` and answers 401 otherwise.
 
-| Route | Schedule | What it does |
-| --- | --- | --- |
+| Route                      | Schedule         | What it does                                                                                                   |
+| -------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |
 | `POST /api/jobs/reminders` | daily, 13:00 UTC | Runs `run_reminders(now())`: overdue reminders, escalation, due-soon notices. Then delivers the queued emails. |
-| `POST /api/jobs/email` | every 5 minutes | Delivers pending notification emails. |
+| `POST /api/jobs/email`     | every 5 minutes  | Delivers pending notification emails.                                                                          |
 
 Both are safe to run more than once. In the Supabase SQL editor (Vault holds the URL and secret; the secret must equal Vercel's `CRON_SECRET`):
 

@@ -1138,6 +1138,211 @@ export type Database = {
           },
         ];
       };
+      finance_actions: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          finance_request_id: string;
+          id: string;
+          member_id: string | null;
+          note: string;
+          occurred_on: string;
+          status_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          finance_request_id: string;
+          id?: string;
+          member_id?: string | null;
+          note: string;
+          occurred_on?: string;
+          status_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          finance_request_id?: string;
+          id?: string;
+          member_id?: string | null;
+          note?: string;
+          occurred_on?: string;
+          status_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_actions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_actions_finance_request_id_fkey";
+            columns: ["finance_request_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_actions_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_actions_status_id_fkey";
+            columns: ["status_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_statuses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_requests: {
+        Row: {
+          approved_amount_cents: number | null;
+          closed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          due_date: string | null;
+          id: string;
+          is_archived: boolean;
+          outcome_note: string | null;
+          po_invoice_number: string | null;
+          ref: string;
+          requested_amount_cents: number;
+          rso_email: string | null;
+          rso_name: string | null;
+          search_vector: unknown;
+          sga_contact_member_id: string | null;
+          status_changed_at: string;
+          status_id: string;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          approved_amount_cents?: number | null;
+          closed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description: string;
+          due_date?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          outcome_note?: string | null;
+          po_invoice_number?: string | null;
+          ref: string;
+          requested_amount_cents: number;
+          rso_email?: string | null;
+          rso_name?: string | null;
+          search_vector?: never;
+          sga_contact_member_id?: string | null;
+          status_changed_at: string;
+          status_id: string;
+          title: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          approved_amount_cents?: number | null;
+          closed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          due_date?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          outcome_note?: string | null;
+          po_invoice_number?: string | null;
+          ref?: string;
+          requested_amount_cents?: number;
+          rso_email?: string | null;
+          rso_name?: string | null;
+          search_vector?: never;
+          sga_contact_member_id?: string | null;
+          status_changed_at?: string;
+          status_id?: string;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_requests_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_requests_sga_contact_member_id_fkey";
+            columns: ["sga_contact_member_id"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_requests_status_id_fkey";
+            columns: ["status_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_statuses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_requests_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_statuses: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_archived: boolean;
+          is_default: boolean;
+          kind: Database["public"]["Enums"]["finance_status_kind"];
+          label: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          is_default?: boolean;
+          kind: Database["public"]["Enums"]["finance_status_kind"];
+          label: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          is_default?: boolean;
+          kind?: Database["public"]["Enums"]["finance_status_kind"];
+          label?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       initiative_owners: {
         Row: {
           committee_id: string | null;
@@ -2941,6 +3146,13 @@ export type Database = {
         | "other";
       document_kind: "file" | "link";
       email_status: "pending" | "sent" | "skipped" | "failed";
+      finance_status_kind:
+        | "requested"
+        | "in_review"
+        | "approved"
+        | "paid"
+        | "denied"
+        | "withdrawn";
       member_status: "invited" | "active" | "deactivated";
       notebook_visibility: "personal" | "shared";
       notification_event:
@@ -2961,7 +3173,8 @@ export type Database = {
         | "decision"
         | "document"
         | "contact"
-        | "department";
+        | "department"
+        | "finance_request";
       reminder_kind: "due_soon" | "reminder" | "escalation";
       reminder_subject: "initiative" | "task";
       status_kind:
@@ -3143,6 +3356,14 @@ export const Constants = {
       ],
       document_kind: ["file", "link"],
       email_status: ["pending", "sent", "skipped", "failed"],
+      finance_status_kind: [
+        "requested",
+        "in_review",
+        "approved",
+        "paid",
+        "denied",
+        "withdrawn",
+      ],
       member_status: ["invited", "active", "deactivated"],
       notebook_visibility: ["personal", "shared"],
       notification_event: [
@@ -3169,6 +3390,7 @@ export const Constants = {
         "document",
         "contact",
         "department",
+        "finance_request",
       ],
       reminder_kind: ["due_soon", "reminder", "escalation"],
       reminder_subject: ["initiative", "task"],

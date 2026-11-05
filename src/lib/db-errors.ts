@@ -20,6 +20,7 @@ export const DOMAIN_ERRORS: Record<string, DomainErrorKey> = {
   SG007: "immutable",
   SG008: "abandon_not_allowed",
   SG009: "forbidden_change",
+  SG010: "finance_outcome_required",
 };
 
 const FALLBACK: Record<DomainErrorKey, string> = {
@@ -32,6 +33,7 @@ const FALLBACK: Record<DomainErrorKey, string> = {
   immutable: "That value can't be changed.",
   abandon_not_allowed: "You can only abandon initiatives you originated.",
   forbidden_change: "You don't have permission to make that change.",
+  finance_outcome_required: "Add an outcome note before closing the request.",
 };
 
 // Functions raise their own sentences, written for people, with hint 'show'.

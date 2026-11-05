@@ -14,5 +14,6 @@ truncate
   public.outcomes,
   public.communication_channels,
   public.communication_statuses,
+  public.finance_statuses,
   public.members
 cascade;

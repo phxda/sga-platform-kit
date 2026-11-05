@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { DOMAIN_ERRORS, toActionError } from "./db-errors";
 
 describe("toActionError", () => {
-  it("maps every domain SQLSTATE SG001 to SG009 to its key, using the database message", () => {
-    expect(Object.keys(DOMAIN_ERRORS)).toHaveLength(9);
+  it("maps every domain SQLSTATE SG001 to SG010 to its key, using the database message", () => {
+    expect(Object.keys(DOMAIN_ERRORS)).toHaveLength(10);
     for (const [code, key] of Object.entries(DOMAIN_ERRORS)) {
       const error = toActionError({ code, message: "Written for people." });
       expect(error).toEqual({ code: key, message: "Written for people." });
@@ -17,6 +17,13 @@ describe("toActionError", () => {
     expect(toActionError({ code: "SG009", message: "" }).code).toBe(
       "forbidden_change",
     );
+  });
+
+  it("maps SG010, the finance outcome-note guard (task 11.1)", () => {
+    expect(toActionError({ code: "SG010", message: "" })).toEqual({
+      code: "finance_outcome_required",
+      message: "Add an outcome note before closing the request.",
+    });
   });
 
   it("maps permission, conflict and reference errors", () => {

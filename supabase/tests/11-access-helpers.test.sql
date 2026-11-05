@@ -13,7 +13,7 @@ select ok(
   and private.tier_capabilities('senator') <@ private.tier_capabilities('committee_lead')
   and private.tier_capabilities('committee_lead') <@ private.tier_capabilities('leadership'),
   'each tier has every capability of the tiers below it');
-select is(cardinality(private.all_capabilities()), 20, 'twenty capabilities exist');
+select is(cardinality(private.all_capabilities()), 21, 'twenty-one capabilities exist (finance_access, task 11.1)');
 select is(private.tier_capabilities('viewer'), array['view_records'], 'Viewer only reads');
 select ok(not ('create_initiative' = any (private.tier_capabilities('executive'))),
   'Executive tier cannot create initiatives (D1, D2)');

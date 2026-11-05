@@ -10,7 +10,8 @@ export type DomainErrorKey =
   | "invalid_link"
   | "immutable"
   | "abandon_not_allowed"
-  | "forbidden_change";
+  | "forbidden_change"
+  | "finance_outcome_required";
 
 export type ActionError = {
   code:

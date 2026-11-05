@@ -78,7 +78,7 @@ describe("TIER_CAPABILITIES", () => {
   it("gives Leadership every capability (D3) and lists each capability once", () => {
     expect(sorted(TIER_CAPABILITIES.leadership)).toEqual(sorted(CAPABILITIES));
     expect(new Set(CAPABILITIES).size).toBe(CAPABILITIES.length);
-    expect(CAPABILITIES).toHaveLength(20);
+    expect(CAPABILITIES).toHaveLength(21);
   });
 
   it("keeps the D1/D2/D4 tier boundaries", () => {
@@ -88,6 +88,13 @@ describe("TIER_CAPABILITIES", () => {
     expect(TIER_CAPABILITIES.senator).toContain("create_initiative");
     expect(TIER_CAPABILITIES.committee_lead).not.toContain("reports_tab");
     expect(TIER_CAPABILITIES.committee_lead).not.toContain("administer");
+  });
+
+  it("gives finance_access by tier to Leadership only (task 11.1)", () => {
+    for (const tier of TIERS)
+      expect(TIER_CAPABILITIES[tier].includes("finance_access"), tier).toBe(
+        tier === "leadership",
+      );
   });
 });
 
@@ -196,6 +203,23 @@ describe("parseAccess", () => {
     expect(access.capabilities).toEqual(["view_records"]);
     expect(access.leadCommitteeIds).toEqual([]);
     expect(access.committeeIds).toEqual([AA]);
+  });
+
+  it("keeps finance_access that my_access() adds for a Finance position", () => {
+    // A Senator holding a position in the Finance committee: the database adds the
+    // capability to the tier's set (private.current_capabilities).
+    const access = parseAccess({
+      member_id: ME,
+      tiers: ["senator"],
+      capabilities: [...TIER_CAPABILITIES.senator, "finance_access"],
+      lead_committee_ids: [],
+      committee_ids: [AA],
+    });
+    expect(can(access, "finance_access")).toBe(true);
+    expect(can(access, "administer")).toBe(false);
+    expect(can(accessFor(["senator"]), "finance_access")).toBe(false);
+    expect(can(accessFor(["committee_lead"]), "finance_access")).toBe(false);
+    expect(can(accessFor(["leadership"]), "finance_access")).toBe(true);
   });
 
   it("gives no access without an active member", () => {

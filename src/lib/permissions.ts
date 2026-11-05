@@ -10,6 +10,11 @@
  * A member's tiers come from their current positions, and their capabilities are the union
  * of those tiers' capabilities (D1). Positions are data: moving a position to another tier
  * in Settings changes access on the next request, with no deploy.
+ *
+ * One capability is not only a tier's: `finance_access` (task 11.1) belongs to Leadership
+ * and to anyone holding a current position in the Finance committee, of any tier. The
+ * database adds it in `private.current_capabilities()`, so it reaches the app through
+ * `my_access()`; `capabilitiesFor(tiers)` gives the tier part only.
  */
 
 /** Least to most access (D1). */
@@ -58,6 +63,9 @@ const ADDED_BY_TIER = {
     "administer",
     "edit_any_record",
     "read_shared_notebooks",
+    // Also held by anyone with a current position in the Finance committee, of any tier
+    // (task 11.1): `my_access()` adds it, so `can(access, "finance_access")` answers both.
+    "finance_access",
   ],
 } as const satisfies Record<Tier, readonly string[]>;
 
@@ -98,6 +106,7 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   edit_any_record:
     "Edit or close anyone's communications, follow-ups, decisions and documents",
   read_shared_notebooks: "Read members' shared notebooks",
+  finance_access: "See and manage finance requests",
 };
 
 /** Capabilities per tier, cumulative from Viewer to Leadership. */

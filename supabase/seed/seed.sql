@@ -93,6 +93,17 @@ insert into public.communication_statuses (label, kind, sort_order, is_default) 
   ('Closed', 'closed', 4, false)
 on conflict do nothing;
 
+-- Finance request statuses (task 11.1), each mapped to a fixed kind like the other lists.
+-- Paid, Denied and Withdrawn are closed kinds: closing a request needs an outcome note.
+insert into public.finance_statuses (label, kind, sort_order, is_default) values
+  ('Requested', 'requested', 1, true),
+  ('Under review', 'in_review', 2, false),
+  ('Approved', 'approved', 3, false),
+  ('Paid', 'paid', 4, false),
+  ('Denied', 'denied', 5, false),
+  ('Withdrawn', 'withdrawn', 6, false)
+on conflict do nothing;
+
 -- Settings: one row whose column defaults are the D6, D8 (no logo, so the placeholder shows)
 -- and D11 (autofill off) values.
 insert into public.settings (id) values (true)

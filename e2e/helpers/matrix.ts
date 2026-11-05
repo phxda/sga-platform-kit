@@ -160,7 +160,18 @@ export const cellOf = (row: MatrixRowId, tier: Tier): Cell => {
   return found.cells[TIERS.indexOf(tier)]!;
 };
 
-/** The "Key" column of every row of the access matrix table in ARCHITECTURE.md section 5.2. */
+/**
+ * Rows of the architecture table whose pages don't exist yet, by their "Key" column. Each is
+ * built in its own phase and gets its cells here (and a check in permissions.spec.ts) once its
+ * UI ships: Finance (`finance_access`, schema in task 11.1) in task 11.6. Until then the
+ * database side of the row is proven by pgTAP (supabase/tests/58-finance.test.sql).
+ */
+export const ROWS_WITHOUT_UI_YET: readonly string[] = ["finance_access"];
+
+/**
+ * The "Key" column of every row of the access matrix table in ARCHITECTURE.md section 5.2,
+ * except the rows in ROWS_WITHOUT_UI_YET.
+ */
 export function architectureKeys(): string[] {
   const text = readFileSync(
     resolve(__dirname, "../../ARCHITECTURE.md"),
@@ -173,13 +184,15 @@ export function architectureKeys(): string[] {
     .split("\n")
     .filter((line) => line.startsWith("|"))
     .slice(2); // header and separator
-  return rows.map((line) => {
-    const cells = line.split("|").slice(1, -1);
-    const key = cells[cells.length - 1]!;
-    const names = [...key.matchAll(/`([a-z_]+)`/g)].map((m) => m[1]!);
-    // The roster row names its Leadership route in prose: "(Leadership via `administer`)".
-    return names.length > 0 ? names.join(",") : "none";
-  });
+  return rows
+    .map((line) => {
+      const cells = line.split("|").slice(1, -1);
+      const key = cells[cells.length - 1]!;
+      const names = [...key.matchAll(/`([a-z_]+)`/g)].map((m) => m[1]!);
+      // The roster row names its Leadership route in prose: "(Leadership via `administer`)".
+      return names.length > 0 ? names.join(",") : "none";
+    })
+    .filter((keys) => !ROWS_WITHOUT_UI_YET.includes(keys));
 }
 
 /** Problems between the table above and `permissions.ts`; empty when they agree. */
