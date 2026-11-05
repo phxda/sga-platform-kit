@@ -54,7 +54,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 10.4 | Performance pass | build-sonnet-medium | done | a33e523 | Measured at 5x in scratch DB (docs/performance.md): all far inside budgets; indexes added but made no measurable difference. Page render time not measured (app talks to one stack); recheck against production build in 10.6 |
 | 10.5 | Guides | build-haiku-low | done | 5831971 | Docs only; labels spot-checked against source. docs/LAUNCH.md referenced but created in 10.6 |
 | 10.3 | Design QA and usability pass | build-opus-high | done | b01c30e | Approval gate. Six tasks timed 2-7s (e2e/usability-timing.spec.ts). Open SGA decision: timeline newest-first vs SPEC "chronological" (asked in usability script) |
-| 11.1 | Finance schema, access and audit trail | build-opus-high | todo | |  |
+| 11.1 | Finance schema, access and audit trail | build-opus-high | done | 9d50d48 | Access = Finance-committee position (any tier, found by slug finance) or Leadership; Treasurer position alone does not grant it. Viewer-tier Finance position cannot attach files or link records (log_records). Closing action with no outcome note uses its note. Main local DB lacks finance statuses (in seed.sql only): load them with a targeted insert in 11.3/11.5, no reseed. 11.4 must add finance statuses to config_list_usage, reassign_config_entry, reorder_config_list, set_config_list_default. Add FIN- to CLAUDE.md record IDs |
 | 11.2 | Finance server actions and queries | build-sonnet-medium | todo | |  |
 | 11.3 | Finance tab: list and request page | build-sonnet-medium | todo | |  |
 | 11.4 | Finance in the rest of the platform | build-sonnet-medium | todo | |  |
@@ -186,3 +186,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-01 · 10.6 · dispatched
 2026-11-01 · 10.6 · awaiting-approval (cb98765)
 2026-11-05 · plan · merged phases 11-14 from plan/NEXT-PHASES.md into TASKS.md and PROGRESS.md; 10.6 moved to the end (still awaiting-approval)
+2026-11-05 · 11.1 · dispatched to build-opus-high
+2026-11-05 · 11.1 · done, verify (518 + 2277 pgTAP) + permissions spec (82) pass (9d50d48)
