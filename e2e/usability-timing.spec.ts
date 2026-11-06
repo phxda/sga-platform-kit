@@ -5,6 +5,7 @@ import {
   admin,
   createActiveMember,
   demoEmail,
+  ensurePosition,
   unique,
 } from "./helpers/supabase";
 
@@ -279,5 +280,61 @@ test(
       `/dev/sign-in?email=${encodeURIComponent(s.email)}&next=${encodeURIComponent("/")}`,
     );
     await sixTasks(page, s, true);
+  },
+);
+
+test(
+  "logging a finance action takes under 30 seconds from the Finance tab",
+  PERF,
+  async ({ page }) => {
+    await ensurePosition("E2E Usability Finance Leadership", "leadership", {
+      group: "executive",
+    });
+    const email = demoEmail("e2e-usability-finance");
+    const { memberId } = await createActiveMember({
+      email,
+      fullName: `E2E Usability Finance ${unique("m").slice(2)}`,
+      positionName: "E2E Usability Finance Leadership",
+    });
+    const db = admin();
+    const { data: status } = await db
+      .from("finance_statuses")
+      .select("id")
+      .eq("is_default", true)
+      .single();
+    const title = `E2E Usability finance ${unique("f").slice(2)}`;
+    const { data: request } = await db
+      .from("finance_requests")
+      .insert({
+        ref: "",
+        title,
+        description: "Created by an end-to-end test.",
+        requested_amount_cents: 80_000,
+        status_id: status!.id,
+        status_changed_at: new Date().toISOString(),
+        sga_contact_member_id: memberId,
+      })
+      .select("ref")
+      .single();
+    await page.goto(
+      `/dev/sign-in?email=${encodeURIComponent(email)}&next=${encodeURIComponent("/finance")}`,
+    );
+    await expect(
+      page.getByRole("heading", { name: "Finance", exact: true }),
+    ).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await timed("log a finance action", async () => {
+      await page.getByRole("link", { name: title }).first().click();
+      await expect(page).toHaveURL(new RegExp(`/finance/${request!.ref}$`));
+      await page.getByRole("button", { name: "Add action" }).click();
+      const sheet = page.getByRole("dialog", { name: "Add action" });
+      await sheet
+        .getByLabel("What happened (required)")
+        .fill("Called the RSO treasurer");
+      await sheet.getByRole("button", { name: "Add action" }).click();
+      await expect(page.getByTestId("actions-list")).toContainText(
+        "Called the RSO treasurer",
+      );
+    });
   },
 );

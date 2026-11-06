@@ -30,6 +30,7 @@ type Refs = {
   member: string;
   report: string;
   invitation: string;
+  finance: string;
 };
 
 let refs: Refs;
@@ -86,7 +87,28 @@ test.beforeAll(async () => {
     email: `${unique("a11y-invitee")}@e2e.example.edu`,
     positionName: "E2E A11y Newcomer",
   });
+  // The local database may have no finance demo rows: make one ("E2E ..." is cleaned up).
+  const { data: financeStatus } = await db
+    .from("finance_statuses")
+    .select("id")
+    .eq("is_default", true)
+    .single();
+  const { data: financeRequest, error: financeError } = await db
+    .from("finance_requests")
+    .insert({
+      ref: "",
+      title: `E2E A11y finance ${unique("f")}`,
+      description: "Created by the accessibility audit.",
+      requested_amount_cents: 5_000,
+      status_id: financeStatus!.id,
+      status_changed_at: new Date().toISOString(),
+      sga_contact_member_id: created.memberId,
+    })
+    .select("ref")
+    .single();
+  if (financeError) throw financeError;
   refs = {
+    finance: financeRequest!.ref,
     initiative: await first("initiatives"),
     communication: await first("communications"),
     contact: await first("contacts"),
@@ -172,6 +194,8 @@ function signedInPages(r: Refs) {
     `/decisions/${r.decision}`,
     `/decisions/${r.decision}/edit`,
     "/calendar",
+    "/finance",
+    `/finance/${r.finance}`,
     "/reports",
     "/reports?report=senator",
     "/reports?report=committee",

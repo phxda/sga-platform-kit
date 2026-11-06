@@ -4,6 +4,7 @@ import {
   admin,
   createActiveMember,
   demoEmail,
+  ensurePosition,
   unique,
 } from "./helpers/supabase";
 
@@ -260,4 +261,57 @@ test("with reduced motion the sheet and toasts do not animate", async ({
       .map((el) => el.tagName),
   );
   expect(moving).toEqual([]);
+});
+
+test("a Finance request is made and an action logged by keyboard alone", async ({
+  page,
+}) => {
+  await ensurePosition("E2E Keyboard Finance Leadership", "leadership", {
+    group: "executive",
+  });
+  const email = demoEmail("e2e-keyboard-finance");
+  await createActiveMember({
+    email,
+    fullName: `E2E Keyboard Finance ${unique("m").slice(2)}`,
+    positionName: "E2E Keyboard Finance Leadership",
+  });
+  const stamp = unique("k").slice(2);
+  const title = `E2E Keyboard finance ${stamp}`;
+  await page.goto(
+    `/dev/sign-in?email=${encodeURIComponent(email)}&next=${encodeURIComponent("/finance")}`,
+  );
+  await expect(
+    page.getByRole("heading", { name: "Finance", exact: true }),
+  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  // The list's controls are all reachable by Tab, and the new-request sheet opens on Enter.
+  await tabTo(page, page.getByRole("button", { name: "New request" }));
+  await page.keyboard.press("Enter");
+  const sheet = page.getByRole("dialog", { name: "New finance request" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByLabel("Title (required)")).toBeFocused();
+  await page.keyboard.type(title);
+  await tabTo(page, sheet.getByLabel("Description (required)"));
+  await page.keyboard.type("Keyboard-only run: catering quote.");
+  await tabTo(page, sheet.getByLabel("Requested amount (dollars) (required)"));
+  await page.keyboard.type("250");
+  await tabTo(page, sheet.getByRole("button", { name: "Create request" }));
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/finance\/FIN-\d+$/);
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  await tabTo(page, page.getByRole("button", { name: "Add action" }).first());
+  await page.keyboard.press("Enter");
+  const action = page.getByRole("dialog", { name: "Add action" });
+  await expect(action).toBeVisible();
+  await tabTo(page, action.getByLabel("What happened (required)"));
+  await page.keyboard.type(`Keyboard action ${stamp}`);
+  await tabTo(page, action.getByRole("button", { name: "Add action" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("actions-list")).toContainText(
+    `Keyboard action ${stamp}`,
+  );
+  await expect(action).toBeHidden();
 });

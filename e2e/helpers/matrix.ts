@@ -20,7 +20,15 @@ export { TIERS, type Tier };
  * own items; `all` everyone's.
  */
 export type Cell =
-  "no" | "yes" | "owned" | "originated" | "committee" | "any" | "own" | "all";
+  | "no"
+  | "yes"
+  | "owned"
+  | "originated"
+  | "committee"
+  | "any"
+  | "own"
+  | "all"
+  | "finance";
 
 export const MATRIX_ROWS = [
   "view_records",
@@ -39,6 +47,7 @@ export const MATRIX_ROWS = [
   "edit_any_record",
   "personal_notebook",
   "shared_notebook",
+  "finance",
 ] as const;
 export type MatrixRowId = (typeof MATRIX_ROWS)[number];
 
@@ -153,6 +162,12 @@ export const MATRIX: readonly MatrixRow[] = [
     capabilities: ["read_shared_notebooks"],
     cells: ["own", "own", "own", "own", "all"],
   },
+  {
+    id: "finance",
+    keys: "finance_access",
+    capabilities: ["finance_access"],
+    cells: ["finance", "finance", "finance", "finance", "yes"],
+  },
 ];
 
 export const cellOf = (row: MatrixRowId, tier: Tier): Cell => {
@@ -161,12 +176,10 @@ export const cellOf = (row: MatrixRowId, tier: Tier): Cell => {
 };
 
 /**
- * Rows of the architecture table whose pages don't exist yet, by their "Key" column. Each is
- * built in its own phase and gets its cells here (and a check in permissions.spec.ts) once its
- * UI ships: Finance (`finance_access`, schema in task 11.1) in task 11.6. Until then the
- * database side of the row is proven by pgTAP (supabase/tests/58-finance.test.sql).
+ * Rows of the architecture table with no UI to test yet, by their "Key" column. None now:
+ * Finance (`finance_access`) got its cells in task 11.6.
  */
-export const ROWS_WITHOUT_UI_YET: readonly string[] = ["finance_access"];
+export const ROWS_WITHOUT_UI_YET: readonly string[] = [];
 
 /**
  * The "Key" column of every row of the access matrix table in ARCHITECTURE.md section 5.2,
@@ -212,7 +225,10 @@ export function matrixProblems(): string[] {
             ? (cell === "all") === holds
             : row.id === "calendar"
               ? (cell === "all") === holds
-              : (cell !== "no") === holds;
+              : row.id === "finance"
+                ? // Leadership holds it by tier; the others only through a Finance position.
+                  (cell === "yes") === holds
+                : (cell !== "no") === holds;
       if (!granted)
         problems.push(
           `${row.id} / ${tier}: "${cell}" disagrees with permissions.ts`,

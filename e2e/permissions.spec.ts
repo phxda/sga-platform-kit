@@ -51,6 +51,9 @@ type Fixtures = {
   taskTitle: string;
   notes: Record<Tier, { personal: string; shared: string }>;
   ownerNotes: { personal: string; shared: string };
+  /** Per tier below Leadership: a member whose position is in the Finance committee. */
+  financeMembers: Record<Exclude<Tier, "leadership">, Who>;
+  financeRequest: { ref: string; title: string };
 };
 
 let F: Fixtures;
@@ -276,7 +279,67 @@ test.beforeAll(async () => {
   const { error: notesError } = await db.from("notebook_entries").insert(rows);
   if (notesError) throw notesError;
 
+  // Finance: a position per tier affiliated with the Finance committee, one member in each,
+  // and a request to open.
+  const { data: financeCommittee } = await db
+    .from("committees")
+    .select("id")
+    .eq("slug", "finance")
+    .single();
+  const financeMembers = {} as Fixtures["financeMembers"];
+  for (const tier of TIERS) {
+    if (tier === "leadership") continue;
+    const positionName = `E2E Perm Finance ${tier}`;
+    const found = await db
+      .from("positions")
+      .select("id")
+      .eq("name", positionName)
+      .maybeSingle();
+    if (!found.data) {
+      const { error } = await db.from("positions").insert({
+        name: positionName,
+        tier,
+        position_group:
+          tier === "viewer"
+            ? "advisor"
+            : tier === "executive"
+              ? "executive"
+              : tier === "committee_lead"
+                ? "senate_internal"
+                : "senate_external",
+        committee_id: financeCommittee!.id,
+      });
+      if (error && error.code !== "23505") throw error;
+    }
+    const email = demoEmail(`e2e-perm-fin-${tier}`);
+    const fullName = `E2E Perm Fin ${tier} ${unique("m").slice(2)}`;
+    const created = await createActiveMember({ email, fullName, positionName });
+    financeMembers[tier] = { email, fullName, memberId: created.memberId };
+  }
+  const { data: financeStatus } = await db
+    .from("finance_statuses")
+    .select("id")
+    .eq("is_default", true)
+    .single();
+  const financeTitle = `E2E ${tag} finance request`;
+  const { data: financeRow, error: financeError } = await db
+    .from("finance_requests")
+    .insert({
+      ref: "",
+      title: financeTitle,
+      description: "Created by an end-to-end permission test.",
+      requested_amount_cents: 12_300,
+      status_id: financeStatus!.id,
+      status_changed_at: new Date().toISOString(),
+      sga_contact_member_id: owner.memberId,
+    })
+    .select("ref")
+    .single();
+  if (financeError) throw financeError;
+
   F = {
+    financeMembers,
+    financeRequest: { ref: financeRow!.ref, title: financeTitle },
     members,
     owner,
     committeeA,
@@ -302,6 +365,13 @@ async function signIn(page: Page, tier: Tier, next: string) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(
     `/dev/sign-in?email=${encodeURIComponent(F.members[tier].email)}&next=${encodeURIComponent(next)}`,
+  );
+}
+
+async function signInAs(page: Page, email: string, next: string) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(
+    `/dev/sign-in?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`,
   );
 }
 
@@ -807,6 +877,59 @@ const CHECKS: Record<MatrixRowId, (ctx: Ctx) => Promise<void>> = {
       `/api/search?q=${encodeURIComponent(F.ownerNotes.shared)}&limit=25`,
     );
     expect(await found.text()).not.toContain(F.ownerNotes.shared);
+  },
+
+  // Finance: Leadership by tier; every other tier only through a position in the Finance
+  // committee. A Viewer with one can read and not attach or link (log_records).
+  async finance({ page, tier, cell }) {
+    const request = `/finance/${F.financeRequest.ref}`;
+    const holds = async (email: string) => {
+      await signInAs(page, email, "/");
+      return sidebarHas(page, "Finance");
+    };
+    if (cell === "yes") {
+      expect(await holds(F.members[tier].email)).toBe(true);
+      await expectPage(page, "/finance", true);
+      await expectPage(page, request, true);
+      await expect(
+        page.getByRole("button", { name: "Attach document" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Link records" }),
+      ).toBeVisible();
+      const search = await page.request.get(
+        `/api/search?q=${encodeURIComponent(F.financeRequest.title)}&limit=25`,
+      );
+      expect(await search.text()).toContain(F.financeRequest.ref);
+      return;
+    }
+    const t = tier as Exclude<Tier, "leadership">;
+    // Without a Finance position: no tab, the access page, no search hit, no CSV.
+    expect(await holds(F.members[t].email)).toBe(false);
+    await expectPage(page, "/finance", false);
+    await expectPage(page, request, false);
+    const hidden = await page.request.get(
+      `/api/search?q=${encodeURIComponent(F.financeRequest.title)}&limit=25`,
+    );
+    expect(await hidden.text()).not.toContain(F.financeRequest.ref);
+    // With one: the tab, the list and the request.
+    expect(await holds(F.financeMembers[t].email)).toBe(true);
+    await expectPage(page, "/finance", true);
+    await expect(
+      page.getByRole("button", { name: "New request" }),
+    ).toBeVisible();
+    await expectPage(page, request, true);
+    const attaches = tier !== "viewer";
+    await expect(
+      page.getByRole("button", { name: "Attach document" }),
+    ).toHaveCount(attaches ? 1 : 0);
+    await expect(
+      page.getByRole("button", { name: "Link records" }),
+    ).toHaveCount(attaches ? 1 : 0);
+    const found = await page.request.get(
+      `/api/search?q=${encodeURIComponent(F.financeRequest.title)}&limit=25`,
+    );
+    expect(await found.text()).toContain(F.financeRequest.ref);
   },
 };
 
