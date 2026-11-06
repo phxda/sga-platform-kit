@@ -500,4 +500,95 @@ select 'initiative'::public.record_type, md5('demo-ini:' || l.ini)::uuid, 'docum
 from (values (28, 1), (12, 2), (19, 3)) as l(ini, doc)
 on conflict do nothing;
 
+-- ---------------------------------------------------------------------------------------
+-- 8. Finance requests (task 11.5): 12 requests in every status, 1-4 actions each. Open
+--    requests include overdue ones (due before today) and stalled ones (in their status for
+--    the default 14 days or more). Amounts are integer cents. SGA contacts are demo members
+--    holding finance access; RSO names and emails are invented (rso_email uses example.test).
+--    Actions carry no status change, so each request's status and status_changed_at are set
+--    here directly (a status change through an action would stamp now()).
+-- ---------------------------------------------------------------------------------------
+
+create temp table demo_fin on commit drop as
+select
+  v.n,
+  md5('demo-fin:' || v.n)::uuid as id,
+  v.title,
+  v.kind::public.finance_status_kind as kind,
+  v.requested_cents,
+  v.approved_cents,
+  pg_temp.dt(v.due) as due_date,
+  pg_temp.ts(v.status_changed || ' 09:00:00-04') as status_changed_at,
+  pg_temp.ts(v.created || ' 09:00:00-04') as created_at,
+  case when v.closed is not null then pg_temp.ts(v.closed || ' 09:00:00-04') end as closed_at,
+  v.contact_k,
+  v.rso_name,
+  v.rso_email,
+  v.po,
+  v.outcome
+from (values
+  (1,  'Spring showcase printing',               'requested',  85000,  null::int,  '2026-10-22', '2026-10-09', '2026-10-07', null::text, 8, 'Filipino Student Association', 'fsa@example.test',       null::text,     null::text),
+  (2,  'Lantern Night sound equipment rental',   'in_review',  320000, null::int,  '2026-11-12', '2026-10-27', '2026-10-20', null::text, 4, 'Hopkins Music Collective', 'music@example.test',     null::text,     null::text),
+  (3,  'Cultural Night catering deposit',        'in_review',  150000, null::int,  '2026-10-18', '2026-10-08', '2026-10-03', null::text, 8, 'Hopkins Cultural Council', 'cultural@example.test',   null::text,     null::text),
+  (4,  'Study-abroad fair banners',              'approved',   125000, 120000,     '2026-11-06', '2026-10-29', '2026-10-14', null::text, 4, 'Global Scholars Network', 'gsn@example.test',         'PO-2026-0455', null::text),
+  (5,  'Robotics club travel to regional meet',  'approved',   60000,  60000,      '2026-10-26', '2026-10-18', '2026-10-10', null::text, 2, 'Blue Jay Robotics', 'robotics@example.test',       'PO-2026-0431', null::text),
+  (6,  'Charity 5K timing equipment',            'paid',       45000,  45000,      '2026-10-21', '2026-10-21', '2026-10-05', '2026-10-21', 4, 'Hopkins Running Club', 'run@example.test',         'PO-2026-0412', 'Paid by check 1182. Receipt filed with the invoice.'),
+  (7,  'Club fair tent rental',                  'paid',       210000, 200000,     '2026-10-28', '2026-10-28', '2026-09-29', '2026-10-28', 8, 'Student Activities Board', 'sab@example.test',        'PO-2026-0398', 'Approved at $2,000 after the vendor cut the second tent from the order.'),
+  (8,  'Sushi night ingredient purchase',        'denied',     90000,  null::int,  '2026-10-10', '2026-10-15', '2026-10-02', '2026-10-15', 8, 'Asian Student Union', 'asu@example.test',          null::text,     'Outside the guidelines for one-off purchases. The RSO may resubmit with an itemized budget.'),
+  (9,  'Pottery workshop supplies',              'withdrawn',  30000,  null::int,  '2026-10-16', '2026-10-12', '2026-10-08', '2026-10-12', 4, 'Hopkins Arts Collective', 'arts@example.test',         null::text,     'The RSO withdrew the request after the workshop moved to spring.'),
+  (10, 'Mental health week speaker honorarium',  'requested',  55000,  null::int,  '2026-11-20', '2026-10-29', '2026-10-29', null::text, 2, 'Peer Support Circle', 'peer@example.test',           null::text,     null::text),
+  (11, 'Hackathon prize budget',                 'in_review',  75000,  null::int,  '2026-10-25', '2026-10-28', '2026-10-17', null::text, 1, 'Hopkins Hackers', 'hackers@example.test',        null::text,     null::text),
+  (12, 'Volunteer shirts for service day',       'requested',  40000,  null::int,  '2026-11-30', '2026-10-14', '2026-10-14', null::text, 8, 'Hopkins Serves', 'serves@example.test',          null::text,     null::text)
+) as v(n, title, kind, requested_cents, approved_cents, due, status_changed, created, closed, contact_k, rso_name, rso_email, po, outcome);
+
+insert into public.finance_requests (
+  id, title, description, requested_amount_cents, approved_amount_cents, status_id, outcome_note,
+  po_invoice_number, due_date, sga_contact_member_id, rso_name, rso_email,
+  status_changed_at, closed_at, created_at, updated_at
+)
+select f.id, f.title, 'Demo request for ' || f.title || '.', f.requested_cents, f.approved_cents,
+  (select s.id from public.finance_statuses s where s.kind = f.kind and not s.is_archived order by s.sort_order limit 1),
+  f.outcome, f.po, f.due_date, md5('demo-mem:' || f.contact_k)::uuid, f.rso_name, f.rso_email,
+  f.status_changed_at, f.closed_at, f.created_at, f.status_changed_at
+from demo_fin f
+on conflict (id) do nothing;
+
+-- Actions: (request n, action k, day, member k, note). Dated, with no status change.
+insert into public.finance_actions (id, finance_request_id, occurred_on, member_id, note, created_at, updated_at)
+select md5('demo-fin-act:' || a.n || ':' || a.k)::uuid, md5('demo-fin:' || a.n)::uuid,
+  pg_temp.dt(a.occurred), md5('demo-mem:' || a.member_k)::uuid, a.note,
+  pg_temp.ts(a.occurred || ' 10:00:00-04'), pg_temp.ts(a.occurred || ' 10:00:00-04')
+from (values
+  (1, 1, '2026-10-07', 8, 'Request received. The RSO sent the printing quote.'),
+  (1, 2, '2026-10-09', 8, 'Asked the RSO for a second printing quote.'),
+  (2, 1, '2026-10-20', 4, 'Request received with the sound vendor quote.'),
+  (2, 2, '2026-10-23', 4, 'Asked the vendor to confirm the rental dates.'),
+  (2, 3, '2026-10-27', 4, 'Rental dates confirmed. Moved to review.'),
+  (3, 1, '2026-10-03', 8, 'Request received.'),
+  (3, 2, '2026-10-06', 8, 'Sent the catering contract to the RSO.'),
+  (3, 3, '2026-10-08', 8, 'Waiting on the signed contract.'),
+  (4, 1, '2026-10-14', 4, 'Request received.'),
+  (4, 2, '2026-10-22', 4, 'Approved at $1,200. The banner vendor was confirmed.'),
+  (4, 3, '2026-10-29', 4, 'PO issued and the RSO notified.'),
+  (5, 1, '2026-10-10', 2, 'Request received with the travel budget.'),
+  (5, 2, '2026-10-18', 2, 'Approved for the regional meet. PO pending.'),
+  (5, 3, '2026-10-24', 2, 'Asked the RSO to send the signed PO.'),
+  (6, 1, '2026-10-05', 4, 'Request received.'),
+  (6, 2, '2026-10-12', 4, 'Confirmed the timing equipment quote.'),
+  (6, 3, '2026-10-21', 4, 'Paid by check 1182.'),
+  (7, 1, '2026-09-29', 8, 'Request received.'),
+  (7, 2, '2026-10-06', 8, 'Asked the vendor to cut the second tent.'),
+  (7, 3, '2026-10-20', 8, 'Revised quote received.'),
+  (7, 4, '2026-10-28', 8, 'Approved at $2,000 and paid.'),
+  (8, 1, '2026-10-02', 8, 'Request received.'),
+  (8, 2, '2026-10-15', 8, 'Denied: outside the one-off purchase guidelines.'),
+  (9, 1, '2026-10-08', 4, 'Request received.'),
+  (9, 2, '2026-10-12', 4, 'The RSO withdrew the request.'),
+  (10, 1, '2026-10-29', 2, 'Request received.'),
+  (11, 1, '2026-10-17', 1, 'Request received with the prize list.'),
+  (11, 2, '2026-10-28', 1, 'Asked the hackathon team for the vendor list.'),
+  (12, 1, '2026-10-14', 8, 'Request received.')
+) as a(n, k, occurred, member_k, note)
+on conflict (id) do nothing;
+
 commit;

@@ -1,17 +1,26 @@
-// Checks the two "Done when" items of task 1.5 against the local database:
+// Checks the "Done when" items of tasks 1.5 and 11.5:
 //   1. both seeds run twice in a row without errors or duplicates (row counts of every public
 //      table are identical after the first and the second run);
-//   2. every metric in the metric table of the architecture brief has non-zero demo data.
-// Needs Docker and `supabase start`. It loads the seeds into the local database (they are
-// idempotent), so it is not part of `pnpm verify`, which runs against an empty catalog.
+//   2. every metric in the metric table of the architecture brief has non-zero demo data, and
+//      the finance tracker has non-zero demo data too (requests, actions, overdue, stalled).
+// Needs Docker and `supabase start`. It never touches the main local database: it copies the
+// schema of the main database (read only, no data) into a scratch database, and runs both
+// seeds there. The scratch database is dropped at the end. Because the seeds are idempotent,
+// this check is not part of `pnpm verify`, which runs against an empty catalog.
 // Run: pnpm test:seed
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const container =
   process.env.SUPABASE_DB_CONTAINER ?? "supabase_db_sga-platform-kit";
+const scratch = process.env.TEST_SEED_DB ?? "sga_test_seed";
+if (!/^[a-z_][a-z0-9_]*$/.test(scratch) || scratch === "postgres") {
+  throw new Error(
+    `TEST_SEED_DB must be a scratch database name, got "${scratch}"`,
+  );
+}
 
-function psql(sql, { quiet = true } = {}) {
+function psql(sql, { db = scratch, quiet = true } = {}) {
   return execFileSync(
     "docker",
     [
@@ -22,7 +31,7 @@ function psql(sql, { quiet = true } = {}) {
       "-U",
       "postgres",
       "-d",
-      "postgres",
+      db,
       "-v",
       "ON_ERROR_STOP=1",
       "-X",
@@ -34,6 +43,25 @@ function psql(sql, { quiet = true } = {}) {
     ],
     { input: sql, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] },
   );
+}
+
+// A fresh scratch database holding the main database's schema (no rows). The seeds supply the rows.
+function createScratch() {
+  psql(
+    `drop database if exists ${scratch} with (force);\ncreate database ${scratch};\n`,
+    { db: "postgres" },
+  );
+  execSync(
+    `docker exec ${container} pg_dump -U postgres -d postgres --schema-only --no-owner --no-privileges` +
+      ` | docker exec -i ${container} psql -U postgres -d ${scratch} -X -q -v ON_ERROR_STOP=0 > /dev/null 2>&1`,
+    { stdio: ["ignore", "ignore", "ignore"] },
+  );
+}
+
+function dropScratch() {
+  psql(`drop database if exists ${scratch} with (force);\n`, {
+    db: "postgres",
+  });
 }
 
 function runSeeds() {
@@ -64,6 +92,7 @@ function rowCounts() {
 
 const failures = [];
 
+createScratch();
 runSeeds();
 const first = rowCounts();
 runSeeds();
@@ -76,7 +105,10 @@ for (const table of Object.keys(first)) {
     );
   }
 }
-console.log(`Seeds ran twice; ${Object.keys(first).length} tables compared.`);
+console.log(
+  `Seeds ran twice in ${scratch}; ${Object.keys(first).length} tables compared` +
+    ` (finance: ${first.finance_requests} requests, ${first.finance_actions} actions after run 1).`,
+);
 
 // Metric definitions from plan/ARCHITECTURE-BRIEF.md, evaluated for the term containing today.
 const metrics = psql(`
@@ -105,6 +137,13 @@ union all select 'Follow-ups due soon (next 7 days)', count(*) from public.tasks
   where status = 'open' and due_date between current_date and current_date + 7
 union all select 'Average time to close (days, rounded up)', coalesce(ceil(avg(closed_at::date - coalesce(start_date, created_at::date))), 0)
   from kinds where closed_at is not null
+union all select 'Finance requests', count(*) from public.finance_requests
+union all select 'Finance actions', count(*) from public.finance_actions
+union all select 'Finance requests overdue', count(*) from public.finance_requests
+  where closed_at is null and not is_archived and due_date < current_date
+union all select 'Finance requests stalled', count(*) from public.finance_requests f, public.settings s
+  where f.closed_at is null and not f.is_archived
+    and (f.status_changed_at at time zone 'America/New_York')::date + s.finance_stall_days <= current_date
 `)
   .trim()
   .split("\n")
@@ -135,6 +174,8 @@ for (const [name, value] of metrics) {
   console.log(`${value > 0 ? "ok  " : "FAIL"} ${name}: ${value}`);
   if (!(value > 0)) failures.push(`metric has no demo data: ${name}`);
 }
+
+dropScratch();
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} problem(s):\n- ${failures.join("\n- ")}`);
