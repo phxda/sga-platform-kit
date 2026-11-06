@@ -206,3 +206,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-06 · 13.x · removed: SGA redesigned the interface in another session; phase 13 dropped, 14.1 now depends on 12.R
 2026-11-06 · 14.1 · dispatched (redesign merged into build: 0a8d1e8, 820760c)
 2026-11-06 · 14.1 · done (c6098d9)
+2026-11-06 · 10.6 · production build re-run on final code: passes; awaiting SGA approval
