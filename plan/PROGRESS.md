@@ -65,8 +65,8 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 12.2 | Review and accept screen | build-sonnet-high | done | 88e054e | Migration 42 applied to main DB (no reseed). Tasks have no changelog or committee column: tied to committee by a source line in details and the committee Minutes tab. Fake extraction (src/server/minutes/fake.ts) only with APP_ENV=local and MINUTES_FAKE_EXTRACTION=1 set by playwright.config.ts; a pre-running dev server lacks it. 12.3: e2e re-enables the shared AI switch before uploads (settings.spec toggles it) |
 | 12.3 | Minutes in settings, search, exports and reminders | build-sonnet-medium | done | cec75d0 | Migration 43 applied to main DB (no reseed). No reminder/notification job for minutes, only the My Work count and panel (spec said reminders; none in notes). Minutes switch = autofill on AND minutes on |
 | 12.4 | Minutes tests | build-sonnet-medium | done | d741291 | Added the missing minutes row to the ARCHITECTURE.md matrix. perf-project timing run not executed (chromium run 2.4s). Harness flagged a Security Test Removal warning; diff checked, nothing removed except a ternary and comment edits |
-| 12.R | Phase 12 review | phase-reviewer | in-progress | |  |
-| 13.1 | Design rounds in the Claude canvas | human | todo | | Approval gate. Not dispatched to a builder: orchestrator works with SGA in the design canvas (https://claude.ai/artifact/W9utdAietZy19EwbZLY4Ss), writes plan/DESIGN-DIRECTION.md, then sets awaiting-approval |
+| 12.R | Phase 12 review | phase-reviewer | done | f0a178b | Must-fix fixed in 97098dc (processMinutes could delete an existing document file; guard is_fresh_own_upload, migration 44). Should-fix fixed in f0a178b (suggestion decision guard, migration 45; storage-read pgTAP). Nice-to-have, open: parallel uploads can overshoot the monthly cap; failed usage-log write lets a call go uncounted; docx zip-bomb guard trusts the header size; duplicate warnings use the unedited title. Open SGA decisions: (1) no way to delete/retract minutes or their file, even for Leadership (stays in every term ZIP); (2) tasks have no committee column so tasks from minutes link to the committee only by a source line in details |
+| 13.1 | Design rounds in the Claude canvas | human | in-progress | | Approval gate. Not dispatched to a builder: orchestrator works with SGA in the design canvas (https://claude.ai/artifact/W9utdAietZy19EwbZLY4Ss), writes plan/DESIGN-DIRECTION.md, then sets awaiting-approval |
 | 13.2 | Tokens, theme default and fonts | build-sonnet-high | todo | |  |
 | 13.3 | App shell and shared components | build-opus-high | todo | |  |
 | 13.4 | Restyle pages, batch 1: Home, Initiatives, Communications | build-sonnet-high | todo | |  |
@@ -210,3 +210,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-06 · 12.4 · dispatched
 2026-11-06 · 12.4 · done (d741291)
 2026-11-06 · 12.R · dispatched
+2026-11-06 · 12.R · done (f0a178b), tag phase-12-done
+2026-11-06 · 13.1 · started: design rounds with SGA in the canvas
