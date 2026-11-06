@@ -7,7 +7,7 @@
 -- by the database. Usage rows carry a feature and share one monthly count with autofill.
 begin;
 \ir fixtures/rls.psql
-select plan(83);
+select plan(96);
 
 -- Extra actors: aa_roster (Senator tier, on the Academic Affairs roster), aa_viewer (Viewer
 -- tier, on its roster), aa_left (left the roster yesterday).
@@ -146,6 +146,20 @@ select ok(not tests.can_as('other', $q$select 1 where private.can_read_document(
   'and the helper agrees');
 select ok(tests.can_as('aa_roster', $q$select 1 where private.can_read_document(tests.id('doc_minutes'))$q$),
   'the committee still reads it');
+-- The stored object follows the same rule (storage.objects policy, can_read_document_object).
+insert into storage.objects (bucket_id, name, owner_id)
+  values ('documents', tests.id('doc_minutes') || '/minutes.pdf', tests.id('user:senator')::text);
+create function tests.sees_minutes_object(p_key text) returns boolean
+language sql as $f$ select tests.can_as(p_key, format($q$select 1 from storage.objects where bucket_id = 'documents' and name = '%s/minutes.pdf'$q$, tests.id('doc_minutes'))) $f$;
+select ok(not tests.sees_minutes_object('other'), 'an unaffiliated member cannot read the minutes file object');
+select ok(not tests.sees_minutes_object('viewer')
+      and tests.can_as('viewer', $q$select 1 from public.initiatives where id = tests.id('ini_aa')$q$),
+  'nor can a member who reads the initiative the minutes are linked to');
+select ok(tests.sees_minutes_object('aa_roster'), 'an affiliated member reads the file object');
+select ok(tests.sees_minutes_object('senator'), 'so does the uploader');
+select ok(tests.sees_minutes_object('leadership'), 'and Leadership');
+select ok(not tests.sees_minutes_object('anon'), 'but anon does not');
+
 select ok(tests.can_as('viewer', $q$select 1 from public.documents where id = tests.id('doc_other')$q$),
   'control: an ordinary document attached to an initiative is still readable by everyone');
 
@@ -207,12 +221,29 @@ select throws_ok($$select tests.run_as('senator', $q$update public.minutes_sugge
 select throws_ok($$select tests.run_as('senator', $q$update public.minutes_suggestions set minutes_id = tests.id('min_aa'), kind = 'initiative' where id = tests.id('sug_task')$q$)$$,
   '42501', null, 'a suggestion''s kind and minutes are fixed');
 
+-- Accepting and the created_* links belong to public.accept_minutes_suggestion alone.
+select throws_ok($$select tests.run_as('committee_lead', $q$update public.minutes_suggestions set status = 'accepted' where id = tests.id('sug_task')$q$)$$,
+  '42501', null, 'a client cannot mark a suggestion accepted directly');
+select throws_ok($$select tests.run_as('committee_lead', $q$update public.minutes_suggestions set created_task_id = tests.id('task_own:senator') where id = tests.id('sug_task')$q$)$$,
+  '42501', null, 'nor link it to a task');
+select throws_ok($$select tests.run_as('committee_lead', $q$update public.minutes_suggestions set created_initiative_id = tests.id('ini_aa') where id = tests.id('sug_ini')$q$)$$,
+  '42501', null, 'nor to an initiative');
+select throws_ok($$select tests.run_as('committee_lead', $q$update public.minutes_suggestions set status = 'accepted', created_task_id = tests.id('task_own:senator') where id = tests.id('sug_task')$q$)$$,
+  '42501', null, 'nor both at once');
+select is((select status::text from public.minutes_suggestions where id = tests.id('sug_task')), 'pending',
+  'the suggestion is still pending after those attempts');
+select throws_ok($$select tests.run_as('aa_viewer', $q$select private.mark_minutes_suggestion_accepted(tests.id('sug_task'), tests.id('task_own:senator'), null, '{}')$q$)$$,
+  '42501', null, 'the accept helper refuses a member who may not decide');
+select throws_ok($$select tests.run_as('committee_lead', $q$select private.mark_minutes_suggestion_accepted(tests.id('sug_task'), tests.id('ini_aa'), null, '{}')$q$)$$,
+  '22023', null, 'and a link to something that is not a task');
+
 -- The committee chair accepts the task (a created task is linked), then rejects the initiative.
 do $fixture$
 begin
   perform tests.act_as('committee_lead');
-  update public.minutes_suggestions set status = 'accepted', created_task_id = tests.id('task_own:senator')
-    where id = tests.id('sug_task');
+  perform public.accept_minutes_suggestion(tests.id('sug_task'), '{}'::jsonb,
+    jsonb_build_object('title', 'Email the Registrar today', 'owner_id', tests.id('member:other')::text,
+                       'due_date', '2026-09-30'));
   perform tests.act_as_owner();
 end
 $fixture$;
