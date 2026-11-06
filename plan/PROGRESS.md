@@ -61,8 +61,8 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 11.5 | Finance demo data | build-haiku-medium | done | 66a8523 | 12 requests, 29 actions in demo.sql. scripts/test-seed.mjs now uses scratch DB sga_test_seed (it previously ran against the main DB). Main DB has no finance demo rows: load via db:seed:demo only if wanted |
 | 11.6 | Finance tests: permissions, accessibility, keyboard | build-sonnet-medium | done | 873873b | Matrix finance row tested (permissions 87/87 alone); ROWS_WITHOUT_UI_YET now empty; axe sweep, keyboard, timing (1.9s) pass. communications.spec:230 flake passed alone |
 | 11.R | Phase 11 review | phase-reviewer | done | ad7d2ea | No must-fix. 4 should-fix fixed in ad7d2ea (migration 40). Nice-to-have, open: Calendar tooltip still says (G F) for Finance members; Stalled and Withdrawn share the paused glyph; finance CSV amounts are plain cents/100 and stop at 2000 rows silently; clearing the action date gives a date error; documents attached only to a finance request are not found by title in search. Open SGA decisions: confirm Finance access means any Finance-committee position plus Leadership; G F letter; timeline order |
-| 12.1 | Minutes storage and extraction service | build-sonnet-high | in-progress | | Read the claude-api skill; MINUTES_MODEL default claude-sonnet-5-5 |
-| 12.2 | Review and accept screen | build-sonnet-high | todo | |  |
+| 12.1 | Minutes storage and extraction service | build-sonnet-high | done | 9dbd5fb | Migration 41 applied to main DB (no reseed). API mocked only; live accuracy left to SGA. 12.3 privacy text: minutes go to Anthropic when processed. 12.2: do not link minutes doc via record_links; created_task_id/created_initiative_id set only on accept. No refusal fallback (refusal = failure, nothing saved) |
+| 12.2 | Review and accept screen | build-sonnet-high | in-progress | |  |
 | 12.3 | Minutes in settings, search, exports and reminders | build-sonnet-medium | todo | |  |
 | 12.4 | Minutes tests | build-sonnet-medium | todo | |  |
 | 12.R | Phase 12 review | phase-reviewer | todo | |  |
@@ -201,3 +201,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-06 · 11.R · dispatched
 2026-11-06 · 11.R · done (ad7d2ea), tag phase-11-done
 2026-11-06 · 12.1 · dispatched
+2026-11-06 · 12.1 · done (9dbd5fb)
+2026-11-06 · 12.2 · dispatched
