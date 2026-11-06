@@ -66,7 +66,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 12.3 | Minutes in settings, search, exports and reminders | build-sonnet-medium | done | cec75d0 | Migration 43 applied to main DB (no reseed). No reminder/notification job for minutes, only the My Work count and panel (spec said reminders; none in notes). Minutes switch = autofill on AND minutes on |
 | 12.4 | Minutes tests | build-sonnet-medium | done | d741291 | Added the missing minutes row to the ARCHITECTURE.md matrix. perf-project timing run not executed (chromium run 2.4s). Harness flagged a Security Test Removal warning; diff checked, nothing removed except a ternary and comment edits |
 | 12.R | Phase 12 review | phase-reviewer | done | f0a178b | Must-fix fixed in 97098dc (processMinutes could delete an existing document file; guard is_fresh_own_upload, migration 44). Should-fix fixed in f0a178b (suggestion decision guard, migration 45; storage-read pgTAP). Nice-to-have, open: parallel uploads can overshoot the monthly cap; failed usage-log write lets a call go uncounted; docx zip-bomb guard trusts the header size; duplicate warnings use the unedited title. Open SGA decisions: (1) no way to delete/retract minutes or their file, even for Leadership (stays in every term ZIP); (2) tasks have no committee column so tasks from minutes link to the committee only by a source line in details |
-| 14.1 | Update guides | build-haiku-low | in-progress | |  |
+| 14.1 | Update guides | build-haiku-low | done | c6098d9 | Docs only; labels checked against source. Supabase dashboard and Anthropic Console wording not checkable from repo |
 | 10.6 | Launch preparation | build-sonnet-low | awaiting-approval | cb98765 | Approval gate. Moved to the end 2026-11-05 (work done in cb98765, depends 14.1). Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
 
 ## Log
@@ -205,3 +205,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 
 2026-11-06 · 13.x · removed: SGA redesigned the interface in another session; phase 13 dropped, 14.1 now depends on 12.R
 2026-11-06 · 14.1 · dispatched (redesign merged into build: 0a8d1e8, 820760c)
+2026-11-06 · 14.1 · done (c6098d9)
