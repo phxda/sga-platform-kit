@@ -54,6 +54,15 @@ type Fixtures = {
   /** Per tier below Leadership: a member whose position is in the Finance committee. */
   financeMembers: Record<Exclude<Tier, "leadership">, Who>;
   financeRequest: { ref: string; title: string };
+  /** Minutes uploaded by the owner to a committee of their own, and who is affiliated with it. */
+  minutes: {
+    committeeId: string;
+    shared: { id: string; title: string };
+    /** Per tier below Leadership: a member of the minutes committee. */
+    affiliated: Record<Exclude<Tier, "leadership">, Who>;
+    /** Per tier that can upload: minutes that tier's unaffiliated member uploaded. */
+    own: Record<string, { id: string; title: string }>;
+  };
 };
 
 let F: Fixtures;
@@ -337,7 +346,71 @@ test.beforeAll(async () => {
     .single();
   if (financeError) throw financeError;
 
+  // Minutes: a committee, minutes the owner uploaded with one pending item, a member of that
+  // committee in each tier, and minutes each uploading tier's own member uploaded to it.
+  const minutesCommittee = await ensureCommittee(
+    `E2E Perm Minutes ${tag}`,
+    `e2e-perm-minutes-${tag.toLowerCase()}`,
+  );
+  const makeMinutes = async (uploader: string, title: string) => {
+    const { data, error } = await db
+      .from("meeting_minutes")
+      .insert({
+        committee_id: minutesCommittee,
+        meeting_date: "2026-11-01",
+        title,
+        pasted_text: "TASK: nothing",
+        model: "e2e-minutes-model",
+        uploaded_by: uploader,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    return { id: data!.id, title };
+  };
+  const sharedMinutes = await makeMinutes(
+    owner.memberId,
+    `E2E ${tag} shared minutes`,
+  );
+  const { error: suggestionError } = await db
+    .from("minutes_suggestions")
+    .insert({
+      minutes_id: sharedMinutes.id,
+      kind: "task",
+      title: `E2E ${tag} pending item`,
+    });
+  if (suggestionError) throw suggestionError;
+  const affiliated = {} as Fixtures["minutes"]["affiliated"];
+  const ownMinutes = {} as Fixtures["minutes"]["own"];
+  for (const tier of TIERS) {
+    if (tier === "leadership") continue;
+    const email = demoEmail(`e2e-perm-min-${tier}`);
+    const fullName = `E2E Perm Min ${tier} ${unique("m").slice(2)}`;
+    const created = await createActiveMember({
+      email,
+      fullName,
+      positionName:
+        tier === "committee_lead" ? POSITIONS.senator : POSITIONS[tier],
+    });
+    affiliated[tier] = { email, fullName, memberId: created.memberId };
+    const { error } = await db
+      .from("committee_memberships")
+      .insert({ committee_id: minutesCommittee, member_id: created.memberId });
+    if (error) throw error;
+    if (tier !== "viewer")
+      ownMinutes[tier] = await makeMinutes(
+        members[tier].memberId,
+        `E2E ${tag} own minutes ${tier}`,
+      );
+  }
+
   F = {
+    minutes: {
+      committeeId: minutesCommittee,
+      shared: sharedMinutes,
+      affiliated,
+      own: ownMinutes,
+    },
     financeMembers,
     financeRequest: { ref: financeRow!.ref, title: financeTitle },
     members,
@@ -931,6 +1004,84 @@ const CHECKS: Record<MatrixRowId, (ctx: Ctx) => Promise<void>> = {
       `/api/search?q=${encodeURIComponent(F.financeRequest.title)}&limit=25`,
     );
     expect(await found.text()).toContain(F.financeRequest.ref);
+  },
+
+  // Meeting minutes: upload needs log_records; reading is the uploader, anyone affiliated with
+  // the committee, and Leadership (edit_any_record). Everyone else gets a 404 and no tab.
+  async minutes({ page, tier, cell }) {
+    const m = F.minutes;
+    const uploads = tier !== "viewer";
+    const committee = `/committees/${m.committeeId}`;
+    const uploadHeading = (p: Page) =>
+      p.getByRole("heading", { name: "You can't upload minutes" });
+    const tab = (p: Page) =>
+      p
+        .getByRole("navigation", { name: "Committee sections" })
+        .getByRole("link", { name: "Minutes" });
+
+    if (cell === "yes") {
+      await signIn(page, tier, `/minutes/${m.shared.id}`);
+      await expect(
+        page.getByRole("heading", { level: 1, name: m.shared.title }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: /^Accept .*pending item$/ }).first(),
+      ).toBeVisible();
+      await expectPage(page, `/minutes/${m.own.senator!.id}`, true);
+      await expectPage(page, "/minutes/new", true);
+      await expect(uploadHeading(page)).toHaveCount(0);
+      await page.goto(`${committee}?tab=minutes`);
+      await expect(tab(page)).toBeVisible();
+      await expect(page.getByText(m.shared.title)).toBeVisible();
+      await expect(page.getByText(m.own.senator!.title)).toBeVisible();
+      expect(await newMenuHas(page, "Upload minutes")).toBe(true);
+      return;
+    }
+
+    // Not affiliated: no upload for a Viewer, the +New entry otherwise; others' minutes are
+    // not found and have no tab; the member's own are readable.
+    await signIn(page, tier, "/");
+    expect(await newMenuHas(page, "Upload minutes")).toBe(uploads);
+    await page.goto("/minutes/new");
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await expect(uploadHeading(page)).toHaveCount(uploads ? 0 : 1);
+    // The page streams, so the status stays 200; the minutes themselves must not appear.
+    await page.goto(`/minutes/${m.shared.id}`);
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByText(m.shared.title)).toHaveCount(0);
+    await expect(page.getByTestId("suggestion")).toHaveCount(0);
+    expect(await page.content()).not.toContain(m.shared.title);
+    await page.goto(`${committee}?tab=minutes`);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await expect(page.getByText(m.shared.title)).toHaveCount(0);
+    if (uploads) {
+      const own = m.own[tier]!;
+      await expectPage(page, `/minutes/${own.id}`, true);
+      await expect(
+        page.getByRole("heading", { level: 1, name: own.title }),
+      ).toBeVisible();
+    }
+
+    // Affiliated with the committee: reads the owner's minutes and the tab; Viewer cannot
+    // upload or decide an item, the other tiers can.
+    const t = tier as Exclude<Tier, "leadership">;
+    await signInAs(page, m.affiliated[t].email, `${committee}?tab=minutes`);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await expect(tab(page)).toBeVisible();
+    await expect(page.getByText(m.shared.title)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Upload minutes" }),
+    ).toHaveCount(uploads ? 1 : 0);
+    await expectPage(page, `/minutes/${m.shared.id}`, true);
+    await expect(
+      page.getByRole("heading", { level: 1, name: m.shared.title }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^Accept .*pending item$/ }),
+    ).toHaveCount(uploads ? 1 : 0);
+    await page.goto("/minutes/new");
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await expect(uploadHeading(page)).toHaveCount(uploads ? 0 : 1);
   },
 };
 

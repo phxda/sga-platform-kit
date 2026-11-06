@@ -5,6 +5,7 @@ import {
   admin,
   createActiveMember,
   demoEmail,
+  ensureCommittee,
   ensurePosition,
   unique,
 } from "./helpers/supabase";
@@ -335,6 +336,60 @@ test(
       await expect(page.getByTestId("actions-list")).toContainText(
         "Called the RSO treasurer",
       );
+    });
+  },
+);
+
+test(
+  "uploading minutes and accepting an item takes under 30 seconds from the committee page",
+  PERF,
+  async ({ page }) => {
+    const stamp = unique("n").slice(2);
+    const committeeName = `E2E Usability Minutes ${stamp}`;
+    const committeeId = await ensureCommittee(
+      committeeName,
+      `e2e-usability-minutes-${stamp.toLowerCase()}`,
+    );
+    const email = demoEmail("e2e-usability-minutes");
+    const fullName = `E2E Usability Minutes ${unique("m").slice(2)}`;
+    const { memberId } = await createActiveMember({
+      email,
+      fullName,
+      positionName: "Caucus Senator",
+    });
+    const db = admin();
+    await db
+      .from("committee_memberships")
+      .insert({ committee_id: committeeId, member_id: memberId });
+    // The shared AI switch may have been flipped by another spec; the AI service itself is
+    // the stand-in in src/server/minutes/fake.ts.
+    await db
+      .from("settings")
+      .update({ autofill_enabled: true, minutes_enabled: true })
+      .eq("id", true);
+    const task = `E2E Usability minutes task ${stamp}`;
+    await page.goto(
+      `/dev/sign-in?email=${encodeURIComponent(email)}&next=${encodeURIComponent(`/committees/${committeeId}?tab=minutes`)}`,
+    );
+    await expect(
+      page.getByRole("heading", { level: 1, name: committeeName }),
+    ).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await timed("upload minutes and accept an item", async () => {
+      await page.getByRole("link", { name: "Upload minutes" }).first().click();
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Upload minutes" }),
+      ).toBeVisible();
+      await page.getByLabel(/Meeting date/).fill("11/03/2026");
+      await page.getByLabel(/Meeting date/).blur();
+      await page.getByRole("tab", { name: "Paste text" }).click();
+      await page
+        .getByLabel("Minutes text")
+        .fill(`TASK: ${task} | ${fullName} | 2026-12-01 | Follow up.`);
+      await page.getByRole("button", { name: "Find action items" }).click();
+      await expect(page).toHaveURL(/\/minutes\/[0-9a-f-]{36}$/);
+      await page.getByRole("button", { name: `Accept ${task}` }).click();
+      await expect(page.getByTestId("decided")).toHaveCount(1);
     });
   },
 );

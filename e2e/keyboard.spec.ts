@@ -4,6 +4,7 @@ import {
   admin,
   createActiveMember,
   demoEmail,
+  ensureCommittee,
   ensurePosition,
   unique,
 } from "./helpers/supabase";
@@ -314,4 +315,78 @@ test("a Finance request is made and an action logged by keyboard alone", async (
     `Keyboard action ${stamp}`,
   );
   await expect(action).toBeHidden();
+});
+
+test("minutes are uploaded and an item accepted by keyboard alone", async ({
+  page,
+}) => {
+  const stamp = unique("k").slice(2);
+  const committeeName = `E2E Keyboard Minutes ${stamp}`;
+  const committeeId = await ensureCommittee(
+    committeeName,
+    `e2e-keyboard-minutes-${stamp.toLowerCase()}`,
+  );
+  const email = demoEmail("e2e-keyboard-minutes");
+  const fullName = `E2E Keyboard Minutes ${unique("m").slice(2)}`;
+  const created = await createActiveMember({
+    email,
+    fullName,
+    positionName: "Caucus Senator",
+  });
+  const db = admin();
+  await db
+    .from("committee_memberships")
+    .insert({ committee_id: committeeId, member_id: created.memberId });
+  // The shared AI switch may have been flipped by another spec.
+  await db
+    .from("settings")
+    .update({ autofill_enabled: true, minutes_enabled: true })
+    .eq("id", true);
+  const task = `E2E Keyboard minutes task ${stamp}`;
+
+  await page.goto(
+    `/dev/sign-in?email=${encodeURIComponent(email)}&next=${encodeURIComponent(`/committees/${committeeId}?tab=minutes`)}`,
+  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: committeeName }),
+  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  // Upload page by link, then every field by Tab.
+  await tabTo(page, page.getByRole("link", { name: "Upload minutes" }).first());
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Upload minutes" }),
+  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("combobox", { name: /Committee/ })).toContainText(
+    committeeName,
+  );
+  await tabTo(page, page.getByLabel(/Meeting date/));
+  await page.keyboard.type("11/03/2026");
+  await tabTo(page, page.getByLabel("Title", { exact: true }));
+  await page.keyboard.type(`E2E Keyboard minutes ${stamp}`);
+  await tabTo(page, page.getByRole("tab", { selected: true }));
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Paste text" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await tabTo(page, page.getByLabel("Minutes text"));
+  await page.keyboard.type(
+    `TASK: ${task} | ${fullName} | 2026-12-01 | Keyboard-only run.`,
+  );
+  await tabTo(page, page.getByRole("button", { name: "Find action items" }));
+  await page.keyboard.press("Enter");
+
+  // The review: Accept is reachable and works with Enter.
+  await expect(page).toHaveURL(/\/minutes\/[0-9a-f-]{36}$/);
+  await expect(page.getByTestId("suggestion")).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
+  await tabTo(page, page.getByRole("button", { name: `Accept ${task}` }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("decided")).toHaveCount(1);
+  await expect(page.getByTestId("minutes-pending-count")).toHaveText(
+    "0 to review",
+  );
 });

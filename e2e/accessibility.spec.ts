@@ -6,6 +6,7 @@ import {
   createActiveMember,
   createInvitation,
   demoEmail,
+  ensureCommittee,
   ensurePosition,
   unique,
 } from "./helpers/supabase";
@@ -31,6 +32,8 @@ type Refs = {
   report: string;
   invitation: string;
   finance: string;
+  minutes: string;
+  minutesCommittee: string;
 };
 
 let refs: Refs;
@@ -107,7 +110,39 @@ test.beforeAll(async () => {
     .select("ref")
     .single();
   if (financeError) throw financeError;
+  // Minutes with one pending suggestion in a committee of their own.
+  const minutesTag = unique("a").slice(2);
+  const minutesCommittee = await ensureCommittee(
+    `E2E A11y Minutes ${minutesTag}`,
+    `e2e-a11y-minutes-${minutesTag.toLowerCase()}`,
+  );
+  const { data: minutesRow, error: minutesError } = await db
+    .from("meeting_minutes")
+    .insert({
+      committee_id: minutesCommittee,
+      meeting_date: "2026-11-01",
+      title: `E2E A11y minutes ${minutesTag}`,
+      pasted_text: "TASK: nothing",
+      model: "e2e-minutes-model",
+      uploaded_by: created.memberId,
+    })
+    .select("id")
+    .single();
+  if (minutesError) throw minutesError;
+  const { error: suggestionError } = await db
+    .from("minutes_suggestions")
+    .insert([
+      {
+        minutes_id: minutesRow!.id,
+        kind: "task",
+        title: `E2E A11y item ${minutesTag}`,
+        description: "A pending item.",
+      },
+    ]);
+  if (suggestionError) throw suggestionError;
   refs = {
+    minutes: minutesRow!.id,
+    minutesCommittee,
     finance: financeRequest!.ref,
     initiative: await first("initiatives"),
     communication: await first("communications"),
@@ -196,6 +231,9 @@ function signedInPages(r: Refs) {
     "/calendar",
     "/finance",
     `/finance/${r.finance}`,
+    "/minutes/new",
+    `/minutes/${r.minutes}`,
+    `/committees/${r.minutesCommittee}?tab=minutes`,
     "/reports",
     "/reports?report=senator",
     "/reports?report=committee",
@@ -312,6 +350,9 @@ for (const theme of ["light", "dark"] as const) {
       `/initiatives/${refs.initiative}`,
       "/communications",
       "/calendar",
+      "/minutes/new",
+      `/minutes/${refs.minutes}`,
+      `/committees/${refs.minutesCommittee}?tab=minutes`,
       "/reports",
       "/reports/builder",
       "/settings/positions",

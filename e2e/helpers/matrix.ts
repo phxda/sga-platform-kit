@@ -28,7 +28,8 @@ export type Cell =
   | "any"
   | "own"
   | "all"
-  | "finance";
+  | "finance"
+  | "minutes";
 
 export const MATRIX_ROWS = [
   "view_records",
@@ -48,6 +49,7 @@ export const MATRIX_ROWS = [
   "personal_notebook",
   "shared_notebook",
   "finance",
+  "minutes",
 ] as const;
 export type MatrixRowId = (typeof MATRIX_ROWS)[number];
 
@@ -168,6 +170,14 @@ export const MATRIX: readonly MatrixRow[] = [
     capabilities: ["finance_access"],
     cells: ["finance", "finance", "finance", "finance", "yes"],
   },
+  {
+    id: "minutes",
+    keys: "log_records,edit_any_record",
+    // Leadership reads everything by `edit_any_record`; the others upload with `log_records`
+    // (Viewer excepted) and read only their own and their committees' minutes.
+    capabilities: ["edit_any_record"],
+    cells: ["minutes", "minutes", "minutes", "minutes", "yes"],
+  },
 ];
 
 export const cellOf = (row: MatrixRowId, tier: Tier): Cell => {
@@ -177,7 +187,7 @@ export const cellOf = (row: MatrixRowId, tier: Tier): Cell => {
 
 /**
  * Rows of the architecture table with no UI to test yet, by their "Key" column. None now:
- * Finance (`finance_access`) got its cells in task 11.6.
+ * Finance (`finance_access`) got its cells in task 11.6, minutes in task 12.4.
  */
 export const ROWS_WITHOUT_UI_YET: readonly string[] = [];
 
@@ -225,7 +235,7 @@ export function matrixProblems(): string[] {
             ? (cell === "all") === holds
             : row.id === "calendar"
               ? (cell === "all") === holds
-              : row.id === "finance"
+              : row.id === "finance" || row.id === "minutes"
                 ? // Leadership holds it by tier; the others only through a Finance position.
                   (cell === "yes") === holds
                 : (cell !== "no") === holds;
