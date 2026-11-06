@@ -801,96 +801,15 @@ Review minutes for permission leaks, prompt-injection handling, data retention, 
 
 ---
 
-# Phase 13: Interface restyle
-
-## 13.1 Design rounds in the Claude canvas
-- agent: human
-- depends: 12.R
-- gate: approval
-
-Iterate three directions to one, extend to the dashboard, an initiative page, the communications log with the quick-log sheet, Finance, the minutes review screen, a settings page and the phone layouts. Output: `plan/DESIGN-DIRECTION.md` with colors, type, spacing, components and the approved canvas link. Light mode is the default. Fonts: JHU's approved open-source families self-hosted (confirm Hopkins Slab licensing and the JHU web-font guide first).
-
-**Done when**
-- SGA approves the written direction.
-
-## 13.2 Tokens, theme default and fonts
-- agent: build-sonnet-high
-- depends: 13.1
-- gate: none
-
-**Build**
-- Rewrite `src/styles/tokens.css` and the contrast rules in `tokens.test.ts` for the approved palette; light is the default (dark stays available by the existing switch but never follows a dark system setting unless chosen); self-host the fonts with `next/font`; update `DESIGN.md` and the `/dev/components` gallery.
-
-**Done when**
-- `pnpm check:contrast` passes for every pair; first paint is light for a dark-mode system setting.
-
-## 13.3 App shell and shared components
-- agent: build-opus-high
-- depends: 13.2
-- gate: none
-
-**Build**
-- Restyle navigation, top bar, sheets, tables, filter bar, forms, buttons, badges, empty states, toasts and the breadcrumb to the approved direction, removing generic defaults (rounded-card shadows, gradient washes, uniform spacing). Keep component APIs stable.
-
-**Done when**
-- The gallery and prototypes match the approved canvas at 1440px and 375px; unit tests pass.
-
-## 13.4 Restyle pages, batch 1: Home, Initiatives, Communications
-- agent: build-sonnet-high
-- depends: 13.3
-- gate: none
-
-## 13.5 Restyle pages, batch 2: Committees, Contacts, Calendar, My Work, Finance
-- agent: build-sonnet-high
-- depends: 13.4
-- gate: none
-
-## 13.6 Restyle pages, batch 3: Reports, Settings, Sign-in, Welcome, Profile, Minutes, emails and PDFs
-- agent: build-sonnet-high
-- depends: 13.5
-- gate: none
-
-Batches 13.4 to 13.6: apply the approved direction page by page using only tokens and shared components; fix phone layouts and empty states; no behavior changes.
-
-**Done when (each)**
-- Axe finds no serious or critical issues on the batch's pages, both themes; existing e2e specs pass with selector-only edits; screenshots at 1440px and 375px match the canvas.
-
-## 13.7 Visual regression and test repair
-- agent: build-sonnet-medium
-- depends: 13.6
-- gate: none
-
-**Build**
-- Repair e2e selectors, refresh any screenshot baselines, rerun the accessibility, keyboard, permissions and timing specs, update the prototypes page or retire it.
-
-**Done when**
-- `pnpm verify` and `pnpm test:e2e` pass.
-
-## 13.8 Design QA
-- agent: build-opus-high
-- depends: 13.7
-- gate: approval
-
-Compare every screen with the approved direction; fix drift; stop for SGA's look.
-
-## 13.R Phase 13 review
-- agent: phase-reviewer
-- depends: 13.8
-- gate: none
-
-Review for design drift, accessibility, theme default and regressions; tag `phase-13-done`.
-
----
-
 # Phase 14: Close-out
 
 ## 14.1 Update guides
 - agent: build-haiku-low
-- depends: 13.R
+- depends: 12.R
 - gate: none
 
 **Build**
-- Update `docs/SENATOR-QUICK-START.md`, `docs/ADMIN-HANDBOOK.md`, `docs/HANDOFF.md`, `docs/LAUNCH.md` for finance, minutes, the new environment notes (`MINUTES_MODEL`) and the restyled labels; every label matches the shipped UI.
+- Update `docs/SENATOR-QUICK-START.md`, `docs/ADMIN-HANDBOOK.md`, `docs/HANDOFF.md`, `docs/LAUNCH.md` for finance, minutes, the new environment notes (`MINUTES_MODEL`) ; every label matches the shipped UI.
 
 **Done when**
 - Each guide matches the shipped UI labels exactly.
