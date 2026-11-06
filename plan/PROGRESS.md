@@ -63,8 +63,8 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 11.R | Phase 11 review | phase-reviewer | done | ad7d2ea | No must-fix. 4 should-fix fixed in ad7d2ea (migration 40). Nice-to-have, open: Calendar tooltip still says (G F) for Finance members; Stalled and Withdrawn share the paused glyph; finance CSV amounts are plain cents/100 and stop at 2000 rows silently; clearing the action date gives a date error; documents attached only to a finance request are not found by title in search. Open SGA decisions: confirm Finance access means any Finance-committee position plus Leadership; G F letter; timeline order |
 | 12.1 | Minutes storage and extraction service | build-sonnet-high | done | 9dbd5fb | Migration 41 applied to main DB (no reseed). API mocked only; live accuracy left to SGA. 12.3 privacy text: minutes go to Anthropic when processed. 12.2: do not link minutes doc via record_links; created_task_id/created_initiative_id set only on accept. No refusal fallback (refusal = failure, nothing saved) |
 | 12.2 | Review and accept screen | build-sonnet-high | done | 88e054e | Migration 42 applied to main DB (no reseed). Tasks have no changelog or committee column: tied to committee by a source line in details and the committee Minutes tab. Fake extraction (src/server/minutes/fake.ts) only with APP_ENV=local and MINUTES_FAKE_EXTRACTION=1 set by playwright.config.ts; a pre-running dev server lacks it. 12.3: e2e re-enables the shared AI switch before uploads (settings.spec toggles it) |
-| 12.3 | Minutes in settings, search, exports and reminders | build-sonnet-medium | in-progress | |  |
-| 12.4 | Minutes tests | build-sonnet-medium | todo | |  |
+| 12.3 | Minutes in settings, search, exports and reminders | build-sonnet-medium | done | cec75d0 | Migration 43 applied to main DB (no reseed). No reminder/notification job for minutes, only the My Work count and panel (spec said reminders; none in notes). Minutes switch = autofill on AND minutes on |
+| 12.4 | Minutes tests | build-sonnet-medium | in-progress | |  |
 | 12.R | Phase 12 review | phase-reviewer | todo | |  |
 | 13.1 | Design rounds in the Claude canvas | human | todo | | Approval gate. Not dispatched to a builder: orchestrator works with SGA in the design canvas (https://claude.ai/artifact/W9utdAietZy19EwbZLY4Ss), writes plan/DESIGN-DIRECTION.md, then sets awaiting-approval |
 | 13.2 | Tokens, theme default and fonts | build-sonnet-high | todo | |  |
@@ -206,3 +206,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-06 · SGA confirmed: Finance access = any Finance-committee position plus Leadership; G F stays Finance (Calendar loses it)
 2026-11-06 · 12.2 · done (88e054e)
 2026-11-06 · 12.3 · dispatched
+2026-11-06 · 12.3 · done (cec75d0)
+2026-11-06 · 12.4 · dispatched
