@@ -26,6 +26,7 @@ describe("the +New menu", () => {
       "Add follow-up",
       "Record meeting outcome",
       "Upload or link document",
+      "Upload minutes",
     ]);
   });
 
@@ -43,11 +44,12 @@ describe("the +New menu", () => {
       "follow-up",
       "meeting",
       "document",
+      "minutes",
     ]);
     expect(quickActionsFor(as("senator"))).toEqual(
       QUICK_ACTIONS.map((a) => a.key),
     );
-    expect(quickActionsFor(as("viewer", "leadership"))).toHaveLength(8);
+    expect(quickActionsFor(as("viewer", "leadership"))).toHaveLength(9);
   });
 
   it("maps a letter to an offered action only", () => {

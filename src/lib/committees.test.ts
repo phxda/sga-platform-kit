@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NO_ACCESS, TIER_CAPABILITIES, type Access } from "@/lib/permissions";
 import {
+  canSeeCommitteeMinutes,
   canSeeCommitteeReport,
   committeeLanding,
   formatProgress,
@@ -48,6 +49,31 @@ describe("committee report audience", () => {
     expect(tabsFor(access("committee_lead", [AA]), SS)).not.toContain(
       "assignments",
     );
+  });
+});
+
+describe("the Minutes tab", () => {
+  it("is for the committee's members and Leadership, who read its minutes", () => {
+    const member = { ...access("senator"), committeeIds: [AA] };
+    expect(canSeeCommitteeMinutes(member, AA)).toBe(true);
+    expect(canSeeCommitteeMinutes(member, SS)).toBe(false);
+    expect(canSeeCommitteeMinutes(access("leadership"), SS)).toBe(true);
+    expect(canSeeCommitteeMinutes(access("senator"), AA)).toBe(false);
+    expect(canSeeCommitteeMinutes(NO_ACCESS, AA)).toBe(false);
+    expect(tabsFor(member, AA)).toEqual([
+      "members",
+      "initiatives",
+      "communications",
+      "minutes",
+    ]);
+    expect(tabsFor(access("leadership"), AA)).toEqual([
+      "members",
+      "initiatives",
+      "communications",
+      "minutes",
+      "assignments",
+      "report",
+    ]);
   });
 });
 

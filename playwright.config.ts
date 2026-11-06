@@ -36,5 +36,13 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Minutes are read by a stand-in for the AI service (src/server/minutes/fake.ts), and
+    // the calls it logs carry a model name the cleanup recognises (e2e/helpers/cleanup.ts).
+    // A dev server started without these (reused here) answers "Minutes processing is
+    // turned off"; stop it and let Playwright start its own.
+    env: {
+      MINUTES_FAKE_EXTRACTION: "1",
+      MINUTES_MODEL: "e2e-minutes-model",
+    },
   },
 });

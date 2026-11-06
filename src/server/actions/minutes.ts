@@ -1,16 +1,30 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { fail, invalidInput, type ActionResult } from "@/lib/action-result";
+import { fail, invalidInput, ok, type ActionResult } from "@/lib/action-result";
+import type { Json } from "@/lib/database.types";
 import { todayIso } from "@/lib/dates";
+import { toActionError } from "@/lib/db-errors";
 import {
   DOCUMENT_BUCKET,
   resolveMimeType,
   safeFileName,
 } from "@/lib/documents";
-import { minutesModel } from "@/lib/minutes";
+import {
+  defaultCategoryId,
+  minutesModel,
+  minutesSourceLine,
+} from "@/lib/minutes";
 import { can } from "@/lib/permissions";
-import { processMinutesSchema } from "@/lib/schemas/minutes";
+import { initiativeSchema } from "@/lib/schemas/initiative";
+import {
+  acceptMinutesSchema,
+  processMinutesSchema,
+  rejectMinutesSchema,
+  type AcceptItemInput,
+} from "@/lib/schemas/minutes";
+import { createTaskSchema } from "@/lib/schemas/tasks";
+import type { StatusKind } from "@/lib/status-kinds";
 import { createClient } from "@/lib/supabase/server";
 import { createMinutesClient, extractMinutes } from "@/server/minutes/extract";
 import {
@@ -18,7 +32,10 @@ import {
   type MinutesInput,
   type MinutesProcessed,
 } from "@/server/minutes/run";
-import { getAutofillGate, hasAutofillKey } from "@/server/queries/autofill";
+import { getAutofillGate } from "@/server/queries/autofill";
+import { hasMinutesKey } from "@/server/queries/minutes";
+import { getConfigList } from "@/server/queries/config-lists";
+import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listCommittees } from "@/server/queries/people";
 
@@ -97,7 +114,7 @@ export async function processMinutes(
   ]);
   const result = await runMinutes(
     {
-      hasApiKey: hasAutofillKey(),
+      hasApiKey: hasMinutesKey(),
       envLimit: Number(process.env.AUTOFILL_MONTHLY_LIMIT),
       today: todayIso(),
       model: minutesModel(),
@@ -147,4 +164,308 @@ export async function processMinutes(
   }
   revalidatePath("/", "layout");
   return result;
+}
+
+// ---------------------------------------------------------------------------------------
+// Review: accept and reject (task 12.2)
+// ---------------------------------------------------------------------------------------
+
+export type AcceptOutcome =
+  | { suggestionId: string; ok: true; kind: "task" | "initiative"; ref: string }
+  | {
+      suggestionId: string;
+      ok: false;
+      message: string;
+      /** By the review form's field names: title, description, ownerId, dueDate, lead, categoryId. */
+      fieldErrors: Record<string, string[]>;
+    };
+
+/** Names the review form uses for the schemas' field paths. */
+const FORM_FIELD: Record<string, string> = {
+  details: "description",
+  targetDate: "dueDate",
+};
+
+function refused(
+  suggestionId: string,
+  message: string,
+  fieldErrors: Record<string, string[]> = {},
+): AcceptOutcome {
+  const renamed: Record<string, string[]> = {};
+  for (const [key, messages] of Object.entries(fieldErrors))
+    renamed[FORM_FIELD[key] ?? key] = messages;
+  return { suggestionId, ok: false, message, fieldErrors: renamed };
+}
+
+const TASK_DETAILS_MAX = 2000;
+
+/**
+ * Creates what the person accepted. Each item is checked with the schema its normal form
+ * uses (createTaskSchema, initiativeSchema) and saved by public.accept_minutes_suggestion,
+ * which creates the record through the usual route and marks the suggestion accepted in one
+ * transaction. An item that fails stays pending with its reasons, and the others still go
+ * through: the outcome of each is returned.
+ */
+export async function acceptMinutesSuggestions(
+  input: unknown,
+): Promise<ActionResult<{ outcomes: AcceptOutcome[] }>> {
+  const access = await getMyAccess();
+  if (!can(access, "log_records") || !access.memberId)
+    return fail("forbidden", "You don't have permission to accept items.");
+  const parsed = acceptMinutesSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+  const { minutesId, items } = parsed.data;
+
+  const supabase = await createClient();
+  const { data: minutes } = await supabase
+    .from("meeting_minutes")
+    .select("id, meeting_date, committee_id, committees(name)")
+    .eq("id", minutesId)
+    .maybeSingle();
+  if (!minutes) return fail("not_found", "Those minutes weren't found.");
+  const { data: stored } = await supabase
+    .from("minutes_suggestions")
+    .select("id, kind, status")
+    .eq("minutes_id", minutesId)
+    .in(
+      "id",
+      items.map((i) => i.suggestionId),
+    );
+  const byId = new Map((stored ?? []).map((s) => [s.id, s]));
+  const source = minutesSourceLine({
+    committeeName: minutes.committees?.name ?? "",
+    meetingDate: minutes.meeting_date,
+  });
+
+  const needsInitiatives = items.some(
+    (i) => byId.get(i.suggestionId)?.kind === "initiative",
+  );
+  const [defs, statusList, categoryList] = needsInitiatives
+    ? await Promise.all([
+        getCustomFieldDefs("initiative"),
+        getConfigList("initiative_statuses", true),
+        getConfigList("categories", true),
+      ])
+    : [[], [], []];
+  const statuses = statusList.map((s) => ({
+    id: s.id,
+    kind: s.kind as StatusKind,
+  }));
+  const openStatus =
+    statusList.find(
+      (s) => s.isDefault && s.kind !== "done" && s.kind !== "discontinued",
+    ) ?? statusList.find((s) => s.kind !== "done" && s.kind !== "discontinued");
+  const fallbackCategory = defaultCategoryId(
+    categoryList.map((c) => ({
+      id: c.id,
+      label: c.label,
+      committeeId: c.committeeId,
+    })),
+    minutes.committee_id,
+  );
+
+  const outcomes: AcceptOutcome[] = [];
+  // One at a time: each is its own transaction and numbering stays in order.
+  for (const item of items) {
+    const current = byId.get(item.suggestionId);
+    if (!current) {
+      outcomes.push(refused(item.suggestionId, "That item wasn't found."));
+      continue;
+    }
+    if (current.status !== "pending") {
+      outcomes.push(
+        refused(item.suggestionId, "That item has already been decided."),
+      );
+      continue;
+    }
+    outcomes.push(
+      current.kind === "task"
+        ? await acceptTask(supabase, item, source)
+        : await acceptInitiative(supabase, item, {
+            source,
+            defs,
+            statuses,
+            statusId: openStatus?.id ?? "",
+            categoryId: item.categoryId || fallbackCategory,
+            committeeId: minutes.committee_id,
+          }),
+    );
+  }
+  if (outcomes.some((o) => o.ok)) revalidatePath("/", "layout");
+  return ok({ outcomes });
+}
+
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+async function callAccept(
+  supabase: Db,
+  item: AcceptItemInput,
+  edit: Json,
+  record: Json,
+): Promise<AcceptOutcome> {
+  const { data, error } = await supabase
+    .rpc("accept_minutes_suggestion", {
+      p_suggestion_id: item.suggestionId,
+      p_edit: edit,
+      p_record: record,
+    })
+    .single();
+  if (error || !data) {
+    const mapped = toActionError(error ?? {});
+    return refused(item.suggestionId, mapped.message, mapped.fieldErrors);
+  }
+  return {
+    suggestionId: item.suggestionId,
+    ok: true,
+    kind: data.kind === "task" ? "task" : "initiative",
+    ref: data.ref,
+  };
+}
+
+async function acceptTask(
+  supabase: Db,
+  item: AcceptItemInput,
+  source: string,
+): Promise<AcceptOutcome> {
+  const description = item.description.trim();
+  const details = description ? `${description}\n\n${source}` : source;
+  if (details.length > TASK_DETAILS_MAX)
+    return refused(item.suggestionId, "Shorten the description.", {
+      details: [
+        `Keep the description under ${TASK_DETAILS_MAX - source.length - 2} characters for a task.`,
+      ],
+    });
+  const parsed = createTaskSchema.safeParse({
+    title: item.title,
+    details,
+    ownerId: item.ownerId,
+    dueDate: item.dueDate,
+  });
+  if (!parsed.success) {
+    const failed = invalidInput(parsed.error);
+    return refused(
+      item.suggestionId,
+      failed.ok ? "" : failed.error.message,
+      failed.ok ? {} : failed.error.fieldErrors,
+    );
+  }
+  const v = parsed.data;
+  return callAccept(
+    supabase,
+    item,
+    {
+      title: v.title,
+      description,
+      owner_member_id: v.ownerId,
+      due_date: v.dueDate,
+    },
+    {
+      title: v.title,
+      details: v.details,
+      owner_id: v.ownerId,
+      due_date: v.dueDate,
+    },
+  );
+}
+
+async function acceptInitiative(
+  supabase: Db,
+  item: AcceptItemInput,
+  context: {
+    source: string;
+    defs: Awaited<ReturnType<typeof getCustomFieldDefs>>;
+    statuses: { id: string; kind: StatusKind }[];
+    statusId: string;
+    categoryId: string;
+    committeeId: string;
+  },
+): Promise<AcceptOutcome> {
+  const lead = item.lead || (item.ownerId ? `member:${item.ownerId}` : "");
+  const parsed = initiativeSchema({
+    mode: "create",
+    defs: context.defs,
+    statuses: context.statuses,
+  }).safeParse({
+    title: item.title,
+    description: item.description,
+    originatingMemberId: "",
+    lead,
+    // The committee that took the action backs it, whoever leads.
+    coLeads: [],
+    supporters: [`committee:${context.committeeId}`],
+    targetDate: item.dueDate,
+    startDate: "",
+    statusId: context.statusId,
+    categoryId: context.categoryId,
+    notes: context.source,
+    outcomeId: "",
+    outcomeExplanation: "",
+    customFields: {},
+  });
+  if (!parsed.success) {
+    const failed = invalidInput(parsed.error);
+    const fieldErrors = failed.ok ? {} : (failed.error.fieldErrors ?? {});
+    const custom = Object.keys(fieldErrors).some((k) =>
+      k.startsWith("customFields."),
+    );
+    return refused(
+      item.suggestionId,
+      custom
+        ? "Settings require extra fields on initiatives. Create this one with New initiative."
+        : failed.ok
+          ? ""
+          : failed.error.message,
+      fieldErrors,
+    );
+  }
+  const v = parsed.data;
+  const owners = (list: { kind: string; id: string }[]) =>
+    list.map(({ kind, id }) => ({ kind, id }));
+  return callAccept(
+    supabase,
+    item,
+    {
+      title: v.title,
+      description: v.description,
+      owner_member_id: v.lead.kind === "member" ? v.lead.id : null,
+      due_date: v.targetDate,
+    },
+    {
+      title: v.title,
+      description: v.description,
+      category_id: v.categoryId,
+      status_id: v.statusId,
+      start_date: v.startDate,
+      target_date: v.targetDate,
+      notes: v.notes,
+      custom_fields: {},
+      lead: { kind: v.lead.kind, id: v.lead.id },
+      co_leads: owners(v.coLeads),
+      supporters: owners(v.supporters),
+    },
+  );
+}
+
+/** Rejects the chosen items. A rejection is final, so nothing is created and nothing can be undone. */
+export async function rejectMinutesSuggestions(
+  input: unknown,
+): Promise<ActionResult<{ rejected: number }>> {
+  const access = await getMyAccess();
+  if (!can(access, "log_records") || !access.memberId)
+    return fail("forbidden", "You don't have permission to reject items.");
+  const parsed = rejectMinutesSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("minutes_suggestions")
+    .update({ status: "rejected" })
+    .eq("minutes_id", parsed.data.minutesId)
+    .in("id", parsed.data.ids)
+    .eq("status", "pending")
+    .select("id");
+  if (error) return { ok: false, error: toActionError(error) };
+  if (!data?.length)
+    return fail("conflict", "Those items have already been decided.");
+  revalidatePath("/", "layout");
+  return ok({ rejected: data.length });
 }

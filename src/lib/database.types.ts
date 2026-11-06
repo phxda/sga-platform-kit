@@ -2813,6 +2813,14 @@ export type Database = {
         Args: { p_token_hash: string; p_user_id: string };
         Returns: boolean;
       };
+      accept_minutes_suggestion: {
+        Args: { p_edit: Json; p_record: Json; p_suggestion_id: string };
+        Returns: {
+          id: string;
+          kind: string;
+          ref: string;
+        }[];
+      };
       add_communication_response: {
         Args: { p: Json };
         Returns: {
@@ -3325,6 +3333,18 @@ export type Database = {
         Returns: undefined;
       };
       sign_in_check: { Args: { p_email: string }; Returns: string };
+      similar_open_records: {
+        Args: { p_titles: string[] };
+        Returns: {
+          id: string;
+          idx: number;
+          record_type: string;
+          ref: string;
+          score: number;
+          status_label: string;
+          title: string;
+        }[];
+      };
       term_export_gate: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;

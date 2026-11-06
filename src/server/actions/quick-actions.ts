@@ -29,6 +29,10 @@ import {
 } from "@/server/queries/initiatives";
 import { getLinkedRecords, searchLinkable } from "@/server/queries/links";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+import {
+  getMinutesUploadData,
+  type MinutesUploadData,
+} from "@/server/queries/minutes";
 
 // Loaders for the +New sheets (task 4.1). Each sheet loads its lists when it opens, so the
 // pages that offer +New (all of them) pay nothing. `pathname` is the page the sheet opened
@@ -353,4 +357,24 @@ export async function loadDocumentSheet(
     contextFor(pathname),
   ]);
   return ok({ maxUploadMb, context });
+}
+
+// ---------------------------------------------------------------------------------------
+
+export type MinutesSheetData = MinutesUploadData & {
+  /** On a committee's page, that committee is chosen to start with. */
+  committeeId: string | undefined;
+};
+
+export async function loadMinutesSheet(
+  pathname: unknown,
+): Promise<ActionResult<MinutesSheetData>> {
+  const access = await getMyAccess();
+  if (!can(access, "log_records")) return denied("minutes");
+  const data = await getMinutesUploadData();
+  const onCommittee =
+    typeof pathname === "string"
+      ? /^\/committees\/([0-9a-f-]{36})(?:\/|$)/i.exec(pathname)?.[1]
+      : undefined;
+  return ok({ ...data, committeeId: onCommittee });
 }

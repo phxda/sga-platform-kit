@@ -424,6 +424,7 @@ test("tiers see only the actions they can use", async ({ page, browser }) => {
     /^Add follow-up/,
     /^Record meeting outcome/,
     /^Upload or link document/,
+    /^Upload minutes/,
   ]);
   // A letter for a hidden action does nothing.
   await page.keyboard.press("i");

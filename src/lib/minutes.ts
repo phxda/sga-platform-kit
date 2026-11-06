@@ -138,3 +138,79 @@ export const MINUTES_SAVE_FAILED_MESSAGE =
 export const MINUTES_UNSUPPORTED_MESSAGE =
   "Use a PDF, a Word (.docx) file or pasted text. Older .doc files: save as .docx or PDF first.";
 export const MINUTES_TOO_BIG_MESSAGE = `Keep the file under ${MINUTES_MAX_BYTES / 1024 / 1024} MB and the text under ${MINUTES_MAX_CHARS.toLocaleString("en-US")} characters.`;
+
+// ---------------------------------------------------------------------------------------
+// The review screen (task 12.2)
+// ---------------------------------------------------------------------------------------
+
+/** Shown on the upload screen: what happens to the minutes when they are processed. */
+export const MINUTES_PRIVACY_NOTE =
+  "When you continue, the minutes (the pasted text, or the PDF or Word file) are sent to the Anthropic API to find the action items. Nothing is created until you review and accept each item. Leave out anything that shouldn't leave SGA.";
+
+export type MinutesSuggestionStatus = "pending" | "accepted" | "rejected";
+
+/** A record an earlier-accepted item became, or one that looks like a pending item. */
+export type MinutesRecordRef = {
+  type: "initiative" | "task";
+  ref: string;
+  title: string;
+};
+
+export type MinutesSuggestionView = {
+  id: string;
+  kind: "task" | "initiative";
+  title: string;
+  description: string;
+  /** Matched to a member (id), else the name as written in the minutes. */
+  ownerMemberId: string | null;
+  ownerText: string | null;
+  dueDate: string | null;
+  committeeId: string | null;
+  committeeName: string | null;
+  sourceExcerpt: string;
+  status: MinutesSuggestionStatus;
+  /** Set once accepted. Null when the record is gone or this reader may not see it. */
+  created: MinutesRecordRef | null;
+  decidedByName: string | null;
+  /** Open initiatives and tasks with a close title (pending items only). */
+  duplicates: (MinutesRecordRef & { statusLabel: string })[];
+};
+
+/** `text` (pasted) or `file` (an uploaded PDF, Word file or text file). */
+export type MinutesReviewData = {
+  id: string;
+  title: string;
+  meetingDate: string;
+  status: "needs_review" | "reviewed";
+  committeeId: string;
+  committeeName: string;
+  uploadedByName: string | null;
+  createdAt: string;
+  source:
+    { kind: "text" } | { kind: "file"; fileName: string; url: string | null };
+  suggestions: MinutesSuggestionView[];
+};
+
+/** The category named for the committee, else "Other"; blank when neither exists. */
+export function defaultCategoryId(
+  categories: readonly {
+    id: string;
+    label: string;
+    committeeId?: string | null;
+  }[],
+  committeeId: string,
+): string {
+  return (
+    categories.find((c) => c.committeeId === committeeId)?.id ??
+    categories.find((c) => c.label.toLowerCase() === "other")?.id ??
+    ""
+  );
+}
+
+/** The sentence added to a record made from minutes, so its page says where it came from. */
+export function minutesSourceLine(minutes: {
+  committeeName: string;
+  meetingDate: string;
+}): string {
+  return `From the ${minutes.committeeName} minutes of ${minutes.meetingDate}.`;
+}

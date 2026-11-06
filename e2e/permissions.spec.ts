@@ -440,6 +440,7 @@ const NEW_LOG_LABELS = [
   "Add follow-up",
   "Record meeting outcome",
   "Upload or link document",
+  "Upload minutes",
 ];
 
 /** True when the page has the control; reads after the page's heading has rendered. */

@@ -7,6 +7,7 @@ import {
   Cross2Icon,
   EnvelopeClosedIcon,
   FilePlusIcon,
+  FileTextIcon,
   Link2Icon,
   Pencil2Icon,
   PersonIcon,
@@ -26,6 +27,7 @@ import { AttachDocumentSheet } from "@/components/documents/attach-document";
 import { LogCommunicationSheet } from "@/components/communications/log-sheet";
 import { InitiativeForm } from "@/components/initiatives/initiative-form";
 import { PostUpdateForm } from "@/components/initiatives/post-update";
+import { UploadMinutes } from "@/components/minutes/upload-minutes";
 import { NextActionForm } from "@/components/tasks/add-next-action";
 import { Combobox } from "@/components/ui/combobox";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -49,6 +51,7 @@ import {
   loadDocumentSheet,
   loadFollowUpSheet,
   loadInitiativeSheet,
+  loadMinutesSheet,
   loadPostUpdateSheet,
   type QuickContext,
 } from "@/server/actions/quick-actions";
@@ -65,6 +68,7 @@ export const QUICK_ACTION_ICONS: Record<
   "follow-up": ClockIcon,
   meeting: ChatBubbleIcon,
   document: FilePlusIcon,
+  minutes: FileTextIcon,
 };
 
 /** The spec's four "+New" records come first; the rest of its common tasks follow a rule. */
@@ -257,6 +261,8 @@ export function ActionSheet({
       return <FollowUpSheet {...props} />;
     case "document":
       return <DocumentSheet {...props} />;
+    case "minutes":
+      return <MinutesSheet {...props} />;
   }
 }
 
@@ -643,5 +649,28 @@ function DocumentSheet({ open, onOpenChange, pathname }: SheetProps) {
       self={data.context}
       maxUploadMb={data.maxUploadMb}
     />
+  );
+}
+
+function MinutesSheet({ open, onOpenChange, pathname }: SheetProps) {
+  const { data, error } = useSheetData(loadMinutesSheet, pathname);
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={quickAction("minutes").label}
+      description="Find the action items in a committee's minutes, then review each one."
+    >
+      {!data && <Loading error={error} />}
+      {data && (
+        <UploadMinutes
+          data={data}
+          defaultCommitteeId={data.committeeId}
+          stickyActions
+          onCancel={() => onOpenChange(false)}
+          onDone={() => onOpenChange(false)}
+        />
+      )}
+    </Sheet>
   );
 }

@@ -277,6 +277,7 @@ for (const theme of ["light", "dark"] as const) {
       ["Add follow-up", "Add follow-up"],
       ["Record meeting outcome", "Record meeting outcome"],
       ["Upload or link document", "Attach a document"],
+      ["Upload minutes", "Upload minutes"],
     ]) {
       await newButton.click();
       await menu

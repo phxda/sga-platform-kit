@@ -20,6 +20,8 @@
 //   list entries (statuses, channels, outcomes) and autofill_calls rows made by the Settings spec
 //   custom field definitions whose labels start with "E2E ", and their values on records
 //   finance requests whose titles start with "E2E ", with their actions, links and history
+//   meeting minutes whose titles start with "E2E ", or of an E2E committee, or uploaded by a
+//             test member, with their suggestions (their files are documents titled "E2E ")
 import { execFileSync } from "node:child_process";
 import { admin } from "./supabase";
 
@@ -44,6 +46,13 @@ delete from public.communication_commitments where communication_id in (select i
 delete from public.communications where id in (select id from e2e_member_comms);
 delete from public.communication_participants where member_id in (select id from e2e_test_members);
 delete from public.communication_responses where recorded_by in (select id from e2e_test_members);
+create temp table e2e_minutes on commit drop as
+  select id from public.meeting_minutes
+  where title like 'E2E %'
+     or committee_id in (select id from public.committees where name like 'E2E %')
+     or uploaded_by in (select id from e2e_test_members);
+delete from public.minutes_suggestions where minutes_id in (select id from e2e_minutes);
+delete from public.meeting_minutes where id in (select id from e2e_minutes);
 create temp table e2e_finance on commit drop as
   select id from public.finance_requests where title like 'E2E %';
 delete from public.audit_log where entity_type = 'finance_request' and entity_id in (select id from e2e_finance);

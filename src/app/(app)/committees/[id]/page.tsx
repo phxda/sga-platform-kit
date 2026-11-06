@@ -29,6 +29,9 @@ import {
   type CommitteeTab,
 } from "@/lib/committees";
 import { periodFilters, recordsHref } from "@/lib/reports";
+import { MinutesList } from "@/components/minutes/minutes-list";
+import { listCommitteeMinutes } from "@/server/queries/minutes";
+import { can } from "@/lib/permissions";
 import { getCommitteeAssignments } from "@/server/queries/committees";
 import {
   getCommunicationOptions,
@@ -239,6 +242,19 @@ async function CommunicationsTab({ committeeId }: { committeeId: string }) {
   );
 }
 
+async function MinutesTab({
+  committeeId,
+  canUpload,
+}: {
+  committeeId: string;
+  canUpload: boolean;
+}) {
+  const rows = await listCommitteeMinutes(committeeId);
+  return (
+    <MinutesList committeeId={committeeId} rows={rows} canUpload={canUpload} />
+  );
+}
+
 async function AssignmentsTab({
   committeeId,
   members,
@@ -383,6 +399,14 @@ async function CommitteeContent({
         )}
         {tab === "communications" && (
           <CommunicationsTab committeeId={committee.id} />
+        )}
+        {tab === "minutes" && (
+          <Suspense fallback={<Skeleton className="h-48" />}>
+            <MinutesTab
+              committeeId={committee.id}
+              canUpload={can(access, "log_records")}
+            />
+          </Suspense>
         )}
         {tab === "assignments" && leads && (
           <AssignmentsTab committeeId={committee.id} members={members} />

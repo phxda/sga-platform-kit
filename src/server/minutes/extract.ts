@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { createFakeMinutesClient, fakeExtractionEnabled } from "./fake";
 import {
   MINUTES_JSON_SCHEMA,
   minutesExtractionSchema,
@@ -61,6 +62,8 @@ export function neutralizeMinutesTags(text: string) {
 }
 
 export function createMinutesClient(): MinutesClient {
+  // End-to-end tests only (local environments with MINUTES_FAKE_EXTRACTION=1).
+  if (fakeExtractionEnabled()) return createFakeMinutesClient();
   return new Anthropic({ maxRetries: 1, timeout: 180_000 });
 }
 

@@ -11,6 +11,7 @@ export const COMMITTEE_TABS = [
   "members",
   "initiatives",
   "communications",
+  "minutes",
   "assignments",
   "report",
 ] as const;
@@ -20,6 +21,7 @@ export const TAB_LABELS: Record<CommitteeTab, string> = {
   members: "Members",
   initiatives: "Initiatives",
   communications: "Communications",
+  minutes: "Minutes",
   assignments: "Assignments",
   report: "Report",
 };
@@ -32,11 +34,29 @@ export function canSeeCommitteeReport(
   return can(access, "committee_report_own", { committeeIds: [committeeId] });
 }
 
+/**
+ * Whether this person is offered the Minutes tab (task 12.2): the committee's members and
+ * Leadership, the people who read its minutes. Someone who uploads minutes for a committee
+ * they are not on is taken straight to the review and needs no tab.
+ */
+export function canSeeCommitteeMinutes(
+  access: Access,
+  committeeId: string,
+): boolean {
+  return (
+    access.committeeIds.includes(committeeId) || can(access, "edit_any_record")
+  );
+}
+
 /** The tabs this person is offered on a committee page. */
 export function tabsFor(access: Access, committeeId: string): CommitteeTab[] {
-  return canSeeCommitteeReport(access, committeeId)
-    ? [...COMMITTEE_TABS]
-    : COMMITTEE_TABS.filter((t) => t !== "assignments" && t !== "report");
+  const report = canSeeCommitteeReport(access, committeeId);
+  const minutes = canSeeCommitteeMinutes(access, committeeId);
+  return COMMITTEE_TABS.filter((t) => {
+    if (t === "minutes") return minutes;
+    if (t === "assignments" || t === "report") return report;
+    return true;
+  });
 }
 
 /** `?tab=` as one of the offered tabs; anything else is Members. */

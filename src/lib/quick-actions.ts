@@ -13,6 +13,7 @@ export const QUICK_ACTION_KEYS = [
   "follow-up",
   "meeting",
   "document",
+  "minutes",
 ] as const;
 export type QuickActionKey = (typeof QUICK_ACTION_KEYS)[number];
 
@@ -87,6 +88,13 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
     label: "Upload or link document",
     letter: "A",
     hint: "Attach a file or a link to a record",
+    capabilities: ["log_records"],
+  },
+  {
+    key: "minutes",
+    label: "Upload minutes",
+    letter: "T",
+    hint: "Find the action items in a committee's minutes",
     capabilities: ["log_records"],
   },
 ];
