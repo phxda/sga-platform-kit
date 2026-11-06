@@ -12,6 +12,7 @@ import {
   type DocumentItem,
 } from "@/server/queries/documents";
 import { safeSearch } from "@/server/queries/directory";
+import { getLinkedRecords, type LinkedRecord } from "@/server/queries/links";
 
 // Reads for finance requests (task 11.2), under the caller's session. Row security returns
 // nothing without `finance_access`; each read also checks the capability and returns an
@@ -328,4 +329,14 @@ export async function listFinanceContactOptions(): Promise<
     .eq("status", "active")
     .order("full_name");
   return (data ?? []).map((m) => ({ id: m.id, name: nameOf(m)! }));
+}
+
+/** Records linked to the request (documents are listed by `listFinanceDocuments`). */
+export async function listFinanceLinks(
+  financeRequestId: string,
+): Promise<LinkedRecord[]> {
+  if (!(await hasFinanceAccess())) return [];
+  return (await getLinkedRecords("finance_request", financeRequestId)).filter(
+    (l) => l.type !== "document",
+  );
 }

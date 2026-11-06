@@ -12,7 +12,7 @@ import type { RecordType } from "@/lib/record-types";
 import { setDocumentArchived } from "@/server/actions/documents";
 import { unlinkRecords } from "@/server/actions/links";
 import type { DocumentItem } from "@/server/queries/documents";
-import { AttachDocument } from "./attach-document";
+import { AttachDocument, type DocumentApi } from "./attach-document";
 
 const link = "text-ink-link underline-offset-2 hover:underline";
 
@@ -76,8 +76,10 @@ export function DocumentsPanel({
   maxUploadMb,
   id = "documents",
   title = "Documents",
+  api,
+  detach,
 }: {
-  self: { type: RecordType; id: string };
+  self: { type: RecordType | "finance_request"; id: string };
   items: DocumentItem[];
   canAttach: boolean;
   canEditAny: boolean;
@@ -85,6 +87,13 @@ export function DocumentsPanel({
   maxUploadMb: number;
   id?: string;
   title?: string;
+  /** Finance requests pass their own writes (task 11.3); other records use the defaults. */
+  api?: DocumentApi;
+  /** Removes the document from the record; defaults to deleting the link. */
+  detach?: (item: DocumentItem) => Promise<{
+    ok: boolean;
+    error?: { message: string };
+  }>;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -108,7 +117,7 @@ export function DocumentsPanel({
         id={id}
         aside={
           canAttach ? (
-            <AttachDocument self={self} maxUploadMb={maxUploadMb} />
+            <AttachDocument self={self} maxUploadMb={maxUploadMb} api={api} />
           ) : (
             `${items.length} total`
           )
@@ -180,7 +189,11 @@ export function DocumentsPanel({
                       disabled={pending}
                       aria-label={`Remove ${d.title} from this record`}
                       onClick={() =>
-                        run(() => unlinkRecords({ linkId: d.linkId }))
+                        run(() =>
+                          detach
+                            ? detach(d)
+                            : unlinkRecords({ linkId: d.linkId }),
+                        )
                       }
                     >
                       Remove

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import type { ActionResult } from "@/lib/action-result";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelHeading } from "@/components/ui/panel";
@@ -31,8 +32,9 @@ export function LinkedRecords({
   empty = "Link initiatives, communications, decisions, documents, contacts and departments. The link shows on both records.",
   addLabel = "Link records",
   buttonText,
+  api,
 }: {
-  self: { type: RecordType; id: string };
+  self: { type: RecordType | "finance_request"; id: string };
   items: LinkedRecord[];
   canLink: boolean;
   allowedTypes?: readonly RecordType[];
@@ -44,6 +46,11 @@ export function LinkedRecords({
   addLabel?: string;
   /** Shorter visible text for the add button in narrow columns; addLabel stays its name. */
   buttonText?: string;
+  /** Finance requests pass their own writes (task 11.3); other records use the defaults. */
+  api?: {
+    link: (record: LinkCandidate) => Promise<ActionResult<unknown>>;
+    unlink: (item: LinkedRecord) => Promise<ActionResult<unknown>>;
+  };
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -57,10 +64,12 @@ export function LinkedRecords({
 
   function add(record: LinkCandidate) {
     start(async () => {
-      const result = await linkRecords({
-        from: self,
-        to: { type: record.type, id: record.id },
-      });
+      const result = api
+        ? await api.link(record)
+        : await linkRecords({
+            from: self as { type: RecordType; id: string },
+            to: { type: record.type, id: record.id },
+          });
       if (!result.ok) return setError(result.error.message);
       setError(null);
       setOpen(false);
@@ -70,7 +79,9 @@ export function LinkedRecords({
 
   function remove(item: LinkedRecord) {
     start(async () => {
-      const result = await unlinkRecords({ linkId: item.linkId });
+      const result = api
+        ? await api.unlink(item)
+        : await unlinkRecords({ linkId: item.linkId });
       if (!result.ok) return setError(result.error.message);
       setError(null);
       router.refresh();

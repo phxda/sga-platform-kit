@@ -50,6 +50,11 @@ const inputs: Record<string, unknown> = {
   },
   discardFinanceUpload: `${id}/a.pdf`,
   detachFinanceDocument: { linkId: id, financeRequestId: id },
+  linkFinanceRecord: {
+    financeRequestId: id,
+    to: { type: "initiative", id },
+  },
+  unlinkFinanceRecord: { linkId: id, financeRequestId: id },
 };
 
 describe("finance actions without finance_access", () => {

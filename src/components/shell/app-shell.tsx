@@ -5,6 +5,7 @@ import {
   BarChartIcon,
   CalendarIcon,
   ChatBubbleIcon,
+  CardStackIcon,
   DoubleArrowLeftIcon,
   DoubleArrowRightIcon,
   GearIcon,
@@ -55,6 +56,7 @@ const ICONS: Record<TabKey, IconComponent> = {
   contacts: IdCardIcon,
   reports: BarChartIcon,
   calendar: CalendarIcon,
+  finance: CardStackIcon,
   settings: GearIcon,
 };
 
@@ -150,7 +152,8 @@ export function AppShell({
       if (chord.current !== null) {
         window.clearTimeout(chord.current);
         chord.current = null;
-        const tab = tabs.find((t) => t.shortcut.toLowerCase() === key);
+        // Where two tabs share a letter (Finance and Calendar both have F) the later one wins.
+        const tab = tabs.findLast((t) => t.shortcut.toLowerCase() === key);
         if (tab) {
           event.preventDefault();
           router.push(tab.href);

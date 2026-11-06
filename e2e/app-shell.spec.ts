@@ -17,18 +17,27 @@ const ALL = [
   "Contacts and Departments",
   "Reports and Analytics",
   "Calendar and Follow-Ups",
+  "Finance",
   "Settings and Administration",
 ];
 const WITHOUT_ADMIN = ALL.filter(
   (tab) =>
-    tab !== "Reports and Analytics" && tab !== "Settings and Administration",
+    tab !== "Reports and Analytics" &&
+    tab !== "Settings and Administration" &&
+    tab !== "Finance",
 );
+// Finance shows to Leadership and to anyone holding a Finance committee position.
+const WITH_FINANCE = [...WITHOUT_ADMIN, "Finance"];
 
 const TIERS = [
   { tier: "viewer", email: "seed.advisor", tabs: WITHOUT_ADMIN },
   { tier: "executive", email: "seed.treasurer", tabs: WITHOUT_ADMIN },
   { tier: "senator", email: "seed.senator.ksas", tabs: WITHOUT_ADMIN },
-  { tier: "committee lead", email: "seed.chair.finance", tabs: WITHOUT_ADMIN },
+  {
+    tier: "committee lead",
+    email: "seed.chair.finance",
+    tabs: WITH_FINANCE,
+  },
   { tier: "leadership", email: "seed.president", tabs: ALL },
 ];
 

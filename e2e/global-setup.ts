@@ -19,6 +19,8 @@ const ROUTES = [
   "/communications",
   "/communications?q=warm-up",
   "/communications/COM-0000",
+  "/finance",
+  "/finance/FIN-0000",
   "/committees",
   "/committees/00000000-0000-0000-0000-000000000000",
   "/members",

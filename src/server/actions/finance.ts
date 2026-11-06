@@ -13,6 +13,8 @@ import {
   createFinanceRequestSchema,
   detachFinanceDocumentSchema,
   editFinanceRequestSchema,
+  linkFinanceRecordSchema,
+  unlinkFinanceRecordSchema,
 } from "@/lib/schemas/finance";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -280,6 +282,65 @@ export async function detachFinanceDocument(
     .maybeSingle();
   if (error) return { ok: false, error: toActionError(error) };
   if (!data) return fail("forbidden", "You can't remove that document.");
+  refresh();
+  return ok({ id: data.id });
+}
+
+/** Link a finance request to an initiative, communication, decision, contact or department. */
+export async function linkFinanceRecord(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  const refused = await financeRefusal();
+  if (refused) return refused;
+  const parsed = linkFinanceRecordSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+  const { financeRequestId, to } = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("record_links")
+    .insert({
+      a_type: "finance_request",
+      a_id: financeRequestId,
+      b_type: to.type,
+      b_id: to.id,
+    })
+    .select("id")
+    .single();
+  if (error) {
+    if (error.code === "23505")
+      return fail("conflict", "Those records are already linked.");
+    return { ok: false, error: toActionError(error) };
+  }
+  refresh();
+  return ok({ id: data.id });
+}
+
+/** Remove a link between a finance request and another record. */
+export async function unlinkFinanceRecord(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  const refused = await financeRefusal();
+  if (refused) return refused;
+  const parsed = unlinkFinanceRecordSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+  const { linkId, financeRequestId } = parsed.data;
+  const supabase = await createClient();
+  const { data: link } = await supabase
+    .from("record_links_both")
+    .select("link_id")
+    .eq("link_id", linkId)
+    .eq("record_type", "finance_request")
+    .eq("record_id", financeRequestId)
+    .maybeSingle();
+  if (!link) return fail("not_found", "That link isn't on this request.");
+  const { data, error } = await supabase
+    .from("record_links")
+    .delete()
+    .eq("id", linkId)
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, error: toActionError(error) };
+  if (!data) return fail("forbidden", "You can't remove that link.");
   refresh();
   return ok({ id: data.id });
 }

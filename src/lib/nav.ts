@@ -1,6 +1,10 @@
 import { can, type Access, type Capability } from "@/lib/permissions";
 
-/** The eight tabs, in the order the spec lists them (plan/SPEC.md, Structure and Navigation). */
+/**
+ * The eight tabs in the order the spec lists them (plan/SPEC.md, Structure and Navigation),
+ * plus Finance (task 11.3) for members with `finance_access`. Finance takes `G` then `F`
+ * where it is shown, ahead of Calendar's (the sidebar link and the phone bar still open Calendar).
+ */
 export type TabKey =
   | "home"
   | "initiatives"
@@ -9,6 +13,7 @@ export type TabKey =
   | "contacts"
   | "reports"
   | "calendar"
+  | "finance"
   | "settings";
 
 export type Tab = {
@@ -59,6 +64,13 @@ export const TABS: readonly Tab[] = [
     label: "Calendar and Follow-Ups",
     href: "/calendar",
     shortcut: "F",
+  },
+  {
+    key: "finance",
+    label: "Finance",
+    href: "/finance",
+    shortcut: "F",
+    capability: "finance_access",
   },
   {
     key: "settings",

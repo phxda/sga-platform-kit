@@ -112,7 +112,7 @@ async function byIds(type: RecordType, ids: string[]) {
 
 /** Everything linked to a record, from either end, grouped by type then title. */
 export async function getLinkedRecords(
-  type: RecordType,
+  type: RecordType | "finance_request",
   id: string,
 ): Promise<LinkedRecord[]> {
   const supabase = await createClient();

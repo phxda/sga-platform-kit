@@ -41,7 +41,25 @@ const titleFromName = (name: string) =>
     .replace(/[_]+/g, " ")
     .trim();
 
-type Target = { type: RecordType; id: string };
+type Target = { type: RecordType | "finance_request"; id: string };
+
+/**
+ * The four writes behind attaching a document. The defaults serve every ordinary record;
+ * finance requests pass their own, which check `finance_access` first (task 11.3).
+ */
+export type DocumentApi = {
+  prepare: typeof prepareDocumentUpload;
+  attachFile: (input: {
+    documentId: string;
+    fileName: string;
+    title: string;
+  }) => ReturnType<typeof attachUploadedFile>;
+  attachLink: (input: {
+    title: string;
+    url: string;
+  }) => ReturnType<typeof attachLink>;
+  discard: typeof discardUpload;
+};
 
 /**
  * "Attach a document": upload a file (straight to Storage under the user's session) or
@@ -50,9 +68,11 @@ type Target = { type: RecordType; id: string };
 export function AttachDocument({
   self,
   maxUploadMb,
+  api,
 }: {
   self: Target;
   maxUploadMb: number;
+  api?: DocumentApi;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -65,6 +85,7 @@ export function AttachDocument({
         onOpenChange={setOpen}
         self={self}
         maxUploadMb={maxUploadMb}
+        api={api}
       />
     </>
   );
@@ -79,11 +100,13 @@ export function AttachDocumentSheet({
   onOpenChange,
   self,
   maxUploadMb,
+  api,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   self: (Target & { ref?: string | null; title?: string }) | null;
   maxUploadMb: number;
+  api?: DocumentApi;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -138,7 +161,7 @@ export function AttachDocumentSheet({
     setBusy(true);
     setError(null);
     try {
-      const prepared = await prepareDocumentUpload({
+      const prepared = await (api?.prepare ?? prepareDocumentUpload)({
         fileName: file.name,
         mimeType: file.type,
         sizeBytes: file.size,
@@ -150,14 +173,20 @@ export function AttachDocumentSheet({
         .upload(path, file, { contentType: mimeType, upsert: false });
       if (uploadError)
         return setError(`The upload failed: ${uploadError.message}`);
-      const saved = await attachUploadedFile({
-        documentId,
-        fileName: safeFileName(file.name),
-        title: fileTitle,
-        to: target,
-      });
+      const saved = await (api
+        ? api.attachFile({
+            documentId,
+            fileName: safeFileName(file.name),
+            title: fileTitle,
+          })
+        : attachUploadedFile({
+            documentId,
+            fileName: safeFileName(file.name),
+            title: fileTitle,
+            to: target as { type: RecordType; id: string },
+          }));
       if (!saved.ok) {
-        await discardUpload(path);
+        await (api?.discard ?? discardUpload)(path);
         return setError(saved.error.message);
       }
       done("Document attached");
@@ -171,7 +200,13 @@ export function AttachDocumentSheet({
     setBusy(true);
     setError(null);
     try {
-      const saved = await attachLink({ title: linkTitle, url, to: target });
+      const saved = await (api
+        ? api.attachLink({ title: linkTitle, url })
+        : attachLink({
+            title: linkTitle,
+            url,
+            to: target as { type: RecordType; id: string },
+          }));
       if (!saved.ok) return setError(saved.error.message);
       done("Link attached");
     } finally {

@@ -140,6 +140,25 @@ export const detachFinanceDocumentSchema = z.object({
   financeRequestId: z.guid(),
 });
 
+/** The records a finance request can be linked to (documents have their own panel). */
+export const FINANCE_LINK_TYPES = [
+  "initiative",
+  "communication",
+  "decision",
+  "contact",
+  "department",
+] as const;
+
+export const linkFinanceRecordSchema = z.object({
+  financeRequestId: z.guid(),
+  to: z.object({ type: z.enum(FINANCE_LINK_TYPES), id: z.guid() }),
+});
+
+export const unlinkFinanceRecordSchema = z.object({
+  linkId: z.guid(),
+  financeRequestId: z.guid(),
+});
+
 export const FINANCE_PAGE_SIZE = 25;
 
 /** List filters, as the Finance tab reads them from the address. */

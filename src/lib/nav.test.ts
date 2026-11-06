@@ -11,7 +11,7 @@ const accessFor = (tier: Tier): Access => ({
 });
 
 describe("navigation", () => {
-  it("lists the eight tabs in spec order", () => {
+  it("lists the eight tabs in spec order, with Finance before Settings", () => {
     expect(TABS.map((tab) => tab.label)).toEqual([
       "Home Dashboard",
       "Initiatives",
@@ -20,6 +20,7 @@ describe("navigation", () => {
       "Contacts and Departments",
       "Reports and Analytics",
       "Calendar and Follow-Ups",
+      "Finance",
       "Settings and Administration",
     ]);
   });
@@ -29,8 +30,21 @@ describe("navigation", () => {
       const keys = visibleTabs(accessFor(tier)).map((tab) => tab.key);
       expect(keys.includes("reports")).toBe(tier === "leadership");
       expect(keys.includes("settings")).toBe(tier === "leadership");
-      expect(keys).toHaveLength(tier === "leadership" ? 8 : 6);
+      expect(keys.includes("finance")).toBe(tier === "leadership");
+      expect(keys).toHaveLength(tier === "leadership" ? 9 : 6);
     }
+  });
+
+  it("shows Finance to a non-Leadership member holding finance_access", () => {
+    const access = {
+      ...accessFor("committee_lead"),
+      capabilities: [
+        ...capabilitiesFor(["committee_lead"]),
+        "finance_access" as const,
+      ],
+    };
+    expect(visibleTabs(access).map((t) => t.key)).toContain("finance");
+    expect(visibleTabs(access).map((t) => t.key)).not.toContain("settings");
   });
 
   it("maps paths to tabs", () => {
