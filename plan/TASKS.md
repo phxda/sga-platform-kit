@@ -809,7 +809,7 @@ Review minutes for permission leaks, prompt-injection handling, data retention, 
 - gate: none
 
 **Build**
-- Update `docs/SENATOR-QUICK-START.md`, `docs/ADMIN-HANDBOOK.md`, `docs/HANDOFF.md`, `docs/LAUNCH.md` for finance, minutes, the new environment notes (`MINUTES_MODEL`) ; every label matches the shipped UI.
+- Update `docs/SENATOR-QUICK-START.md`, `docs/ADMIN-HANDBOOK.md`, `docs/HANDOFF.md`, `docs/LAUNCH.md` for finance, minutes, the new environment notes (`MINUTES_MODEL`); every label matches the shipped UI.
 
 **Done when**
 - Each guide matches the shipped UI labels exactly.
