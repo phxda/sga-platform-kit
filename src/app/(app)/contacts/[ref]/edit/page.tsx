@@ -38,7 +38,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
           { label: "Edit" },
         ]}
       />
-      <h1 className="font-display text-title font-extrabold">
+      <h1 className="font-display text-title font-semibold">
         Edit {r.full_name}
       </h1>
       <Panel className="mt-5 max-w-2xl p-4 sm:p-5">

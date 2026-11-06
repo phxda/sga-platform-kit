@@ -58,7 +58,7 @@ async function TransitionPackage() {
 export default function SettingsPage() {
   return (
     <>
-      <h1 className="font-display text-title font-extrabold">
+      <h1 className="font-display text-title font-semibold">
         Settings and Administration
       </h1>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">

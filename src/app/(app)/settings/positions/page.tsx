@@ -11,7 +11,7 @@ async function Content() {
   await connection();
   return (
     <div className="flex max-w-4xl flex-col gap-4">
-      <h1 className="font-display text-title font-extrabold">Positions</h1>
+      <h1 className="font-display text-title font-semibold">Positions</h1>
       <PositionsManager positions={await listPositions()} />
     </div>
   );

@@ -69,10 +69,7 @@ function SectionTitle({
 }) {
   return (
     <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2
-        id={id}
-        className="font-display text-lead font-semibold tracking-[-0.005em] text-ink"
-      >
+      <h2 id={id} className="font-display text-lead font-semibold text-ink">
         {children}
       </h2>
       {aside && <span className="text-table text-ink-muted">{aside}</span>}

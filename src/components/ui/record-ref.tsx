@@ -18,8 +18,7 @@ export function RecordRef({
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
-  const textClass =
-    "font-mono text-table font-medium tracking-tight tabular-nums";
+  const textClass = "font-mono text-table font-medium tabular-nums";
 
   async function copy() {
     try {

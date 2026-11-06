@@ -33,7 +33,7 @@ export default function Page() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-title font-extrabold">Members</h1>
+        <h1 className="font-display text-title font-semibold">Members</h1>
         <ExportLink href={csvHref("members", "")} />
       </div>
       <Suspense fallback={null}>

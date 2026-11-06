@@ -177,7 +177,7 @@ export function Gallery() {
       <main className="mx-auto flex max-w-[90rem] flex-col gap-8 px-4 py-6 sm:px-6 xl:px-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-title font-extrabold tracking-[-0.015em] text-ink">
+            <h1 className="font-display text-title font-semibold text-ink">
               Components
             </h1>
             <p className="text-body text-ink-muted">

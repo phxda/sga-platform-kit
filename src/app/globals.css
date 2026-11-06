@@ -62,25 +62,24 @@
   --color-status-discontinued: var(--sga-status-discontinued);
   --color-status-discontinued-tint: var(--sga-status-discontinued-tint);
 
-  --font-sans: var(--font-public-sans), system-ui, sans-serif;
-  --font-display:
-    var(--font-libre-franklin), var(--font-public-sans), sans-serif;
+  --font-sans: var(--font-work-sans), system-ui, sans-serif;
+  --font-display: var(--font-source-serif), Georgia, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
   --text-caption: var(--sga-text-caption);
-  --text-caption--line-height: 1rem;
+  --text-caption--line-height: 1.125rem;
   --text-table: var(--sga-text-table);
-  --text-table--line-height: 1.25rem;
+  --text-table--line-height: 1.375rem;
   --text-body: var(--sga-text-body);
-  --text-body--line-height: 1.5rem;
+  --text-body--line-height: 1.625rem;
   --text-lead: var(--sga-text-lead);
-  --text-lead--line-height: 1.625rem;
+  --text-lead--line-height: 1.75rem;
   --text-section: var(--sga-text-section);
-  --text-section--line-height: 1.75rem;
+  --text-section--line-height: 2rem;
   --text-title: var(--sga-text-title);
-  --text-title--line-height: 2.125rem;
+  --text-title--line-height: 2.25rem;
   --text-figure: var(--sga-text-figure);
-  --text-figure--line-height: 2.25rem;
+  --text-figure--line-height: 2.5rem;
 
   --radius-control: var(--sga-radius-control);
   --radius-panel: var(--sga-radius-panel);
@@ -145,16 +144,25 @@
    * wins: this is the base layer.
    */
   .text-title {
-    letter-spacing: -0.015em;
-  }
-  .text-section {
-    letter-spacing: -0.01em;
-  }
-  .text-lead {
     letter-spacing: -0.005em;
   }
+  .text-section,
+  .text-lead {
+    letter-spacing: 0;
+  }
   .text-figure {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+  }
+
+  /* Headings break evenly; prose avoids a lone last word. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
   }
 
   /*

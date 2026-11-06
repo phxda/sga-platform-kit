@@ -32,7 +32,7 @@ async function Content() {
           { label: "Add department" },
         ]}
       />
-      <h1 className="font-display text-title font-extrabold">Add department</h1>
+      <h1 className="font-display text-title font-semibold">Add department</h1>
       <Panel className="mt-5 max-w-2xl p-4 sm:p-5">
         <DepartmentForm
           defs={defs}

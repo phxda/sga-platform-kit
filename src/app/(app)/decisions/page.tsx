@@ -30,7 +30,7 @@ async function Decisions({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-title font-extrabold">Decisions</h1>
+        <h1 className="font-display text-title font-semibold">Decisions</h1>
         <div className="flex flex-wrap gap-2">
           <ExportLink
             href={csvHref("decisions", q ? `q=${encodeURIComponent(q)}` : "")}

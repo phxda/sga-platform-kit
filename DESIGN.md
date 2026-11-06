@@ -6,7 +6,7 @@ How the SGA Platform looks and behaves. Every screen follows this file. It turns
 
 The platform is SGA's institutional record, so it should feel like a well-kept register: calm, exact, dense and fast. Heritage Blue carries the structure (sidebar, primary actions, selection); everything else is quiet blue-grey so status and content stand out. The memorable parts are deliberate and few:
 
-- **The summary strip.** One continuous ruled panel of figures set in Libre Franklin, not seven floating cards.
+- **The summary strip.** One continuous ruled panel of figures set in Source Serif 4, not seven floating cards.
 - **Status glyphs.** Seven shapes that read in grayscale, used everywhere a status appears.
 - **Record IDs.** `INI-0042` in IBM Plex Mono, the only monospace text, so IDs read as references people copy.
 
@@ -40,16 +40,18 @@ Everything else stays out of the way.
 
 ### Type
 
-| Role                             | Face                                  | Tailwind                                                                 |
-| -------------------------------- | ------------------------------------- | ------------------------------------------------------------------------ |
-| Page title                       | Libre Franklin 800, tracking -0.015em | `font-display text-title font-extrabold` (28px)                          |
-| Section and panel heads          | Libre Franklin 600                    | `font-display text-section` (20px) or `text-lead` (17px) `font-semibold` |
-| Summary figures                  | Libre Franklin 600, tabular           | `font-display text-figure font-semibold tabular-nums` (32px)             |
-| Body, form values                | Public Sans 400                       | `text-body` (15px)                                                       |
-| Tables, lists, labels, buttons   | Public Sans 400–600                   | `text-table` (13.5px)                                                    |
-| Captions, deltas, shortcut hints | Public Sans                           | `text-caption` (12px, the minimum)                                       |
-| Record IDs only                  | IBM Plex Mono 500                     | `font-mono` (via `RecordId`)                                             |
+| Role                             | Face                                 | Tailwind                                                                 |
+| -------------------------------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| Page title                       | Source Serif 4 600                   | `font-display text-title font-semibold` (31px)                           |
+| Section and panel heads          | Source Serif 4 600                   | `font-display text-section` (23px) or `text-lead` (19px) `font-semibold` |
+| Summary figures                  | Source Serif 4 600, tabular          | `font-display text-figure font-semibold tabular-nums` (36px)             |
+| Body, form values                | Work Sans 400                        | `text-body` (16px)                                                       |
+| Tables, lists, labels, buttons   | Work Sans 400–600                    | `text-table` (14px)                                                      |
+| Captions, deltas, shortcut hints | Work Sans                            | `text-caption` (13px, the minimum)                                       |
+| Record IDs only                  | IBM Plex Mono 500, no letter-spacing | `font-mono` (via `RecordId`)                                             |
 
+- Source Serif 4 and Work Sans are the JHU brand serif and sans. Serif for titles and figures, sans for everything you act on, so the two never compete. No other family joins them.
+- Tracking and wrapping belong to the roles: `globals.css` sets letter-spacing per role and `text-wrap: balance` on headings, `pretty` on paragraphs. Never add `tracking-*` to a component, and never to monospace.
 - Fonts load through `next/font` in `src/styles/fonts.ts`. The default Tailwind sizes are cleared; use the named sizes above.
 - Use `tabular-nums` wherever numbers line up: counts, dates in lists, percentages.
 - Sentence case everywhere. No all-caps labels (the logo placeholder is the one exception). Keep prose under about 68 characters per line (`max-w-[68ch]`).
@@ -172,7 +174,7 @@ Build these in `src/components/ui` on Radix primitives and the tokens above. The
 | OutcomeBadge               | Outcome label with a neutral glyph-free style; "Not set" state with its explanation.                                                                                                      |
 | RecordRef                  | Plex Mono ID, optional copy button, optional link.                                                                                                                                        |
 | PersonChip                 | 22–28px initials avatar plus name, optional role in muted text.                                                                                                                           |
-| DataTable shell            | TanStack Table; 13.5px rows, sunken group headers, hover rows, stacked rows on phones.                                                                                                    |
+| DataTable shell            | TanStack Table; 14px rows, sunken group headers, hover rows, stacked rows on phones.                                                                                                      |
 | EmptyState                 | One sentence on what will appear, one action.                                                                                                                                             |
 | Breadcrumb                 | Above every detail, new and edit page title: "Initiatives / INI-0042". Earlier steps are quiet links; the last is the page. (Added in 10.3.)                                              |
 | Skeleton                   | `surface-sunken` blocks, no shimmer under reduced motion.                                                                                                                                 |

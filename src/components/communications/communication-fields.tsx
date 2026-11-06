@@ -57,7 +57,7 @@ export function EditableSubject({
       initial={subject}
       className="mt-2"
       display={
-        <h1 className="max-w-[40ch] font-display text-title font-extrabold tracking-[-0.015em] text-balance text-ink">
+        <h1 className="max-w-[40ch] font-display text-title font-semibold text-balance text-ink">
           {subject}
         </h1>
       }

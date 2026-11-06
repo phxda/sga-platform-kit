@@ -127,7 +127,7 @@ function SummaryStrip() {
             )}
             {card.label}
           </span>
-          <span className="font-display text-figure font-semibold tracking-[-0.02em] text-ink tabular-nums">
+          <span className="font-display text-figure font-semibold text-ink tabular-nums">
             {card.value}
           </span>
           {card.secondary && (
@@ -403,7 +403,7 @@ export default function DashboardPrototype() {
       <div className="flex max-w-[90rem] flex-col gap-5">
         <header className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-            <h1 className="font-display text-title font-extrabold tracking-[-0.015em] text-ink">
+            <h1 className="font-display text-title font-semibold text-ink">
               Home Dashboard
             </h1>
             <p className="text-table text-ink-muted">

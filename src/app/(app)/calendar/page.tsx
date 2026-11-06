@@ -100,7 +100,7 @@ async function Content({
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-title font-extrabold">
+          <h1 className="font-display text-title font-semibold">
             Calendar and Follow-Ups
           </h1>
           <p className="mt-1 text-ink-muted">{description}</p>

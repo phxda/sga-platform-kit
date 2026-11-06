@@ -44,7 +44,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
       />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-title font-extrabold [overflow-wrap:anywhere]">
+          <h1 className="font-display text-title font-semibold [overflow-wrap:anywhere]">
             {d.title}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">

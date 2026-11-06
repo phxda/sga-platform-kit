@@ -230,7 +230,7 @@ function LogSheet() {
         <div className="min-w-0 flex-1">
           <h2
             id="log-title"
-            className="font-display text-section font-semibold tracking-[-0.01em] text-ink"
+            className="font-display text-section font-semibold text-ink"
           >
             Log communication
           </h2>

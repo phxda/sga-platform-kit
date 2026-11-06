@@ -11,7 +11,7 @@ async function Content() {
   await connection();
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-title font-extrabold">Branding</h1>
+      <h1 className="font-display text-title font-semibold">Branding</h1>
       <BrandingForm logoSrc={await getLogoSrc()} />
     </div>
   );

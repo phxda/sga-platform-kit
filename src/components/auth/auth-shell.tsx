@@ -15,7 +15,7 @@ export function AuthShell({
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md rounded-panel border border-line bg-surface p-6 sm:p-8">
         <Logo src={logoSrc} size={48} />
-        <h1 className="mt-5 font-display text-title font-extrabold">{title}</h1>
+        <h1 className="mt-5 font-display text-title font-semibold">{title}</h1>
         <div className="mt-4 flex flex-col gap-4">{children}</div>
       </div>
     </main>

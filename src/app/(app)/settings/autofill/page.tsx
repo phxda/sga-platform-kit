@@ -21,7 +21,7 @@ async function Content() {
   ]);
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-title font-extrabold">Autofill</h1>
+      <h1 className="font-display text-title font-semibold">Autofill</h1>
       <p className="max-w-[68ch] text-table text-ink-muted">
         Reads a screenshot or PDF and suggests the fields of a communication or
         initiative, and (as meeting minutes) the action items in a

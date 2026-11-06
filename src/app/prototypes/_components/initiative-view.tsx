@@ -58,10 +58,7 @@ function SectionTitle({
 }) {
   return (
     <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2
-        id={id}
-        className="font-display text-lead font-semibold tracking-[-0.005em] text-ink"
-      >
+      <h2 id={id} className="font-display text-lead font-semibold text-ink">
         {children}
       </h2>
       {aside}
@@ -479,7 +476,7 @@ export function InitiativeView() {
             <StatusBadge kind="active" />
             <span className="text-table text-ink-muted">Academic Affairs</span>
           </div>
-          <h1 className="mt-2 max-w-[34ch] font-display text-title font-extrabold tracking-[-0.015em] text-balance text-ink">
+          <h1 className="mt-2 max-w-[34ch] font-display text-title font-semibold text-balance text-ink">
             Extend Brody Learning Commons hours during finals
           </h1>
           <p className="mt-2 text-table text-ink-muted">

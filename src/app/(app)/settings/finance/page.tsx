@@ -19,7 +19,7 @@ async function Content() {
   ]);
   return (
     <div className="flex max-w-4xl flex-col gap-6">
-      <h1 className="font-display text-title font-extrabold">Finance</h1>
+      <h1 className="font-display text-title font-semibold">Finance</h1>
       <p className="max-w-[68ch] text-table text-ink-muted">
         The statuses a finance request moves through, and when one counts as
         stalled. Each status maps to a fixed kind, so renaming or adding a

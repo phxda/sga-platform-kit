@@ -219,7 +219,7 @@ export function FieldLab({
     <ToastProvider>
       <main className="mx-auto flex max-w-[90rem] flex-col gap-5 px-4 py-6 sm:px-6 xl:px-8">
         <header>
-          <h1 className="font-display text-title font-extrabold tracking-[-0.015em] text-ink">
+          <h1 className="font-display text-title font-semibold text-ink">
             Custom fields
           </h1>
           <p className="max-w-[68ch] text-body text-ink-muted">

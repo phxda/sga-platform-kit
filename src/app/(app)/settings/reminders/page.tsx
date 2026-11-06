@@ -20,7 +20,7 @@ async function Content() {
   ]);
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-title font-extrabold">Reminders</h1>
+      <h1 className="font-display text-title font-semibold">Reminders</h1>
       <p className="max-w-[68ch] text-table text-ink-muted">
         When an update or follow-up becomes overdue, the owner gets one
         reminder. If it is still overdue after the escalation delay, the people

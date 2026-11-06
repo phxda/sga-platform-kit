@@ -33,7 +33,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
           { label: "Edit" },
         ]}
       />
-      <h1 className="font-display text-title font-extrabold">Edit decision</h1>
+      <h1 className="font-display text-title font-semibold">Edit decision</h1>
       <Panel className="mt-5 max-w-2xl p-4 sm:p-5">
         <DecisionForm record={d} />
       </Panel>

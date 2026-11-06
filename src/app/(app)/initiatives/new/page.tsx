@@ -31,7 +31,7 @@ async function Content() {
           { label: "New initiative" },
         ]}
       />
-      <h1 className="font-display text-title font-extrabold">New initiative</h1>
+      <h1 className="font-display text-title font-semibold">New initiative</h1>
       <Panel className="mt-5 max-w-2xl p-4 sm:p-5">
         <InitiativeForm
           mode="create"

@@ -69,7 +69,7 @@ async function MemberContent({ params }: { params: Promise<{ id: string }> }) {
           { label: member.display_name },
         ]}
       />
-      <h1 className="font-display text-title font-extrabold">
+      <h1 className="font-display text-title font-semibold">
         {member.display_name}
       </h1>
       <Section title="Positions" empty="No current positions.">

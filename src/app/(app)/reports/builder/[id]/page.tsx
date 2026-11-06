@@ -26,7 +26,7 @@ async function SavedReportPage({
   if (!saved)
     return (
       <div className="flex max-w-[90rem] flex-col gap-5">
-        <h1 className="font-display text-title font-extrabold tracking-[-0.015em] text-ink">
+        <h1 className="font-display text-title font-semibold text-ink">
           Reports and Analytics
         </h1>
         <ReportTabs current="custom" />

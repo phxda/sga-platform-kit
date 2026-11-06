@@ -5,7 +5,7 @@ import { buttonClass } from "@/components/ui/button";
 export function AccessDenied() {
   return (
     <div className="flex max-w-[68ch] flex-col items-start gap-3 py-8">
-      <h1 className="font-display text-title font-extrabold">
+      <h1 className="font-display text-title font-semibold">
         You don&apos;t have access to this page
       </h1>
       <p className="text-body text-ink-muted">

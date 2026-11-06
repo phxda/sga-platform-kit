@@ -30,7 +30,7 @@ async function Content({
           { label: "Upload minutes" },
         ]}
       />
-      <h1 className="font-display text-title font-extrabold">Upload minutes</h1>
+      <h1 className="font-display text-title font-semibold">Upload minutes</h1>
       <p className="mt-2 max-w-[68ch] text-ink-muted">
         Find the action items in a committee&apos;s minutes. You review each one
         before anything is created.

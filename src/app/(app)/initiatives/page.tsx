@@ -152,7 +152,7 @@ async function Content({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-title font-extrabold">Initiatives</h1>
+        <h1 className="font-display text-title font-semibold">Initiatives</h1>
         <div className="flex flex-wrap gap-2">
           <ExportLink href={csvHref("initiatives", query)} />
           <Link href="/decisions" className={buttonClass("secondary")}>

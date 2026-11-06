@@ -38,7 +38,7 @@ export function PendingUpdateRequests({
     >
       <h2
         id="pending-update-requests"
-        className="mb-3 font-display text-lead font-semibold tracking-[-0.005em] text-ink"
+        className="mb-3 font-display text-lead font-semibold text-ink"
       >
         Update requests
       </h2>

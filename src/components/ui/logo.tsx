@@ -42,7 +42,7 @@ export function Logo({
       aria-label="SGA logo"
       data-placeholder-logo=""
       style={{ width: size, height: size, fontSize: Math.max(size * 0.26, 8) }}
-      className={`inline-flex shrink-0 flex-col items-center justify-center border-[1.5px] font-display leading-[0.95] font-extrabold ${colors} ${className}`}
+      className={`inline-flex shrink-0 flex-col items-center justify-center border-[1.5px] font-display leading-[0.95] font-semibold ${colors} ${className}`}
     >
       <span aria-hidden="true">SGA</span>
       <span aria-hidden="true">LOGO</span>

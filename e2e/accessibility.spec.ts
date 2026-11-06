@@ -430,12 +430,11 @@ test("status is never shown by colour alone: every status glyph sits beside its 
   expect(glyphs, "status glyphs were found on the pages").toBeGreaterThan(20);
   expect(unlabelled).toEqual([]);
 
-  // The stacked status bar is an image with a text alternative and a legend of labelled badges.
+  // The status list carries a text alternative and a labelled badge per status.
   await page.goto("/");
   await settle(page);
-  const bar = page.getByRole("img", { name: /^Initiatives by status:/ });
-  await expect(bar).toBeVisible();
   const legend = page.getByTestId("status-legend");
+  await expect(legend).toHaveAttribute("aria-label", /^Initiatives by status:/);
   await expect(legend.locator("svg[data-glyph]").first()).toBeVisible();
   await expect(legend).toContainText(/\w/);
 });

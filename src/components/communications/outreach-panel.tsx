@@ -99,7 +99,7 @@ export function OutreachPanel({
     >
       <Heading
         id={headingId}
-        className="font-display text-lead font-semibold tracking-[-0.005em] text-ink"
+        className="font-display text-lead font-semibold text-ink"
       >
         Before you reach out to {shortName(s)}
       </Heading>

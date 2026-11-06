@@ -42,7 +42,7 @@ async function AccountPageContent() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <header>
-        <h1 className="font-display text-title font-extrabold">
+        <h1 className="font-display text-title font-semibold">
           {member.display_name}
         </h1>
         <p className="text-body text-ink-muted">{member.email}</p>

@@ -1,17 +1,17 @@
-import { IBM_Plex_Mono, Libre_Franklin, Public_Sans } from "next/font/google";
+import { IBM_Plex_Mono, Source_Serif_4, Work_Sans } from "next/font/google";
 
-/** Page titles and section heads (600, 800). */
-export const libreFranklin = Libre_Franklin({
+/** Page titles, section heads and summary figures (600). JHU brand serif. */
+export const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
-  weight: ["600", "800"],
-  variable: "--font-libre-franklin",
+  weight: ["600"],
+  variable: "--font-source-serif",
   display: "swap",
 });
 
-/** All interface text (variable, 400–700). */
-export const publicSans = Public_Sans({
+/** All interface text (variable, 400-700). JHU brand sans. */
+export const workSans = Work_Sans({
   subsets: ["latin"],
-  variable: "--font-public-sans",
+  variable: "--font-work-sans",
   display: "swap",
 });
 
@@ -24,7 +24,7 @@ export const plexMono = IBM_Plex_Mono({
 });
 
 export const fontVariables = [
-  libreFranklin.variable,
-  publicSans.variable,
+  sourceSerif.variable,
+  workSans.variable,
   plexMono.variable,
 ].join(" ");

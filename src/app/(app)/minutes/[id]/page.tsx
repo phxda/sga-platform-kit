@@ -41,9 +41,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           { label: minutes.title },
         ]}
       />
-      <h1 className="font-display text-title font-extrabold">
-        {minutes.title}
-      </h1>
+      <h1 className="font-display text-title font-semibold">{minutes.title}</h1>
       <dl className="mt-3 grid max-w-2xl gap-x-6 gap-y-1 text-table sm:grid-cols-[max-content_1fr]">
         <dt className="text-ink-muted">Committee</dt>
         <dd>

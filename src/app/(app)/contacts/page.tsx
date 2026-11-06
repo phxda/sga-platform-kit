@@ -84,7 +84,7 @@ async function Directory({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-title font-extrabold">
+        <h1 className="font-display text-title font-semibold">
           Contacts and Departments
         </h1>
         <div className="flex flex-wrap gap-2">

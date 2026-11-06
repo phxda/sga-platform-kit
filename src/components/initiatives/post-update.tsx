@@ -82,7 +82,7 @@ export function PostUpdate(props: PostUpdateProps) {
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2
           id="post-update"
-          className="font-display text-lead font-semibold tracking-[-0.005em] text-ink"
+          className="font-display text-lead font-semibold text-ink"
         >
           Post update
         </h2>

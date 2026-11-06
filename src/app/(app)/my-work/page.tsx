@@ -138,7 +138,7 @@ async function Content({
   if (!me) {
     return (
       <>
-        <h1 className="font-display text-title font-extrabold">My Work</h1>
+        <h1 className="font-display text-title font-semibold">My Work</h1>
         <Panel className="mt-5">
           <EmptyState title="No member profile">
             My Work shows the work of a signed-in SGA member.
@@ -230,7 +230,7 @@ async function Content({
 
   return (
     <>
-      <h1 className="font-display text-title font-extrabold">My Work</h1>
+      <h1 className="font-display text-title font-semibold">My Work</h1>
       <p data-testid="my-work-summary" className="mt-1 text-ink-muted">
         {attentionSummary({
           overdueFollowUps: overdue.length,

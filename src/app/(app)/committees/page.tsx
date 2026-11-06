@@ -28,7 +28,7 @@ async function Committees({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-title font-extrabold">Committees</h1>
+        <h1 className="font-display text-title font-semibold">Committees</h1>
         <ExportLink href={csvHref("committees", "")} />
       </div>
       <p className="mt-2">

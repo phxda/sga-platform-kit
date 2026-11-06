@@ -48,7 +48,7 @@ export async function BuilderPage({ saved }: { saved?: SavedReport }) {
     <div className="flex max-w-[90rem] flex-col gap-5">
       <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <h1 className="font-display text-title font-extrabold tracking-[-0.015em] text-ink">
+          <h1 className="font-display text-title font-semibold text-ink">
             Reports and Analytics
           </h1>
           <PrintButton />

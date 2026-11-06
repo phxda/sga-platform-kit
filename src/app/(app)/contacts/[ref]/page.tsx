@@ -95,7 +95,7 @@ async function Content({
       />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-title font-extrabold">
+          <h1 className="font-display text-title font-semibold">
             {c.full_name}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">

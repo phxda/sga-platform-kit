@@ -104,7 +104,7 @@ async function Content({
       />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-title font-extrabold">{d.name}</h1>
+          <h1 className="font-display text-title font-semibold">{d.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">
             <RecordRef id={d.ref} copyable />
             <span>{DEPARTMENT_KIND_LABELS[d.kind]}</span>

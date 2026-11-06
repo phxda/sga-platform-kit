@@ -85,7 +85,7 @@ async function Content({
   if (!spec) {
     return (
       <>
-        <h1 className="font-display text-title font-extrabold">
+        <h1 className="font-display text-title font-semibold">
           Records behind a number
         </h1>
         <Panel className="mt-5">
@@ -147,7 +147,7 @@ async function Content({
         <Link href={backHref} className="text-ink-link underline">
           Back to the report
         </Link>
-        <h1 className="font-display text-title font-extrabold">{label}</h1>
+        <h1 className="font-display text-title font-semibold">{label}</h1>
         <p className="text-table text-ink-muted">
           {[subjectName, group].filter(Boolean).join(", ")}
           {subjectName || group ? ", " : ""}

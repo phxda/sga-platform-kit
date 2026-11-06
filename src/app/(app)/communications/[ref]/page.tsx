@@ -150,7 +150,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
           <section aria-labelledby="summary">
             <h2
               id="summary"
-              className="mb-2 font-display text-lead font-semibold tracking-[-0.005em] text-ink"
+              className="mb-2 font-display text-lead font-semibold text-ink"
             >
               What happened
             </h2>
@@ -168,7 +168,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
           <section aria-labelledby="questions">
             <h2
               id="questions"
-              className="mb-2 font-display text-lead font-semibold tracking-[-0.005em] text-ink"
+              className="mb-2 font-display text-lead font-semibold text-ink"
             >
               Questions or requests raised
             </h2>

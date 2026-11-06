@@ -383,7 +383,7 @@ async function CommitteeContent({
           { label: committee.name },
         ]}
       />
-      <h1 className="font-display text-title font-extrabold">
+      <h1 className="font-display text-title font-semibold">
         {committee.name}
       </h1>
       {committee.description ? (

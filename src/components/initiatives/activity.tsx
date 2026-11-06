@@ -159,7 +159,7 @@ export function Activity({
     <section aria-labelledby="activity">
       <h2
         id="activity"
-        className="mb-2 font-display text-lead font-semibold tracking-[-0.005em] text-ink"
+        className="mb-2 font-display text-lead font-semibold text-ink"
       >
         Activity
       </h2>

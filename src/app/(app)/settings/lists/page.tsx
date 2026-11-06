@@ -24,7 +24,7 @@ async function Content() {
   ]);
   return (
     <div className="flex max-w-4xl flex-col gap-6">
-      <h1 className="font-display text-title font-extrabold">Lists</h1>
+      <h1 className="font-display text-title font-semibold">Lists</h1>
       <p className="max-w-[68ch] text-table text-ink-muted">
         Statuses, outcomes, categories and channels. A change shows in every
         picker, badge and report on the next page load. An entry that records

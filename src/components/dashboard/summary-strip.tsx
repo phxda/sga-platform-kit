@@ -86,7 +86,7 @@ export function SummaryStrip({
             <span
               aria-hidden="true"
               data-testid="card-value"
-              className="font-display text-title font-semibold tracking-[-0.02em] text-ink tabular-nums"
+              className="font-display text-title font-semibold text-ink tabular-nums"
             >
               {card.value ?? 0}
             </span>
