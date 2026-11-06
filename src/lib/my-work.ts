@@ -16,6 +16,8 @@ export function attentionSummary(counts: {
   overdueFollowUps: number;
   overdueUpdates: number;
   updateRequests: number;
+  /** Finance requests past due or stalled; absent for members without finance access. */
+  financeRequests?: number;
 }): string {
   const parts = [
     counts.overdueFollowUps > 0 &&
@@ -24,6 +26,8 @@ export function attentionSummary(counts: {
       `${counts.overdueUpdates} overdue ${counts.overdueUpdates === 1 ? "update" : "updates"}`,
     counts.updateRequests > 0 &&
       `${counts.updateRequests} update ${counts.updateRequests === 1 ? "request" : "requests"}`,
+    (counts.financeRequests ?? 0) > 0 &&
+      `${counts.financeRequests} finance ${counts.financeRequests === 1 ? "request" : "requests"}`,
   ].filter((p): p is string => p !== false);
   return parts.length ? `Needs you: ${parts.join(", ")}.` : "Nothing overdue.";
 }

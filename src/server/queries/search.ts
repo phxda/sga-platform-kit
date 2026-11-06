@@ -1,4 +1,5 @@
 import "server-only";
+import { hasFinanceAccess } from "@/server/finance-access";
 import { createClient } from "@/lib/supabase/server";
 import {
   MIN_QUERY_LENGTH,
@@ -18,11 +19,29 @@ export async function searchAll(
   const text = query.trim();
   if (text.length < MIN_QUERY_LENGTH) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("search", {
-    p_query: text,
-    ...(options.types ? { p_types: [...options.types] } : {}),
-    ...(options.limit ? { p_limit: options.limit } : {}),
-  });
-  if (error) throw error;
-  return (data ?? []).map((row) => toSearchResult(searchRowSchema.parse(row)));
+  const types = options.types?.filter((t) => t !== "finance_request");
+  const wantsFinance =
+    !options.types || options.types.includes("finance_request");
+  // Finance requests come from their own function, which returns nothing to a caller
+  // without finance access (and is not asked at all unless the caller has it).
+  const [main, finance] = await Promise.all([
+    options.types && types?.length === 0
+      ? Promise.resolve({ data: [], error: null })
+      : supabase.rpc("search", {
+          p_query: text,
+          ...(types ? { p_types: [...types] } : {}),
+          ...(options.limit ? { p_limit: options.limit } : {}),
+        }),
+    wantsFinance && (await hasFinanceAccess())
+      ? supabase.rpc("search_finance", {
+          p_query: text,
+          ...(options.limit ? { p_limit: options.limit } : {}),
+        })
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (main.error) throw main.error;
+  if (finance.error) throw finance.error;
+  return [...(main.data ?? []), ...(finance.data ?? [])].map((row) =>
+    toSearchResult(searchRowSchema.parse(row)),
+  );
 }

@@ -8,6 +8,7 @@ import {
   autofillSchema,
   createPositionSchema,
   endAssignmentSchema,
+  financeSettingsSchema,
   LOGO_MAX_BYTES,
   LOGO_TYPES,
   reassignEntrySchema,
@@ -70,6 +71,24 @@ export async function saveReminderSettings(
     if (addError) return { ok: false, error: toActionError(addError) };
   }
   refresh("/settings/reminders");
+  return ok({ saved: true });
+}
+
+/** Days an open finance request may sit in one status before its contact is reminded. */
+export async function saveFinanceSettings(
+  input: unknown,
+): Promise<ActionResult<{ saved: true }>> {
+  const parsed = financeSettingsSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("settings")
+    .update({ finance_stall_days: parsed.data.stallDays })
+    .eq("id", true)
+    .select("id");
+  if (error) return { ok: false, error: toActionError(error) };
+  if (!data?.length) return fail("forbidden", NOT_ALLOWED);
+  refresh("/settings/finance");
   return ok({ saved: true });
 }
 

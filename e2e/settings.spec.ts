@@ -26,6 +26,7 @@ const SECTIONS = [
   "/settings/lists",
   "/settings/custom-fields",
   "/settings/reminders",
+  "/settings/finance",
   "/settings/branding",
   "/settings/autofill",
 ];

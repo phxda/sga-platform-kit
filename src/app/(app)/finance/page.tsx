@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SearchBox } from "@/components/communications/search-box";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { FinanceFilters } from "@/components/finance/finance-filters";
 import { FinanceTable } from "@/components/finance/finance-table";
 import { NewFinanceRequestButton } from "@/components/finance/new-request";
@@ -60,7 +61,13 @@ async function Content({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-title font-extrabold">Finance</h1>
-        <NewFinanceRequestButton contacts={contacts} me={access.memberId} />
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportLink
+            href={csvHref("finance", queryOf(params))}
+            data-testid="export-csv"
+          />
+          <NewFinanceRequestButton contacts={contacts} me={access.memberId} />
+        </div>
       </div>
 
       <div className="mt-4 flex flex-col gap-3">

@@ -41,6 +41,6 @@ Next.js App Router, TypeScript strict, pnpm. Supabase (Postgres with RLS, Auth, 
 - UI uses `src/components/ui` and design tokens only: no raw hex colors, no library-default styling. Status is always shown with `StatusBadge` (glyph + label).
 - Tests sit next to code as `*.test.ts(x)`; end-to-end tests in `e2e/`.
 - Committees, exact names: Academic Affairs; Student Services; Civic Engagement; Internal Affairs; Health, Safety, and Sustainability; Committee on Student Organizations; Finance. Plus "Executive" as an affiliation and "Other" as an initiative category.
-- Record IDs: `INI-` initiatives, `COM-` communications, `DEC-` decisions, `CON-` contacts, `DEP-` departments, `TSK-` tasks.
+- Record IDs: `INI-` initiatives, `COM-` communications, `DEC-` decisions, `CON-` contacts, `DEP-` departments, `TSK-` tasks, `FIN-` finance requests.
 - Git: work on the `build` branch. Commit messages start with `task <id>: `. Never push.
 - Never deploy, never connect to a remote Supabase project, never commit secrets (`.env*` other than `.env.example`).

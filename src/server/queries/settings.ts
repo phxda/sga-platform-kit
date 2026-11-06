@@ -10,7 +10,7 @@ export const getSettings = cache(async () => {
   const { data, error } = await supabase
     .from("settings")
     .select(
-      "overdue_update_days, escalation_delay_days, logo_path, autofill_enabled, autofill_monthly_limit",
+      "overdue_update_days, escalation_delay_days, finance_stall_days, logo_path, autofill_enabled, autofill_monthly_limit",
     )
     .eq("id", true)
     .single();

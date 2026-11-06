@@ -333,20 +333,21 @@ Check: not both accepted and revoked. Indexes: `member_id`; `email`; unique `(me
 
 **`settings`**: one row (`id = true`). Everything in Settings that isn't a list (D6, D8, D11). Changes apply on the next query; nothing is cached across requests.
 
-| Column                   | Type        | Rules                                                                            |
-| ------------------------ | ----------- | -------------------------------------------------------------------------------- |
-| `id`                     | boolean     | PK, default true, check `id`                                                     |
-| `time_zone`              | text        | not null, default `America/New_York`                                             |
-| `overdue_update_days`    | integer     | not null, default 14, 1-365 (D6)                                                 |
-| `escalation_delay_days`  | integer     | not null, default 3, 0-90; 0 = escalate with the reminder (D6)                   |
-| `due_soon_days`          | integer     | not null, default 1, 0-30; "follow-up due soon" window (architecture default)    |
-| `invitation_expiry_days` | integer     | not null, default 14, 1-90 (D5)                                                  |
-| `logo_path`              | text        | path in the public `branding` bucket; null shows the "SGA LOGO" placeholder (D8) |
-| `autofill_enabled`       | boolean     | not null, default false (D11)                                                    |
-| `autofill_monthly_limit` | integer     | > 0; null = use `AUTOFILL_MONTHLY_LIMIT` (D11)                                   |
-| `max_upload_mb`          | integer     | not null, default 25, 1-50 (task 3.10; the bucket caps at 50 MB)                 |
-| `updated_at`             | timestamptz | not null, default now()                                                          |
-| `updated_by`             | uuid        | → `members` (trigger)                                                            |
+| Column                   | Type        | Rules                                                                                                                          |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                     | boolean     | PK, default true, check `id`                                                                                                   |
+| `time_zone`              | text        | not null, default `America/New_York`                                                                                           |
+| `overdue_update_days`    | integer     | not null, default 14, 1-365 (D6)                                                                                               |
+| `escalation_delay_days`  | integer     | not null, default 3, 0-90; 0 = escalate with the reminder (D6)                                                                 |
+| `due_soon_days`          | integer     | not null, default 1, 0-30; "follow-up due soon" window (architecture default)                                                  |
+| `invitation_expiry_days` | integer     | not null, default 14, 1-90 (D5)                                                                                                |
+| `logo_path`              | text        | path in the public `branding` bucket; null shows the "SGA LOGO" placeholder (D8)                                               |
+| `autofill_enabled`       | boolean     | not null, default false (D11)                                                                                                  |
+| `autofill_monthly_limit` | integer     | > 0; null = use `AUTOFILL_MONTHLY_LIMIT` (D11)                                                                                 |
+| `max_upload_mb`          | integer     | not null, default 25, 1-50 (task 3.10; the bucket caps at 50 MB)                                                               |
+| `finance_stall_days`     | integer     | not null, default 14, 1-365; days an open finance request may sit in one status before its SGA contact is reminded (task 11.4) |
+| `updated_at`             | timestamptz | not null, default now()                                                                                                        |
+| `updated_by`             | uuid        | → `members` (trigger)                                                                                                          |
 
 **`escalation_recipient_positions`** (D6): holders of these positions receive escalations. Seeded with Vice President (Exec VP) and President of the Senate (POTS).
 
@@ -689,7 +690,7 @@ Indexes: `(recipient_id, created_at desc)`; `(recipient_id) where read_at is nul
 
 **`calendar_feeds`** (D10): `member_id` PK → `members`; `token_hash` text not null unique (SHA-256 of the private ICS token); `created_at`; `last_accessed_at`.
 
-**`reminder_log`** (D6): one row per reminder, escalation or due-soon notice. `id`; `kind` `reminder_kind` (`due_soon`, `reminder`, `escalation`); `subject_type` `reminder_subject` (`initiative`, `task`); `subject_id` uuid; `period_key` text (task: its `due_date`; initiative: its `last_update_at` as ISO text); `overdue_since` date; `recipient_id` not null → `members`; `notification_id` → `notifications`; `created_at`. Unique `(kind, subject_type, subject_id, period_key, recipient_id)` makes the job idempotent. Indexes: `(subject_type, subject_id)`; `(recipient_id, created_at desc)`.
+**`reminder_log`** (D6): one row per reminder, escalation or due-soon notice. `id`; `kind` `reminder_kind` (`due_soon`, `reminder`, `escalation`); `subject_type` `reminder_subject` (`initiative`, `task`, `finance_request`); `subject_id` uuid; `period_key` text (task: its `due_date`; initiative: its `last_update_at` as ISO text); `overdue_since` date; `recipient_id` not null → `members`; `notification_id` → `notifications`; `created_at`. Unique `(kind, subject_type, subject_id, period_key, recipient_id)` makes the job idempotent. Indexes: `(subject_type, subject_id)`; `(recipient_id, created_at desc)`.
 
 **`saved_reports`** (task 7.2): `id`; `owner_id` not null default current member; `name` not null 1-120; `description`; `definition` jsonb not null, object (a whitelisted shape validated by Zod; never SQL); `created_at`, `updated_at`. Index: `owner_id`.
 

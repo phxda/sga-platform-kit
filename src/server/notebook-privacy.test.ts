@@ -77,6 +77,53 @@ describe("notebook privacy (application side)", () => {
     expect(queries).toMatch(/\.eq\("owner_id", memberId\)/);
   });
 
+  // Task 11.4 review: the allow-list above is about notebooks only, and nothing finance adds
+  // names them. Finance data has its own rule, kept here so it is reviewed in the same place:
+  // only these files name the finance tables, and each read is behind hasFinanceAccess() or
+  // the Leadership-only term export.
+  it("only the finance queries, actions, search, term export and Settings name the finance tables", () => {
+    const FINANCE_ALLOWED = new Set([
+      "server/queries/finance.ts",
+      "server/actions/finance.ts",
+      "server/queries/search.ts",
+      "server/exports/term.ts",
+      "app/(app)/settings/finance/page.tsx",
+      "lib/config-lists.ts",
+      "lib/schemas/settings.ts",
+      "lib/finance.ts",
+      "lib/database.types.ts",
+    ]);
+    const offenders = sources
+      .filter(({ text }) =>
+        /finance_requests|finance_actions|finance_statuses|search_finance/.test(
+          text,
+        ),
+      )
+      .map(({ path }) => path)
+      .filter((path) => !FINANCE_ALLOWED.has(path));
+    expect(offenders).toEqual([]);
+  });
+
+  it("the finance queries and the finance CSV all check finance access first", () => {
+    const queries = sources.find(
+      ({ path }) => path === "server/queries/finance.ts",
+    )!.text;
+    const exported = [...queries.matchAll(/export async function (\w+)/g)];
+    expect(exported.length).toBeGreaterThan(8);
+    for (const [, name] of exported) {
+      const start = queries.indexOf(`export async function ${name}`);
+      const body = queries.slice(start, start + 600);
+      expect(body, `${name} checks finance access`).toMatch(/hasFinanceAccess/);
+    }
+    const route = sources.find(
+      ({ path }) => path === "app/api/export/csv/[kind]/route.ts",
+    )!.text;
+    expect(route).toMatch(/hasFinanceAccess/);
+    expect(
+      TERM_TABLES.filter((t) => t.table.startsWith("finance_")),
+    ).toHaveLength(3);
+  });
+
   it("the exports are checked: the folder exists and the term allow-list has no notebook table", () => {
     const exportFiles = sources.filter(({ path }) =>
       path.startsWith("server/exports/"),

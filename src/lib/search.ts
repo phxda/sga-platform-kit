@@ -22,6 +22,7 @@ export const SEARCH_TYPES = [
   "member",
   "committee",
   "document",
+  "finance_request",
 ] as const;
 export type SearchType = (typeof SEARCH_TYPES)[number];
 
@@ -34,6 +35,7 @@ export const SEARCH_TYPE_LABELS: Record<SearchType, string> = {
   member: "Members",
   committee: "Committees",
   document: "Documents",
+  finance_request: "Finance requests",
 };
 
 /** Fewest characters that search; a single letter would match nearly everything. */

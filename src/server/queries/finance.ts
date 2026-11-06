@@ -1,4 +1,5 @@
 import "server-only";
+import { daysBetween, localDay } from "@/lib/dashboard";
 import { todayIso } from "@/lib/dates";
 import type { AuditEntry } from "@/lib/changelog";
 import { createClient } from "@/lib/supabase/server";
@@ -339,4 +340,149 @@ export async function listFinanceLinks(
   return (await getLinkedRecords("finance_request", financeRequestId)).filter(
     (l) => l.type !== "document",
   );
+}
+
+// ---------------------------------------------------------------------------------------
+// Attention (task 11.4): what the Home Dashboard, My Work and the reminder job all call
+// overdue or stalled. Same rules as `run_reminders`: an open (not closed, not archived)
+// request is overdue the day after its due date, and stalled once it has sat in one status
+// for the Settings number of days.
+// ---------------------------------------------------------------------------------------
+
+export type FinanceAttentionRow = {
+  id: string;
+  ref: string;
+  title: string;
+  statusLabel: string;
+  statusKind: FinanceStatusKind;
+  requestedAmountCents: number;
+  dueDate: string | null;
+  sgaContactId: string | null;
+  sgaContactName: string | null;
+  /** Days past the due date, when overdue. */
+  daysOverdue: number | null;
+  /** Days in the current status, when stalled. */
+  daysStalled: number | null;
+};
+
+export type FinanceSummary = {
+  open: number;
+  overdue: number;
+  stalled: number;
+  /** Open requests still waiting on a decision (requested or in review), requested dollars. */
+  pendingCents: number;
+  /** Approved and not yet paid, in approved dollars (the request's amount until one is set). */
+  approvedUnpaidCents: number;
+  attention: FinanceAttentionRow[];
+};
+
+type OpenRaw = {
+  id: string;
+  ref: string;
+  title: string;
+  requested_amount_cents: number;
+  approved_amount_cents: number | null;
+  due_date: string | null;
+  status_changed_at: string;
+  sga_contact_member_id: string | null;
+  status: { label: string; kind: FinanceStatusKind } | null;
+  contact: Contact;
+};
+
+/** At most this many open requests are read; a tracker holds far fewer. */
+const OPEN_LIMIT = 1000;
+
+async function readOpen(contactId?: string): Promise<{
+  rows: FinanceAttentionRow[];
+  raw: OpenRaw[];
+}> {
+  const supabase = await createClient();
+  const today = todayIso();
+  const [{ data: settings }, { data }] = await Promise.all([
+    supabase
+      .from("settings")
+      .select("finance_stall_days")
+      .eq("id", true)
+      .single(),
+    (() => {
+      let q = supabase
+        .from("finance_requests")
+        .select(
+          "id, ref, title, requested_amount_cents, approved_amount_cents, due_date, status_changed_at, sga_contact_member_id, status:finance_statuses!finance_requests_status_id_fkey(label, kind), contact:members!finance_requests_sga_contact_member_id_fkey(full_name, preferred_name, display_name)",
+        )
+        .is("closed_at", null)
+        .eq("is_archived", false);
+      if (contactId) q = q.eq("sga_contact_member_id", contactId);
+      return q
+        .order("due_date", { ascending: true, nullsFirst: false })
+        .limit(OPEN_LIMIT);
+    })(),
+  ]);
+  const stallDays = settings?.finance_stall_days ?? 14;
+  const raw = (data ?? []) as unknown as OpenRaw[];
+  const rows: FinanceAttentionRow[] = [];
+  for (const r of raw) {
+    const daysOverdue =
+      r.due_date !== null && r.due_date < today
+        ? daysBetween(r.due_date, today)
+        : null;
+    const inStatus = daysBetween(localDay(r.status_changed_at), today);
+    const daysStalled = inStatus >= stallDays ? inStatus : null;
+    if (daysOverdue === null && daysStalled === null) continue;
+    rows.push({
+      id: r.id,
+      ref: r.ref,
+      title: r.title,
+      statusLabel: r.status?.label ?? "Unknown",
+      statusKind: r.status?.kind ?? "requested",
+      requestedAmountCents: r.requested_amount_cents,
+      dueDate: r.due_date,
+      sgaContactId: r.sga_contact_member_id,
+      sgaContactName: nameOf(r.contact),
+      daysOverdue,
+      daysStalled,
+    });
+  }
+  // Most overdue first, then longest stalled.
+  rows.sort(
+    (a, b) =>
+      (b.daysOverdue ?? -1) - (a.daysOverdue ?? -1) ||
+      (b.daysStalled ?? -1) - (a.daysStalled ?? -1) ||
+      a.ref.localeCompare(b.ref),
+  );
+  return { rows, raw };
+}
+
+/** Overdue or stalled requests whose SGA contact is this member. Empty without finance access. */
+export async function listMyFinanceAttention(
+  memberId: string,
+): Promise<FinanceAttentionRow[]> {
+  if (!(await hasFinanceAccess())) return [];
+  return (await readOpen(memberId)).rows;
+}
+
+/** The Home Dashboard's Finance block, or null for a member without finance access. */
+export async function getFinanceSummary(
+  limit = 5,
+): Promise<FinanceSummary | null> {
+  if (!(await hasFinanceAccess())) return null;
+  const { rows, raw } = await readOpen();
+  let pendingCents = 0;
+  let approvedUnpaidCents = 0;
+  for (const r of raw) {
+    const kind = r.status?.kind;
+    if (kind === "requested" || kind === "in_review")
+      pendingCents += r.requested_amount_cents;
+    if (kind === "approved")
+      approvedUnpaidCents +=
+        r.approved_amount_cents ?? r.requested_amount_cents;
+  }
+  return {
+    open: raw.length,
+    overdue: rows.filter((r) => r.daysOverdue !== null).length,
+    stalled: rows.filter((r) => r.daysStalled !== null).length,
+    pendingCents,
+    approvedUnpaidCents,
+    attention: rows.slice(0, limit),
+  };
 }

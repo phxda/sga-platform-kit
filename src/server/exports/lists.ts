@@ -27,6 +27,8 @@ import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { can } from "@/lib/permissions";
 import { getCommitteeIndex } from "@/server/queries/committees";
 import { listMembers } from "@/server/queries/members";
+import { parseFinanceListParams } from "@/lib/schemas/finance";
+import { listFinanceRequests } from "@/server/queries/finance";
 import { listMetricTasks, listTasks } from "@/server/queries/tasks";
 import type { TaskListMetric } from "@/lib/metric-links";
 import type { CustomFieldDef } from "@/lib/custom-fields/types";
@@ -46,6 +48,7 @@ export const LIST_KINDS = [
   "tasks",
   "members",
   "committees",
+  "finance",
 ] as const;
 export type ListKind = (typeof LIST_KINDS)[number];
 
@@ -92,6 +95,8 @@ export async function listCsv(
       return members();
     case "committees":
       return committeesCsv();
+    case "finance":
+      return finance(params);
   }
 }
 
@@ -380,5 +385,61 @@ async function committeesCsv(): Promise<CsvTable> {
       "Overdue updates",
     ],
     rows: rows.map((c) => [c.name, c.kind, c.description, c.active, c.overdue]),
+  };
+}
+
+/** Most finance rows one export holds (the list pages through them 25 at a time). */
+const FINANCE_EXPORT_ROWS = 2000;
+
+/**
+ * The Finance page's list, from its own parameters, every page of it. Amounts are dollars.
+ * Empty for a caller without finance access (the route refuses them before this runs).
+ */
+async function finance(params: ParamsLike): Promise<CsvTable> {
+  const query = parseFinanceListParams(
+    params instanceof URLSearchParams
+      ? Object.fromEntries(params.entries())
+      : params,
+  );
+  const rows = [];
+  for (let page = 1; rows.length < FINANCE_EXPORT_ROWS; page += 1) {
+    const list = await listFinanceRequests({ ...query, page });
+    rows.push(...list.rows);
+    if (rows.length >= list.total || list.rows.length === 0) break;
+  }
+  const dollars = (cents: number | null) =>
+    cents === null ? null : cents / 100;
+  return {
+    fileName: "finance-requests.csv",
+    headers: [
+      "ID",
+      "Request",
+      "RSO",
+      "Requested ($)",
+      "Approved ($)",
+      "Status",
+      "Due",
+      "Overdue",
+      "SGA contact",
+      "PO or invoice",
+      "Archived",
+      "Created",
+      "Closed",
+    ],
+    rows: rows.map((r) => [
+      r.ref,
+      r.title,
+      r.rsoName,
+      dollars(r.requestedAmountCents),
+      dollars(r.approvedAmountCents),
+      r.statusLabel,
+      r.dueDate,
+      r.isOverdue,
+      r.sgaContactName,
+      r.poInvoiceNumber,
+      r.isArchived,
+      day(r.createdAt),
+      day(r.closedAt),
+    ]),
   };
 }

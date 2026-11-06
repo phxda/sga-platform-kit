@@ -4,6 +4,7 @@ import * as RadixDialog from "@radix-ui/react-dialog";
 import {
   ArrowRightIcon,
   BackpackIcon,
+  CardStackIcon,
   ChatBubbleIcon,
   CheckCircledIcon,
   ClockIcon,
@@ -61,6 +62,7 @@ const TYPE_ICONS: Record<SearchType, IconComponent> = {
   member: PersonIcon,
   committee: CommitteeIcon,
   document: FileTextIcon,
+  finance_request: CardStackIcon,
 };
 
 /** Wait this long after the last keystroke before asking the database. */

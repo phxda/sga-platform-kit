@@ -16,6 +16,7 @@ import {
   type AttentionData,
 } from "@/components/dashboard/needs-attention";
 import { SummaryStrip } from "@/components/dashboard/summary-strip";
+import { FinanceBlock } from "@/components/finance/finance-attention";
 import { FilterBar } from "@/components/filters/filter-bar";
 import type { Assignee } from "@/components/ui/combobox";
 import { Panel } from "@/components/ui/panel";
@@ -42,6 +43,7 @@ import {
   type Deadline,
   type InitiativeBrief,
 } from "@/server/queries/dashboard";
+import { getFinanceSummary } from "@/server/queries/finance";
 import { resolvePeriod } from "@/server/queries/filters";
 import {
   getInitiativeListOptions,
@@ -198,6 +200,11 @@ async function Completed({
 
 async function Deadlines({ rows }: { rows: Promise<Deadline[]> }) {
   return <DeadlineList rows={await rows} />;
+}
+
+async function FinanceSection() {
+  const summary = await getFinanceSummary();
+  return summary ? <FinanceBlock summary={summary} /> : null;
 }
 
 function PanelSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
@@ -389,6 +396,10 @@ async function Dashboard({
           </Suspense>
         </div>
       </div>
+
+      <Suspense fallback={null}>
+        <FinanceSection />
+      </Suspense>
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Suspense fallback={<PanelSkeleton label="recently completed" />}>

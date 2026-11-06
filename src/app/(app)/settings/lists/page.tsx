@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageLoading } from "@/components/auth/auth-shell";
 import { ListEditor } from "@/components/settings/list-editor";
-import { CONFIG_LIST_KEYS, CONFIG_LISTS } from "@/lib/config-lists";
+import { CONFIG_LISTS, GENERAL_CONFIG_LIST_KEYS } from "@/lib/config-lists";
 import { getConfigList } from "@/server/queries/config-lists";
 import { getInviteOptions } from "@/server/queries/members";
 import { getListUsage } from "@/server/queries/settings";
@@ -15,7 +15,7 @@ async function Content() {
   const [{ committees }, lists] = await Promise.all([
     getInviteOptions(),
     Promise.all(
-      CONFIG_LIST_KEYS.map(async (key) => ({
+      GENERAL_CONFIG_LIST_KEYS.map(async (key) => ({
         key,
         entries: await getConfigList(key, true),
         usage: await getListUsage(key),

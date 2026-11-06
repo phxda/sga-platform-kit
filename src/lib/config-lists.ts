@@ -15,6 +15,7 @@ export const CONFIG_LIST_KEYS = [
   "categories",
   "communication_channels",
   "communication_statuses",
+  "finance_statuses",
 ] as const;
 export type ConfigListKey = (typeof CONFIG_LIST_KEYS)[number];
 
@@ -47,6 +48,15 @@ const COMM_STATUS_KIND_LABELS: Record<Enums["comm_status_kind"], string> = {
   responded: "Responded",
   follow_up: "Follow-up needed",
   closed: "Closed",
+};
+
+const FINANCE_KIND_LABELS: Record<Enums["finance_status_kind"], string> = {
+  requested: "Requested",
+  in_review: "In review",
+  approved: "Approved",
+  paid: "Paid",
+  denied: "Denied",
+  withdrawn: "Withdrawn",
 };
 
 const kindsOf = <K extends string>(
@@ -110,7 +120,30 @@ export const CONFIG_LISTS: Record<ConfigListKey, ConfigListSpec> = {
     hasDescription: false,
     hasCommittee: false,
   },
+  finance_statuses: {
+    key: "finance_statuses",
+    title: "Finance statuses",
+    noun: "status",
+    labelMax: 60,
+    kinds: kindsOf(FINANCE_KIND_LABELS, [
+      "requested",
+      "in_review",
+      "approved",
+      "paid",
+      "denied",
+      "withdrawn",
+    ]),
+    closedKinds: ["paid", "denied", "withdrawn"],
+    hasDefault: true,
+    hasDescription: true,
+    hasCommittee: false,
+  },
 };
+
+/** Lists the Settings > Lists screen shows. Finance statuses have their own Finance section. */
+export const GENERAL_CONFIG_LIST_KEYS = CONFIG_LIST_KEYS.filter(
+  (key) => key !== "finance_statuses",
+);
 
 /** One entry of any list, in the shape every list screen and picker uses. */
 export type ConfigListEntry = {

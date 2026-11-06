@@ -4,13 +4,14 @@ Every file is built by a route under `/api/export/`, under the signed-in member'
 session, so row security decides what is in it. Signed-out requests are sent to the sign-in
 page by the proxy.
 
-| Where                                                                                 | Button                      | Route                                                                                                     |
-| ------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Initiatives, Communications, Contacts and Departments, Decisions                      | Export CSV                  | `/api/export/csv/<initiatives\|communications\|contacts\|departments\|decisions>?<the page's query>`      |
-| My Work follow-ups                                                                    | (same route)                | `/api/export/csv/tasks`                                                                                   |
-| Reports (Organization, Senator, Committee), My Work's Senator report, a custom report | Export CSV, Download PDF    | `/api/export/csv/report`, `/api/export/pdf/report` with `report=organization\|senator\|committee\|custom` |
-| An initiative                                                                         | Download PDF                | `/api/export/pdf/initiative/<INI-ref>`                                                                    |
-| Settings, Leadership only                                                             | Download end-of-term export | `/api/export/term`                                                                                        |
+| Where                                                                                 | Button                      | Route                                                                                                      |
+| ------------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Initiatives, Communications, Contacts and Departments, Decisions                      | Export CSV                  | `/api/export/csv/<initiatives\|communications\|contacts\|departments\|decisions>?<the page's query>`       |
+| Finance (members with finance access only)                                            | Export CSV                  | `/api/export/csv/finance?<the page's query>` (403 without finance access; every page of the filtered list) |
+| My Work follow-ups                                                                    | (same route)                | `/api/export/csv/tasks`                                                                                    |
+| Reports (Organization, Senator, Committee), My Work's Senator report, a custom report | Export CSV, Download PDF    | `/api/export/csv/report`, `/api/export/pdf/report` with `report=organization\|senator\|committee\|custom`  |
+| An initiative                                                                         | Download PDF                | `/api/export/pdf/initiative/<INI-ref>`                                                                     |
+| Settings, Leadership only                                                             | Download end-of-term export | `/api/export/term`                                                                                         |
 
 ## Rules
 
@@ -24,6 +25,16 @@ page by the proxy.
 - **Logo.** PDFs print the logo from Settings > Branding (PNG or JPEG), else the "SGA LOGO" placeholder.
 - **Personal notes** are never exported, by anyone, and the code under `src/server/exports/` and
   `src/app/api/` may not name them (`src/server/notebook-privacy.test.ts`).
+
+## Finance
+
+Finance requests are visible only to Leadership and to members holding a position in the Finance
+committee (`finance_access`). The Finance CSV answers 403 to everyone else and holds no rows for
+them; amounts are in dollars, dates ISO. Finance never appears in the other CSVs, the reports or
+global search for a member without access. The end-of-term ZIP is Leadership-only, and Leadership
+has finance access, so it carries `finance_statuses`, `finance_requests` and `finance_actions`
+(without the generated search column), the attached finance documents, and the `finance_stall_days`
+setting. The importer moves `finance_request_ref_seq` past the highest `FIN-` ref.
 
 ## End-of-term ZIP
 

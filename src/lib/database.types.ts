@@ -2294,6 +2294,7 @@ export type Database = {
           autofill_monthly_limit: number | null;
           due_soon_days: number;
           escalation_delay_days: number;
+          finance_stall_days: number;
           id: boolean;
           invitation_expiry_days: number;
           logo_path: string | null;
@@ -2309,6 +2310,7 @@ export type Database = {
           autofill_monthly_limit?: number | null;
           due_soon_days?: number;
           escalation_delay_days?: number;
+          finance_stall_days?: number;
           id?: boolean;
           invitation_expiry_days?: number;
           logo_path?: string | null;
@@ -2323,6 +2325,7 @@ export type Database = {
           autofill_monthly_limit?: number | null;
           due_soon_days?: number;
           escalation_delay_days?: number;
+          finance_stall_days?: number;
           id?: boolean;
           invitation_expiry_days?: number;
           logo_path?: string | null;
@@ -3076,6 +3079,21 @@ export type Database = {
           url: string;
         }[];
       };
+      search_finance: {
+        Args: { p_limit?: number; p_query: string };
+        Returns: {
+          id: string;
+          is_exact: boolean;
+          rank: number;
+          record_type: string;
+          ref: string;
+          status_kind: Database["public"]["Enums"]["status_kind"];
+          status_label: string;
+          subtitle: string;
+          title: string;
+          url: string;
+        }[];
+      };
       senator_report_metrics: {
         Args: { p_filters?: Json; p_member: string; p_now?: string };
         Returns: {
@@ -3163,7 +3181,9 @@ export type Database = {
         | "task_overdue"
         | "initiative_update_overdue"
         | "initiative_status_changed"
-        | "escalated";
+        | "escalated"
+        | "finance_request_overdue"
+        | "finance_request_stalled";
       owner_role: "lead" | "supporter";
       position_group:
         "executive" | "senate_internal" | "senate_external" | "advisor";
@@ -3176,7 +3196,7 @@ export type Database = {
         | "department"
         | "finance_request";
       reminder_kind: "due_soon" | "reminder" | "escalation";
-      reminder_subject: "initiative" | "task";
+      reminder_subject: "initiative" | "task" | "finance_request";
       status_kind:
         | "proposed"
         | "planned"
@@ -3375,6 +3395,8 @@ export const Constants = {
         "initiative_update_overdue",
         "initiative_status_changed",
         "escalated",
+        "finance_request_overdue",
+        "finance_request_stalled",
       ],
       owner_role: ["lead", "supporter"],
       position_group: [
@@ -3393,7 +3415,7 @@ export const Constants = {
         "finance_request",
       ],
       reminder_kind: ["due_soon", "reminder", "escalation"],
-      reminder_subject: ["initiative", "task"],
+      reminder_subject: ["initiative", "task", "finance_request"],
       status_kind: [
         "proposed",
         "planned",

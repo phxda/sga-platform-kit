@@ -15,6 +15,8 @@ export const EVENT_LABELS: Record<NotificationEvent, string> = {
   task_overdue: "A follow-up is overdue",
   initiative_update_overdue: "An initiative's update is overdue",
   escalated: "An item is escalated",
+  finance_request_overdue: "A finance request is past its due date",
+  finance_request_stalled: "A finance request is stalled",
 };
 
 /** Events whose email the member can turn off. Overdue reminders and escalations always email (D6). */

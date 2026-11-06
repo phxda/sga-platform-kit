@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { DeadlineList } from "@/components/dashboard/dashboard-lists";
+import { MyFinanceRequests } from "@/components/finance/finance-attention";
 import { PendingUpdateRequests } from "@/components/initiatives/pending-update-requests";
 import {
   AssignedInitiatives,
@@ -45,6 +46,7 @@ import {
   listReportInitiatives,
   mineFilters,
 } from "@/server/queries/my-work";
+import { listMyFinanceAttention } from "@/server/queries/finance";
 import { listMyNotebook, listSharedByOthers } from "@/server/queries/notebook";
 import { listTasks } from "@/server/queries/tasks";
 
@@ -160,6 +162,7 @@ async function Content({
     notebook,
     sharedByOthers,
     members,
+    financeRows,
   ] = await Promise.all([
     listTasks({ ownerId: me }),
     listInitiativeRows(
@@ -181,6 +184,8 @@ async function Content({
     listMyNotebook(me),
     readsSharedNotebooks ? listSharedByOthers(me) : Promise.resolve(null),
     getMemberDirectory(),
+    // Empty (and not even queried) for a member without finance access.
+    listMyFinanceAttention(me),
   ]);
 
   const statusById = new Map(options.statuses.map((s) => [s.id, s]));
@@ -216,6 +221,7 @@ async function Content({
     .map((m) => ({ id: m.id, name: m.name }));
   const commStatus = new Map(commOptions.statuses.map((s) => [s.id, s]));
   const canLog = can(access, "log_records");
+  const hasFinance = can(access, "finance_access");
 
   return (
     <>
@@ -225,6 +231,7 @@ async function Content({
           overdueFollowUps: overdue.length,
           overdueUpdates: assigned.filter((i) => i.updateOverdue).length,
           updateRequests: requests.length,
+          financeRequests: hasFinance ? financeRows.length : undefined,
         })}
       </p>
 
@@ -278,6 +285,7 @@ async function Content({
               ) : null
             }
           />
+          {hasFinance && <MyFinanceRequests rows={financeRows} />}
           <DeadlineList rows={deadlines} />
           <RecentCommunications
             rows={communications.rows.slice(0, SIDE_ROWS)}

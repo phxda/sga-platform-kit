@@ -35,6 +35,7 @@ export const TERM_TABLES: readonly Spec[] = [
       "overdue_update_days",
       "escalation_delay_days",
       "due_soon_days",
+      "finance_stall_days",
       "invitation_expiry_days",
       "max_upload_mb",
     ],
@@ -67,6 +68,11 @@ export const TERM_TABLES: readonly Spec[] = [
   { table: "communication_responses", order: ID },
   { table: "communication_commitments", order: ID },
   { table: "decisions", omit: SEARCH, order: ID },
+  // Finance (task 11.4): readable only with finance_access, which the Leadership-only export
+  // always has. Statuses first, then requests, then their actions.
+  { table: "finance_statuses", order: ID },
+  { table: "finance_requests", omit: SEARCH, order: ID },
+  { table: "finance_actions", order: ID },
   { table: "documents", omit: SEARCH, order: ID },
   { table: "record_links", order: ID },
   { table: "tasks", order: ID },
@@ -215,8 +221,8 @@ export async function* termExportChunks(
     totals: { tables: 0, rows: 0, documents: 0 },
     notes: [
       "Members are exported without their sign-in account link.",
-      "Settings are a subset: time zone and reminder, escalation, due-soon, invitation and upload limits.",
-      "Record IDs (INI-, COM-, DEC-, CON-, DEP-, TSK-) are the ref columns.",
+      "Settings are a subset: time zone and reminder, escalation, due-soon, finance stall, invitation and upload limits.",
+      "Record IDs (INI-, COM-, DEC-, CON-, DEP-, TSK-, FIN-) are the ref columns.",
     ],
   };
 

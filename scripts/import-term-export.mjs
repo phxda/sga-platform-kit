@@ -25,6 +25,7 @@ const SEQUENCES = [
   ["contacts", "contact_ref_seq"],
   ["departments", "department_ref_seq"],
   ["tasks", "task_ref_seq"],
+  ["finance_requests", "finance_request_ref_seq"],
 ];
 
 // Members come back without a sign-in account (the export leaves the link out), and a member

@@ -36,6 +36,16 @@ export const remindersSchema = z.object({
 });
 export type RemindersInput = z.infer<typeof remindersSchema>;
 
+/** Settings > Finance: days in one status before a request is reminded as stalled. */
+export const financeSettingsSchema = z.object({
+  stallDays: z.coerce
+    .number({ error: "Enter a number of days" })
+    .int("Use whole days")
+    .min(1, "At least 1 day")
+    .max(365, "At most 365 days"),
+});
+export type FinanceSettingsInput = z.infer<typeof financeSettingsSchema>;
+
 /** Settings > Autofill (D11). A blank limit means "use the default from the environment". */
 export const autofillSchema = z.object({
   enabled: z.boolean(),
@@ -90,6 +100,7 @@ export const reassignEntrySchema = z.object({
     "categories",
     "communication_channels",
     "communication_statuses",
+    "finance_statuses",
   ]),
   id: z.guid(),
   targetId: z.guid(),

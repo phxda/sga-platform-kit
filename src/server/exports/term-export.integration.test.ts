@@ -79,6 +79,8 @@ let files: Record<string, Uint8Array>;
 let manifest: TermManifest;
 let docId: string;
 let initiativeRef: string;
+let financeRef: string;
+const FINANCE_TITLE = `E2E term finance ${unique("f")}`;
 const scratch = `reimport_${unique("t").replace(/\W/g, "")}`.toLowerCase();
 
 beforeAll(async () => {
@@ -149,6 +151,38 @@ beforeAll(async () => {
   if (iniError) throw iniError;
   initiativeRef = ini!.ref;
 
+  // A finance request with an action (task 11.4): the package carries finance rows too.
+  const { data: finStatus, error: finStatusError } = await db
+    .from("finance_statuses")
+    .select("id")
+    .eq("kind", "requested")
+    .eq("is_archived", false)
+    .limit(1)
+    .single();
+  if (finStatusError) throw finStatusError;
+  const { data: fin, error: finError } = await db
+    .from("finance_requests")
+    .insert({
+      ref: "",
+      title: FINANCE_TITLE,
+      description: "Term export finance fixture",
+      requested_amount_cents: 12345,
+      status_id: finStatus.id,
+      status_changed_at: new Date().toISOString(),
+      sga_contact_member_id: lead.memberId,
+      rso_name: "E2E Export Club",
+    })
+    .select("id, ref")
+    .single();
+  if (finError) throw finError;
+  financeRef = fin.ref;
+  const { error: finActionError } = await db.from("finance_actions").insert({
+    finance_request_id: fin.id,
+    member_id: lead.memberId,
+    note: "Logged for the term export",
+  });
+  if (finActionError) throw finActionError;
+
   docId = crypto.randomUUID();
   const path = `${docId}/term-note.txt`;
   const up = await db.storage
@@ -218,6 +252,9 @@ describe("end-of-term export", () => {
       "custom_field_defs",
       "terms",
       "settings",
+      "finance_statuses",
+      "finance_requests",
+      "finance_actions",
     ])
       expect(tables).toContain(required);
     expect(
@@ -233,6 +270,17 @@ describe("end-of-term export", () => {
         .select("*", { count: "exact", head: true });
       expect(file.rows, file.table!).toBe(count);
     }
+  });
+
+  it("includes finance requests, their actions and statuses, without the search column", () => {
+    const requests = strFromU8(files["data/finance_requests.csv"]!);
+    expect(requests).toContain(financeRef);
+    expect(requests).toContain(FINANCE_TITLE);
+    expect(requests.split("\r\n")[0]).not.toContain("search_vector");
+    expect(strFromU8(files["data/finance_actions.csv"]!)).toContain(
+      "Logged for the term export",
+    );
+    expect(manifest.notes.join(" ")).toContain("FIN-");
   });
 
   it("includes the attached documents' files", () => {
@@ -318,6 +366,18 @@ describe("end-of-term export", () => {
         "select nextval('public.initiative_ref_seq')",
       ).trim();
       expect(Number(next)).toBeGreaterThan(Number(initiativeRef.slice(4)));
+
+      // Finance rows come back with their ref, amount and status, and the FIN- sequence follows.
+      const finance = psql(
+        scratch,
+        `select ref, requested_amount_cents, rso_name from public.finance_requests where ref = '${financeRef}'`,
+      ).trim();
+      expect(finance).toBe(`${financeRef}|12345|E2E Export Club`);
+      const nextFin = psql(
+        scratch,
+        "select nextval('public.finance_request_ref_seq')",
+      ).trim();
+      expect(Number(nextFin)).toBeGreaterThan(Number(financeRef.slice(4)));
     } finally {
       rmSync(dir, { recursive: true, force: true });
       psql("postgres", `drop database if exists ${scratch}`);
