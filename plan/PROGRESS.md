@@ -58,8 +58,8 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 11.2 | Finance server actions and queries | build-sonnet-medium | done | 7e4dd37 | Queries only unit-tested with mocks, not run against real DB: 11.3 must exercise them end to end. 11.3 should use listFinanceStatuses for pickers and may need finance_request wording in src/lib/changelog.ts. Documents attach target accepts finance_request without adding it to shared RECORD_TYPES |
 | 11.3 | Finance tab: list and request page | build-sonnet-medium | done | a486517 | Fix commit a486517 (people spec scoped to Committee list). G F now goes to Finance (Calendar loses that shortcut; ask SGA if another letter is wanted). Full accessibility.spec "any page" tests timed out under load: add /finance to its page list in 11.6. Found and fixed a double dollars-to-cents bug from 11.2 |
 | 11.4 | Finance in the rest of the platform | build-sonnet-medium | done | 63af55a | Migrations 38/39 applied to main DB with migration up (no reseed). Finance statuses moved from /settings/lists to /settings/finance. run_reminders rebuilt from migration 28 version. Verified: pnpm verify, finance, finance-platform and settings specs alone |
-| 11.5 | Finance demo data | build-haiku-medium | in-progress | | Load demo data only in a scratch DB; never reset the main one |
-| 11.6 | Finance tests: permissions, accessibility, keyboard | build-sonnet-medium | todo | |  |
+| 11.5 | Finance demo data | build-haiku-medium | done | 66a8523 | 12 requests, 29 actions in demo.sql. scripts/test-seed.mjs now uses scratch DB sga_test_seed (it previously ran against the main DB). Main DB has no finance demo rows: load via db:seed:demo only if wanted |
+| 11.6 | Finance tests: permissions, accessibility, keyboard | build-sonnet-medium | in-progress | |  |
 | 11.R | Phase 11 review | phase-reviewer | todo | |  |
 | 12.1 | Minutes storage and extraction service | build-sonnet-high | todo | | Read the claude-api skill; MINUTES_MODEL default claude-sonnet-5-5 |
 | 12.2 | Review and accept screen | build-sonnet-high | todo | |  |
@@ -195,3 +195,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-05 · 11.4 · dispatched
 2026-11-05 · 11.4 · done (63af55a)
 2026-11-05 · 11.5 · dispatched
+2026-11-05 · 11.5 · done (66a8523)
+2026-11-05 · 11.6 · dispatched
