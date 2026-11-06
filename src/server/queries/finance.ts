@@ -318,18 +318,45 @@ export async function listFinanceStatuses(
   }));
 }
 
-/** Members who can be named as the SGA point of contact. */
+/** Members who can be named as the SGA point of contact: those who can open the request. */
 export async function listFinanceContactOptions(): Promise<
   { id: string; name: string }[]
 > {
   if (!(await hasFinanceAccess())) return [];
   const supabase = await createClient();
+  const { data: ids } = await supabase.rpc("finance_contact_member_ids");
+  if (!ids || ids.length === 0) return [];
   const { data } = await supabase
     .from("members")
     .select("id, full_name, preferred_name, display_name")
-    .eq("status", "active")
+    .in("id", ids as unknown as string[])
     .order("full_name");
   return (data ?? []).map((m) => ({ id: m.id, name: nameOf(m)! }));
+}
+
+/**
+ * Finance requests as the other end of a link, by id, for `getLinkedRecords`. Empty unless
+ * the caller holds finance access, so no title reaches anyone else.
+ */
+export async function financeLinkTargets(
+  ids: string[],
+): Promise<Map<string, Omit<LinkedRecord, "linkId" | "note">>> {
+  const out = new Map<string, Omit<LinkedRecord, "linkId" | "note">>();
+  if (ids.length === 0 || !(await hasFinanceAccess())) return out;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("finance_requests")
+    .select("id, ref, title")
+    .in("id", ids);
+  for (const f of data ?? [])
+    out.set(f.id, {
+      type: "finance_request",
+      id: f.id,
+      ref: f.ref,
+      title: f.title,
+      href: `/finance/${f.ref}`,
+    });
+  return out;
 }
 
 /** Records linked to the request (documents are listed by `listFinanceDocuments`). */

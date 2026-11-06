@@ -131,7 +131,9 @@ export function LinkedRecords({
             >
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-caption text-ink-muted">
-                  {RECORD_TYPE_LABELS[item.type]}
+                  {item.type === "finance_request"
+                    ? "Finance request"
+                    : RECORD_TYPE_LABELS[item.type]}
                 </span>
                 {item.ref && (
                   <RecordRef id={item.ref} href={item.href ?? undefined} />

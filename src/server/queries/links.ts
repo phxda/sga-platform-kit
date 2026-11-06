@@ -7,6 +7,7 @@ import {
 } from "@/lib/record-types";
 import { createClient } from "@/lib/supabase/server";
 import { safeSearch } from "@/server/queries/directory";
+import { financeLinkTargets } from "@/server/queries/finance";
 
 // Reads for record links (task 3.4), under the caller's session. The title column differs
 // per table; documents have no human ID and may be archived.
@@ -72,7 +73,9 @@ export type LinkCandidate = {
   href: string | null;
 };
 
-export type LinkedRecord = LinkCandidate & {
+export type LinkedRecord = Omit<LinkCandidate, "type"> & {
+  /** Finance requests appear only on pages of records linked to them, and only to finance_access. */
+  type: RecordType | "finance_request";
   linkId: string;
   note: string | null;
 };
@@ -131,14 +134,25 @@ export async function getLinkedRecords(
       ),
     ),
   );
-  const lookup = new Map(RECORD_TYPES.map((t, i) => [t, found[i]]));
+  const lookup = new Map<
+    string,
+    Map<string, Omit<LinkedRecord, "linkId" | "note">>
+  >(RECORD_TYPES.map((t, i) => [t, found[i]]));
+  // The finance end of a link is shown to members with finance access only; for everyone
+  // else it is dropped without looking the request up, so no title can leak.
+  const financeIds = rows
+    .filter((r) => r.linked_type === "finance_request")
+    .map((r) => r.linked_id!);
+  if (financeIds.length > 0)
+    lookup.set("finance_request", await financeLinkTargets(financeIds));
   const items: LinkedRecord[] = [];
   for (const r of rows) {
-    const rec = lookup.get(r.linked_type as RecordType)?.get(r.linked_id!);
+    const rec = lookup.get(r.linked_type!)?.get(r.linked_id!);
     // A link to a record the caller can't read (an unattached private document) is hidden.
     if (rec) items.push({ ...rec, linkId: r.link_id!, note: r.note });
   }
-  const order = (t: RecordType) => RECORD_TYPES.indexOf(t);
+  const order = (t: LinkedRecord["type"]) =>
+    t === "finance_request" ? RECORD_TYPES.length : RECORD_TYPES.indexOf(t);
   return items.sort(
     (a, b) => order(a.type) - order(b.type) || a.title.localeCompare(b.title),
   );

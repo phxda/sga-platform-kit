@@ -43,6 +43,22 @@ async function defaultStatusId(): Promise<string | null> {
   return data?.id ?? null;
 }
 
+const CONTACT_WITHOUT_ACCESS =
+  "That member can't open finance requests. Choose someone with finance access.";
+
+/** Null when the member may be the SGA contact (or none is named), else the refusal. */
+async function contactRefusal(
+  memberId: string | null | undefined,
+): Promise<ActionResult<never> | null> {
+  if (!memberId) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("finance_contact_member_ids");
+  const ids = (data ?? []) as unknown as string[];
+  return ids.includes(memberId)
+    ? null
+    : fail("invalid", CONTACT_WITHOUT_ACCESS);
+}
+
 export async function createFinanceRequest(
   input: unknown,
 ): Promise<ActionResult<{ id: string; ref: string }>> {
@@ -51,6 +67,8 @@ export async function createFinanceRequest(
   const parsed = createFinanceRequestSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
   const v = parsed.data;
+  const badContact = await contactRefusal(v.sgaContactMemberId);
+  if (badContact) return badContact;
   const statusId = v.statusId ?? (await defaultStatusId());
   if (!statusId)
     return fail(
@@ -93,6 +111,8 @@ export async function editFinanceRequest(
   const parsed = editFinanceRequestSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
   const v = parsed.data;
+  const badContact = await contactRefusal(v.sgaContactMemberId);
+  if (badContact) return badContact;
   const patch: TablesUpdate<"finance_requests"> = {};
   if (v.title !== undefined) patch.title = v.title;
   if (v.description !== undefined) patch.description = v.description;
@@ -127,38 +147,22 @@ async function recordAction(
   v: ReturnType<typeof addFinanceActionSchema.parse>,
 ): Promise<ActionResult<{ id: string }>> {
   const supabase = await createClient();
-
-  // The outcome note and approved amount go on the request first, so a closing status
-  // (which needs an outcome note, SG010) finds them in place.
-  const patch: TablesUpdate<"finance_requests"> = {};
-  if (v.outcomeNote) patch.outcome_note = v.outcomeNote;
-  if (v.approvedAmount !== undefined && v.approvedAmount !== null)
-    patch.approved_amount_cents = v.approvedAmount;
-  if (Object.keys(patch).length > 0) {
-    const { data, error } = await supabase
-      .from("finance_requests")
-      .update(patch)
-      .eq("id", v.financeRequestId)
-      .select("id")
-      .maybeSingle();
-    if (error) return { ok: false, error: toActionError(error) };
-    if (!data) return fail("forbidden", "You can't change that request.");
-  }
-
-  const row: TablesInsert<"finance_actions"> = {
-    finance_request_id: v.financeRequestId,
-    note: v.note,
-  };
-  if (v.occurredOn) row.occurred_on = v.occurredOn;
-  if (v.statusId) row.status_id = v.statusId;
-  const { data, error } = await supabase
-    .from("finance_actions")
-    .insert(row)
-    .select("id")
-    .single();
+  // One database call: the outcome note, approved amount and action are saved together or
+  // not at all.
+  const { data, error } = await supabase.rpc("record_finance_action", {
+    p_request: v.financeRequestId,
+    p_note: v.note,
+    p_occurred_on: v.occurredOn ?? undefined,
+    p_status: v.statusId ?? undefined,
+    p_outcome_note: v.outcomeNote ?? undefined,
+    p_approved_cents:
+      v.approvedAmount === undefined || v.approvedAmount === null
+        ? undefined
+        : v.approvedAmount,
+  });
   if (error) return { ok: false, error: toActionError(error) };
   refresh();
-  return ok({ id: data.id });
+  return ok({ id: data as string });
 }
 
 /** Add a dated entry to the actions log, optionally moving the request to a status. */

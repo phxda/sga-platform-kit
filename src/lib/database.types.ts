@@ -2816,6 +2816,10 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      finance_contact_member_ids: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
       invite_member: {
         Args: {
           p_email: string;
@@ -3029,6 +3033,17 @@ export type Database = {
       record_email_result: {
         Args: { p_error?: string; p_id: string; p_sent: boolean };
         Returns: undefined;
+      };
+      record_finance_action: {
+        Args: {
+          p_approved_cents?: number;
+          p_note: string;
+          p_occurred_on?: string;
+          p_outcome_note?: string;
+          p_request: string;
+          p_status?: string;
+        };
+        Returns: string;
       };
       related_suggestions: {
         Args: {

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const from = vi.fn();
+const rpc = vi.fn();
 let allowed = false;
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ from }),
+  createClient: async () => ({ from, rpc }),
 }));
 vi.mock("@/server/finance-access", async () => {
   const { fail } = await import("@/lib/action-result");
@@ -87,6 +88,7 @@ describe("finance actions without finance_access", () => {
 describe("finance actions with finance_access", () => {
   beforeEach(() => {
     from.mockReset();
+    rpc.mockReset();
     allowed = true;
   });
 
@@ -123,27 +125,13 @@ describe("finance actions with finance_access", () => {
   });
 
   it("maps a closing-without-outcome database error", async () => {
-    const maybeSingle = vi.fn(async () => ({ data: null, error: null }));
-    from.mockImplementation((table: string) =>
-      table === "finance_actions"
-        ? {
-            insert: () => ({
-              select: () => ({
-                single: async () => ({
-                  data: null,
-                  error: {
-                    code: "SG010",
-                    message:
-                      "Add an outcome note before closing a finance request",
-                  },
-                }),
-              }),
-            }),
-          }
-        : {
-            update: () => ({ eq: () => ({ select: () => ({ maybeSingle }) }) }),
-          },
-    );
+    rpc.mockResolvedValue({
+      data: null,
+      error: {
+        code: "SG010",
+        message: "Add an outcome note before closing a finance request",
+      },
+    });
     const r = await actions.changeFinanceStatus({
       financeRequestId: id,
       note: "Paid",
@@ -151,5 +139,69 @@ describe("finance actions with finance_access", () => {
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.code).toBe("finance_outcome_required");
+  });
+
+  it("saves the note, amount and action in one database call, and writes nothing else when it fails", async () => {
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: "23503", message: "insert failed" },
+    });
+    const r = await actions.addFinanceAction({
+      financeRequestId: id,
+      note: "Paid out",
+      statusId: id,
+      outcomeNote: "Paid in full",
+      approvedAmount: "100",
+    });
+    expect(r.ok).toBe(false);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith(
+      "record_finance_action",
+      expect.objectContaining({
+        p_outcome_note: "Paid in full",
+        p_approved_cents: 10000,
+        p_note: "Paid out",
+      }),
+    );
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it("refuses an SGA contact who has no finance access", async () => {
+    const other = "33333333-3333-4333-8333-333333333333";
+    rpc.mockResolvedValue({ data: [id], error: null });
+    const created = await actions.createFinanceRequest({
+      title: "T",
+      description: "D",
+      requestedAmount: "10",
+      sgaContactMemberId: other,
+    });
+    expect(created.ok).toBe(false);
+    if (!created.ok) expect(created.error.message).toMatch(/finance access/);
+    const edited = await actions.editFinanceRequest({
+      id,
+      sgaContactMemberId: other,
+    });
+    expect(edited.ok).toBe(false);
+    if (!edited.ok) expect(edited.error.message).toMatch(/finance access/);
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it("accepts an SGA contact who has finance access", async () => {
+    const single = vi.fn(async () => ({
+      data: { id, ref: "FIN-0001" },
+      error: null,
+    }));
+    from.mockImplementation(() => ({
+      insert: () => ({ select: () => ({ single }) }),
+    }));
+    rpc.mockResolvedValue({ data: [id], error: null });
+    const r = await actions.createFinanceRequest({
+      title: "T",
+      description: "D",
+      requestedAmount: "10",
+      statusId: id,
+      sgaContactMemberId: id,
+    });
+    expect(r.ok).toBe(true);
   });
 });

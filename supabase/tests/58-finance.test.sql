@@ -208,7 +208,7 @@ insert into tests.finance_matrix (area, label, op, expect, control) values
 
 select plan(
   (select (count(*) * 11 + count(*) filter (where control))::int from tests.finance_matrix)
-  + 39
+  + 50
 );
 
 select is(
@@ -338,6 +338,49 @@ select is((select new_display from public.audit_log where entity_id = tests.id('
 select tests.run_as('fin_lead', $$delete from public.record_links where id = tests.id('link_invoice')$$);
 select is((select old_display from public.audit_log where entity_id = tests.id('fin_1') and table_name = 'record_links'
   and action = 'delete'), 'Chess Club invoice', 'and so is detaching it');
+
+-- Review fixes: reopening clears the outcome, the contact picker, and the atomic action write
+insert into public.finance_requests (title, description, requested_amount_cents, status_id, created_by)
+  values ('Reopen test', 'Outcome lifecycle', 1000, tests.id('fs:requested'), tests.id('member:fin_lead'));
+select tests.put('fin_t', (select id from public.finance_requests where title = 'Reopen test'));
+
+select tests.run_as('fin_lead', $$select public.record_finance_action(tests.id('fin_t'), 'Paid by check 2001',
+  null, tests.id('fs:paid'))$$);
+select is((select outcome_note from public.finance_requests where id = tests.id('fin_t')), 'Paid by check 2001',
+  'closing through the action function uses its note as the outcome');
+select tests.run_as('fin_lead', $$select public.record_finance_action(tests.id('fin_t'), 'Check bounced, reopening',
+  null, tests.id('fs:review'))$$);
+select is((select outcome_note from public.finance_requests where id = tests.id('fin_t')), null::text,
+  'reopening clears the old outcome note');
+select throws_ok($$select tests.run_as('fin_lead', $q$update public.finance_requests set status_id = tests.id('fs:denied')
+  where id = tests.id('fin_t')$q$)$$, 'SG010', null, 'so closing again needs a new outcome note');
+select tests.run_as('fin_lead', $$select public.record_finance_action(tests.id('fin_t'), 'Reissued check 2002',
+  null, tests.id('fs:paid'))$$);
+select is((select outcome_note from public.finance_requests where id = tests.id('fin_t')), 'Reissued check 2002',
+  'and the new closing action''s note becomes the outcome');
+select tests.run_as('fin_lead', $$select public.record_finance_action(tests.id('fin_t'), 'Reopened for a refund',
+  null, tests.id('fs:review'), 'Refund pending', 5000)$$);
+select ok((select outcome_note = 'Refund pending' and approved_amount_cents = 5000 and closed_at is null
+  from public.finance_requests where id = tests.id('fin_t')),
+  'a note written with the reopening is kept, with the approved amount');
+
+-- A failing action (a blank note) leaves the request unchanged: no outcome, amount or status
+select throws_ok($$select tests.run_as('fin_lead', $q$select public.record_finance_action(tests.id('fin_t'), '   ',
+  null, tests.id('fs:paid'), 'Should not stick', 99999)$q$)$$, '23514', null,
+  'an action that fails to save raises');
+select ok((select outcome_note = 'Refund pending' and approved_amount_cents = 5000 and status_id = tests.id('fs:review')
+  from public.finance_requests where id = tests.id('fin_t')), 'and the request keeps its outcome, amount and status');
+select throws_ok($$select tests.run_as('senator', $q$select public.record_finance_action(tests.id('fin_t'), 'Nope')$q$)$$,
+  '42501', null, 'a member without finance access cannot use the action function');
+
+-- Who can be the SGA contact: members with finance access only
+select ok(tests.count_as('fin_lead', $$select count(*) from public.finance_contact_member_ids() i
+  where i = tests.id('member:fin_senator')$$) = 1, 'the picker offers a member with a Finance position');
+select is(tests.count_as('fin_lead', $$select count(*) from public.finance_contact_member_ids() i
+  where i in (tests.id('member:senator'), tests.id('member:fin_roster'), tests.id('member:fin_ended'))$$), 0::bigint,
+  'but not members without finance access');
+select is(tests.count_as('senator', $$select count(*) from public.finance_contact_member_ids()$$), 0::bigint,
+  'and nothing to a member without finance access');
 
 -- Access follows positions on the next statement, with no deploy
 update public.member_positions set ended_at = now() where id = tests.id('assignment:fin_lead');
