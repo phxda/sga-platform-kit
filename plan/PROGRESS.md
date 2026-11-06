@@ -60,8 +60,8 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 11.4 | Finance in the rest of the platform | build-sonnet-medium | done | 63af55a | Migrations 38/39 applied to main DB with migration up (no reseed). Finance statuses moved from /settings/lists to /settings/finance. run_reminders rebuilt from migration 28 version. Verified: pnpm verify, finance, finance-platform and settings specs alone |
 | 11.5 | Finance demo data | build-haiku-medium | done | 66a8523 | 12 requests, 29 actions in demo.sql. scripts/test-seed.mjs now uses scratch DB sga_test_seed (it previously ran against the main DB). Main DB has no finance demo rows: load via db:seed:demo only if wanted |
 | 11.6 | Finance tests: permissions, accessibility, keyboard | build-sonnet-medium | done | 873873b | Matrix finance row tested (permissions 87/87 alone); ROWS_WITHOUT_UI_YET now empty; axe sweep, keyboard, timing (1.9s) pass. communications.spec:230 flake passed alone |
-| 11.R | Phase 11 review | phase-reviewer | in-progress | |  |
-| 12.1 | Minutes storage and extraction service | build-sonnet-high | todo | | Read the claude-api skill; MINUTES_MODEL default claude-sonnet-5-5 |
+| 11.R | Phase 11 review | phase-reviewer | done | ad7d2ea | No must-fix. 4 should-fix fixed in ad7d2ea (migration 40). Nice-to-have, open: Calendar tooltip still says (G F) for Finance members; Stalled and Withdrawn share the paused glyph; finance CSV amounts are plain cents/100 and stop at 2000 rows silently; clearing the action date gives a date error; documents attached only to a finance request are not found by title in search. Open SGA decisions: confirm Finance access means any Finance-committee position plus Leadership; G F letter; timeline order |
+| 12.1 | Minutes storage and extraction service | build-sonnet-high | in-progress | | Read the claude-api skill; MINUTES_MODEL default claude-sonnet-5-5 |
 | 12.2 | Review and accept screen | build-sonnet-high | todo | |  |
 | 12.3 | Minutes in settings, search, exports and reminders | build-sonnet-medium | todo | |  |
 | 12.4 | Minutes tests | build-sonnet-medium | todo | |  |
@@ -199,3 +199,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-05 · 11.6 · dispatched
 2026-11-06 · 11.6 · done (873873b)
 2026-11-06 · 11.R · dispatched
+2026-11-06 · 11.R · done (ad7d2ea), tag phase-11-done
+2026-11-06 · 12.1 · dispatched
