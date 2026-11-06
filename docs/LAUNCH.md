@@ -45,6 +45,7 @@ Then run the contents of `supabase/seed/seed.sql` in the Supabase SQL editor. Th
 | `CRON_SECRET`                   | a long random string (`openssl rand -hex 32`)    |
 | `ANTHROPIC_API_KEY`             | optional, step 6                                 |
 | `AUTOFILL_MONTHLY_LIMIT`        | optional, default 1000                           |
+| `MINUTES_MODEL`                 | optional, default `claude-sonnet-5-5`            |
 
 Always set `APP_ENV=production`. The developer pages (`/dev/*`, `/prototypes`) and the demo sign-in shortcut work only when `APP_ENV` is `local`. Then deploy.
 

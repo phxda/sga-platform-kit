@@ -95,6 +95,7 @@ export type Database = {
         Row: {
           created_at: string;
           error_code: string | null;
+          feature: string;
           file_type: string | null;
           id: string;
           input_tokens: number | null;
@@ -107,6 +108,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           error_code?: string | null;
+          feature?: string;
           file_type?: string | null;
           id?: string;
           input_tokens?: number | null;
@@ -118,6 +120,7 @@ export type Database = {
         Update: {
           created_at?: string;
           error_code?: string | null;
+          feature?: string;
           file_type?: string | null;
           id?: string;
           input_tokens?: number | null;
@@ -1633,6 +1636,71 @@ export type Database = {
           },
         ];
       };
+      meeting_minutes: {
+        Row: {
+          committee_id: string;
+          created_at: string;
+          document_id: string | null;
+          id: string;
+          meeting_date: string;
+          model: string;
+          pasted_text: string | null;
+          status: Database["public"]["Enums"]["minutes_status"];
+          title: string;
+          updated_at: string;
+          uploaded_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          committee_id: string;
+          created_at?: string;
+          document_id?: string | null;
+          id?: string;
+          meeting_date: string;
+          model: string;
+          pasted_text?: string | null;
+          status?: Database["public"]["Enums"]["minutes_status"];
+          title: string;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          committee_id?: string;
+          created_at?: string;
+          document_id?: string | null;
+          id?: string;
+          meeting_date?: string;
+          model?: string;
+          pasted_text?: string | null;
+          status?: Database["public"]["Enums"]["minutes_status"];
+          title?: string;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meeting_minutes_committee_id_fkey";
+            columns: ["committee_id"];
+            isOneToOne: false;
+            referencedRelation: "committees";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_minutes_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: true;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_minutes_uploaded_by_fkey";
+            columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       member_positions: {
         Row: {
           assigned_at: string;
@@ -1773,6 +1841,113 @@ export type Database = {
           {
             foreignKeyName: "members_deactivated_by_fkey";
             columns: ["deactivated_by"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      minutes_suggestions: {
+        Row: {
+          committee_id: string | null;
+          created_at: string;
+          created_initiative_id: string | null;
+          created_task_id: string | null;
+          decided_at: string | null;
+          decided_by: string | null;
+          description: string;
+          id: string;
+          kind: Database["public"]["Enums"]["minutes_suggestion_kind"];
+          minutes_id: string;
+          proposed_due_date: string | null;
+          proposed_owner_member_id: string | null;
+          proposed_owner_text: string | null;
+          sort_order: number;
+          source_excerpt: string;
+          status: Database["public"]["Enums"]["minutes_suggestion_status"];
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          committee_id?: string | null;
+          created_at?: string;
+          created_initiative_id?: string | null;
+          created_task_id?: string | null;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          description?: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["minutes_suggestion_kind"];
+          minutes_id: string;
+          proposed_due_date?: string | null;
+          proposed_owner_member_id?: string | null;
+          proposed_owner_text?: string | null;
+          sort_order?: number;
+          source_excerpt?: string;
+          status?: Database["public"]["Enums"]["minutes_suggestion_status"];
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          committee_id?: string | null;
+          created_at?: string;
+          created_initiative_id?: string | null;
+          created_task_id?: string | null;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          description?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["minutes_suggestion_kind"];
+          minutes_id?: string;
+          proposed_due_date?: string | null;
+          proposed_owner_member_id?: string | null;
+          proposed_owner_text?: string | null;
+          sort_order?: number;
+          source_excerpt?: string;
+          status?: Database["public"]["Enums"]["minutes_suggestion_status"];
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "minutes_suggestions_committee_id_fkey";
+            columns: ["committee_id"];
+            isOneToOne: false;
+            referencedRelation: "committees";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "minutes_suggestions_created_initiative_id_fkey";
+            columns: ["created_initiative_id"];
+            isOneToOne: false;
+            referencedRelation: "initiatives";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "minutes_suggestions_created_task_id_fkey";
+            columns: ["created_task_id"];
+            isOneToOne: false;
+            referencedRelation: "tasks";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "minutes_suggestions_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "minutes_suggestions_minutes_id_fkey";
+            columns: ["minutes_id"];
+            isOneToOne: false;
+            referencedRelation: "meeting_minutes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "minutes_suggestions_proposed_owner_member_id_fkey";
+            columns: ["proposed_owner_member_id"];
             isOneToOne: false;
             referencedRelation: "members";
             referencedColumns: ["id"];
@@ -2701,6 +2876,18 @@ export type Database = {
           ref: string;
         }[];
       };
+      create_minutes: {
+        Args: {
+          p_committee_id: string;
+          p_document: Json;
+          p_meeting_date: string;
+          p_model: string;
+          p_pasted_text: string;
+          p_suggestions: Json;
+          p_title: string;
+        };
+        Returns: string;
+      };
       custom_fields_match: {
         Args: { p_filter: Json; p_values: Json };
         Returns: boolean;
@@ -3187,6 +3374,9 @@ export type Database = {
         | "denied"
         | "withdrawn";
       member_status: "invited" | "active" | "deactivated";
+      minutes_status: "needs_review" | "reviewed";
+      minutes_suggestion_kind: "task" | "initiative";
+      minutes_suggestion_status: "pending" | "accepted" | "rejected";
       notebook_visibility: "personal" | "shared";
       notification_event:
         | "initiative_assigned"
@@ -3400,6 +3590,9 @@ export const Constants = {
         "withdrawn",
       ],
       member_status: ["invited", "active", "deactivated"],
+      minutes_status: ["needs_review", "reviewed"],
+      minutes_suggestion_kind: ["task", "initiative"],
+      minutes_suggestion_status: ["pending", "accepted", "rejected"],
       notebook_visibility: ["personal", "shared"],
       notification_event: [
         "initiative_assigned",
