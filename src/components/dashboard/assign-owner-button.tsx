@@ -80,7 +80,7 @@ export function AssignOwnerButton({
   return (
     <>
       <Button
-        variant="secondary"
+        variant="ghost"
         size="sm"
         onClick={() => setOpen(true)}
         aria-label={`Assign owner to ${initiativeRef}`}

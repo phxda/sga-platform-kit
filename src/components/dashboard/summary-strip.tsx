@@ -1,4 +1,3 @@
-import { ArrowDownIcon, ArrowUpIcon, DashIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { Panel } from "@/components/ui/panel";
 import { StatusGlyph } from "@/components/ui/status-glyph";
@@ -12,15 +11,8 @@ function Change({ card, note }: { card: DashboardCard; note: string }) {
   const { delta, direction } = card.change;
   const text = changeText(delta);
   if (text === null) return null;
-  const Icon =
-    direction === "up"
-      ? ArrowUpIcon
-      : direction === "down"
-        ? ArrowDownIcon
-        : DashIcon;
   return (
-    <span className="flex items-center gap-1 text-caption text-ink-muted">
-      <Icon aria-hidden="true" className="size-3 shrink-0" />
+    <span className="text-caption text-ink-subtle">
       <span>
         {text}
         {/* Screen readers always hear what the change compares with. */}
@@ -57,7 +49,7 @@ export function SummaryStrip({
   return (
     <Panel
       aria-labelledby="summary-heading"
-      className="grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-4 xl:grid-cols-7"
+      className="grid grid-cols-2 gap-x-4 overflow-hidden rounded-none border-x-0 bg-transparent sm:grid-cols-4 xl:grid-cols-7"
     >
       <h2 id="summary-heading" className="sr-only">
         Summary
@@ -70,7 +62,7 @@ export function SummaryStrip({
             data-testid="summary-card"
             data-metric={card.key}
             className={cx(
-              "group relative flex min-h-28 flex-col gap-1 bg-surface px-4 py-3.5 hover:bg-surface-hover",
+              "group relative flex min-h-24 flex-col gap-1 py-3.5",
               // The last card fills the row on phones and tablets.
               index === shown.length - 1 && "col-span-2 xl:col-span-1",
             )}
@@ -94,7 +86,7 @@ export function SummaryStrip({
             <span
               aria-hidden="true"
               data-testid="card-value"
-              className="font-display text-figure font-semibold tracking-[-0.02em] text-ink tabular-nums"
+              className="font-display text-title font-semibold tracking-[-0.02em] text-ink tabular-nums"
             >
               {card.value ?? 0}
             </span>

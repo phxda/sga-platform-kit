@@ -221,8 +221,11 @@ for (const viewport of [
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       page.on("pageerror", (e) => errors.push(e.message));
       await page.setViewportSize(viewport);
-      await page.emulateMedia({ colorScheme: theme });
       await signIn(page, leader.email, `/?${WINDOW}`);
+      await page.evaluate(
+        (t) => document.documentElement.setAttribute("data-theme", t),
+        theme,
+      );
       await expect(
         page.getByRole("region", { name: "Upcoming deadlines" }),
       ).toBeVisible();
@@ -241,10 +244,14 @@ for (const viewport of [
       const status = await box(page.getByRole("region", { name: "By status" }));
 
       if (viewport.width === 1440) {
-        // One strip of seven; Needs attention on the left two-thirds, the charts right.
+        // One flat row of seven; Needs attention on the left two-thirds, the charts right.
         expect(new Set(tops).size).toBe(1);
         expect(status.x).toBeGreaterThan(needs.x + needs.width - 1);
         expect(needs.width).toBeGreaterThan(status.width * 1.8);
+        await expect(
+          page.getByRole("button", { name: "Committee" }),
+        ).toBeHidden();
+        await page.getByRole("button", { name: "Filters" }).click();
         await expect(
           page.getByRole("button", { name: "Committee" }),
         ).toBeVisible();
@@ -272,7 +279,7 @@ for (const viewport of [
         await page.evaluate(
           () => getComputedStyle(document.documentElement).backgroundColor,
         ),
-      ).toBe(theme === "light" ? "rgb(243, 245, 249)" : "rgb(11, 19, 34)");
+      ).toBe(theme === "light" ? "rgb(246, 245, 242)" : "rgb(11, 19, 34)");
       expect(errors).toEqual([]);
     });
   }
@@ -283,7 +290,7 @@ test("the charts have text alternatives and every status shows its glyph and lab
 }) => {
   await signIn(page, leader.email, `/?${WINDOW}`);
   const chart = page.getByRole("region", { name: "By status" });
-  await expect(chart.getByRole("img")).toHaveAttribute(
+  await expect(chart.getByTestId("status-legend")).toHaveAttribute(
     "aria-label",
     /^Initiatives by status: .*In Progress \d+/,
   );

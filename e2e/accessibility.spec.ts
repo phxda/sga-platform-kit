@@ -256,7 +256,15 @@ for (const theme of ["light", "dark"] as const) {
   test(`axe finds no serious issues on any page in the ${theme} theme`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: theme });
+    await page.addInitScript((t) => {
+      // Set after hydration, or React reports a mismatch on <html>.
+      const id = setInterval(() => {
+        const html = document.documentElement;
+        if (!html?.dataset.hydrated) return;
+        html.setAttribute("data-theme", t);
+        clearInterval(id);
+      }, 5);
+    }, theme);
     const found: string[] = [];
 
     for (const path of SIGNED_OUT) {
@@ -290,7 +298,15 @@ for (const theme of ["light", "dark"] as const) {
   test(`axe finds no serious issues in open overlays and on a phone in the ${theme} theme`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: theme });
+    await page.addInitScript((t) => {
+      // Set after hydration, or React reports a mismatch on <html>.
+      const id = setInterval(() => {
+        const html = document.documentElement;
+        if (!html?.dataset.hydrated) return;
+        html.setAttribute("data-theme", t);
+        clearInterval(id);
+      }, 5);
+    }, theme);
     const found: string[] = [];
     await signIn(page, email, "/initiatives");
     await settle(page);

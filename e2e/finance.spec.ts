@@ -361,7 +361,15 @@ for (const theme of ["light", "dark"] as const) {
   }) => {
     const lead = await chair(`axe-${theme}`);
     const [ref] = await requestRows(2, `E2E ${unique("Axe")}`, lead.memberId);
-    await page.emulateMedia({ colorScheme: theme });
+    await page.addInitScript((t) => {
+      // Set after hydration, or React reports a mismatch on <html>.
+      const id = setInterval(() => {
+        const html = document.documentElement;
+        if (!html?.dataset.hydrated) return;
+        html.setAttribute("data-theme", t);
+        clearInterval(id);
+      }, 5);
+    }, theme);
     const found: string[] = [];
     const scan = async (label: string) => {
       // Sheets fade in; scan once the motion is over.

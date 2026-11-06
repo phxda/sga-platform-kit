@@ -223,14 +223,14 @@ function PanelSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
 
 function StripSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-4 xl:grid-cols-7">
+    <div className="grid grid-cols-2 gap-x-4 overflow-hidden border-y border-line sm:grid-cols-4 xl:grid-cols-7">
       {Array.from({ length: 7 }, (_, i) => (
         <div
           key={i}
           className={
             i === 6
-              ? "col-span-2 min-h-28 bg-surface px-4 py-3.5 xl:col-span-1"
-              : "min-h-28 bg-surface px-4 py-3.5"
+              ? "col-span-2 min-h-24 py-3.5 xl:col-span-1"
+              : "min-h-24 py-3.5"
           }
         >
           <Skeleton className="w-24" />
@@ -316,7 +316,7 @@ async function Dashboard({
     <div className="flex max-w-[90rem] flex-col gap-5">
       <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-          <h1 className="font-display text-title font-extrabold tracking-[-0.015em] text-ink">
+          <h1 className="font-display text-title font-semibold tracking-[-0.01em] text-ink">
             Home Dashboard
           </h1>
           <p className="text-table text-ink-muted">
@@ -327,7 +327,7 @@ async function Dashboard({
           query={query}
           filters={filters}
           period={period}
-          collapseOnPhone
+          collapsed
           periodHelp="Initiatives active in this period, and the communications and follow-ups still open at its end."
           options={{
             committee: options.committees.map((c) => ({

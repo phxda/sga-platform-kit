@@ -21,7 +21,15 @@ for (const theme of ["light", "dark"] as const) {
   test(`axe finds no serious issues in the ${theme} theme`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: theme });
+    await page.addInitScript((t) => {
+      // Set after hydration, or React reports a mismatch on <html>.
+      const id = setInterval(() => {
+        const html = document.documentElement;
+        if (!html?.dataset.hydrated) return;
+        html.setAttribute("data-theme", t);
+        clearInterval(id);
+      }, 5);
+    }, theme);
     const errors = collectErrors(page);
     await page.goto("/dev/components", { waitUntil: "networkidle" });
     await expect(

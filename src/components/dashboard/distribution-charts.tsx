@@ -5,7 +5,7 @@ import { cx } from "@/lib/cx";
 import { percentOf } from "@/lib/dashboard";
 import type { Filters } from "@/lib/filters";
 import { metricHref } from "@/lib/metric-links";
-import { STATUS_KIND_CLASSES, type StatusKind } from "@/lib/status-kinds";
+import type { StatusKind } from "@/lib/status-kinds";
 
 export type StatusSlice = {
   id: string;
@@ -41,24 +41,15 @@ export function StatusChart({
         By status
       </PanelHeading>
       <div className="px-4 py-4 sm:px-5">
-        <div
-          role="img"
+        <ul
+          className="flex flex-col"
           aria-label={
             counted.length
               ? `Initiatives by status: ${counted.map((s) => `${s.label} ${s.count}`).join(", ")}`
               : "No initiatives in this period"
           }
-          className="flex h-3 w-full gap-[2px] overflow-hidden rounded-[2px] bg-surface-sunken"
+          data-testid="status-legend"
         >
-          {counted.map((s) => (
-            <span
-              key={s.id}
-              style={{ flexGrow: s.count }}
-              className={cx("h-full", STATUS_KIND_CLASSES[s.kind].fill)}
-            />
-          ))}
-        </div>
-        <ul className="mt-4 flex flex-col" data-testid="status-legend">
           {slices.map((s) => {
             const content = (
               <>
@@ -114,7 +105,6 @@ export function OutcomeChart({
   filters: Filters;
 }) {
   const total = slices.reduce((sum, o) => sum + o.count, 0);
-  const max = Math.max(1, ...slices.map((o) => o.count));
   return (
     <Panel aria-labelledby="outcome-chart">
       <PanelHeading
@@ -129,7 +119,7 @@ export function OutcomeChart({
         </p>
       ) : (
         <ul
-          className="flex flex-col gap-3 px-4 py-4 sm:px-5"
+          className="flex flex-col px-4 py-3 sm:px-5"
           data-testid="outcome-legend"
         >
           {slices.map((o) => {
@@ -143,15 +133,6 @@ export function OutcomeChart({
                     {o.count}
                   </span>
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="mt-1 block h-1.5 rounded-[2px] bg-surface-sunken"
-                >
-                  <span
-                    className="block h-full rounded-[2px] bg-brand"
-                    style={{ width: `${(o.count / max) * 100}%` }}
-                  />
-                </span>
               </>
             );
             return (
@@ -162,12 +143,12 @@ export function OutcomeChart({
                       { key: "outcome_distribution", group: o.id },
                       filters,
                     )}
-                    className="group block rounded-control"
+                    className="group -mx-2 block rounded-control px-2 py-1.5 hover:bg-surface-hover"
                   >
                     {content}
                   </Link>
                 ) : (
-                  <div>{content}</div>
+                  <div className="-mx-2 px-2 py-1.5">{content}</div>
                 )}
               </li>
             );

@@ -123,6 +123,7 @@ export function NeedsAttention({
         initiativeRef={initiative.ref}
         title={initiative.title}
         size="sm"
+        variant="ghost"
         nameRecord
       />
     );
@@ -202,7 +203,7 @@ export function NeedsAttention({
       action: (
         <Link
           href={`/communications/${c.ref}#responses`}
-          className={buttonClass("secondary", "sm")}
+          className={buttonClass("ghost", "sm")}
           aria-label={`${can(access, "log_records") ? "Log response" : "Open"}: ${c.ref}`}
         >
           {can(access, "log_records") ? "Log response" : "Open"}
@@ -351,7 +352,7 @@ export function NeedsAttention({
                           // Nothing this person can do from here: open the record.
                           <Link
                             href={row.href}
-                            className={buttonClass("secondary", "sm")}
+                            className={buttonClass("ghost", "sm")}
                             aria-label={`Open ${row.ref}`}
                           >
                             Open

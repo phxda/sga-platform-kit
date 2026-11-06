@@ -11,25 +11,25 @@
  */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Surfaces: backgrounds that text sits on */
-  --sga-canvas: light-dark(#f3f5f9, #0b1322);
+  --sga-canvas: light-dark(#f6f5f2, #0b1322);
   --sga-surface: light-dark(#ffffff, #111b2e);
-  --sga-surface-sunken: light-dark(#eaeef5, #0d1627);
+  --sga-surface-sunken: light-dark(#edece8, #0d1627);
   --sga-surface-raised: light-dark(#ffffff, #16223a);
-  --sga-surface-hover: light-dark(#eef2f8, #19253c);
-  --sga-surface-selected: light-dark(#e2eaf6, #172846);
+  --sga-surface-hover: light-dark(#f2f1ed, #19253c);
+  --sga-surface-selected: light-dark(#e4e9f2, #172846);
 
   /* Text */
-  --sga-ink: light-dark(#121d33, #e7ecf4);
-  --sga-ink-muted: light-dark(#46536b, #aab6c9);
-  --sga-ink-subtle: light-dark(#5a6780, #8e9bb1);
+  --sga-ink: light-dark(#1a1d24, #e7ecf4);
+  --sga-ink-muted: light-dark(#4a4f5b, #aab6c9);
+  --sga-ink-subtle: light-dark(#5c616d, #8e9bb1);
   --sga-ink-link: light-dark(#14509e, #8fc3f0);
   --sga-ink-danger: light-dark(#a1262b, #f19b97);
 
   /* Lines. `line` is a decorative divider; `line-strong` outlines controls (3:1). */
-  --sga-line: light-dark(#d8dee8, #233250);
+  --sga-line: light-dark(#e0ddd6, #233250);
   --sga-line-strong: light-dark(#74819a, #6e80a4);
 
   /* Brand: JHU Heritage Blue is structural (sidebar, primary actions, selection) */

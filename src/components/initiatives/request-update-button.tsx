@@ -20,6 +20,7 @@ export function RequestUpdateButton({
   title,
   size = "md",
   nameRecord = false,
+  variant = "secondary",
 }: {
   initiativeId: string;
   initiativeRef: string;
@@ -27,12 +28,13 @@ export function RequestUpdateButton({
   size?: ButtonSize;
   /** In a list of many: the accessible name says which initiative ("Request update on INI-0042"). */
   nameRecord?: boolean;
+  variant?: "secondary" | "ghost";
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button
-        variant="secondary"
+        variant={variant}
         size={size}
         onClick={() => setOpen(true)}
         aria-label={

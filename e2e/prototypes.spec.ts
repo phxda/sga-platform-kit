@@ -44,7 +44,15 @@ for (const { path, heading } of PAGES) {
         page,
       }) => {
         await page.setViewportSize(viewport);
-        await page.emulateMedia({ colorScheme: theme });
+        await page.addInitScript((t) => {
+          // Set after hydration, or React reports a mismatch on <html>.
+          const id = setInterval(() => {
+            const html = document.documentElement;
+            if (!html?.dataset.hydrated) return;
+            html.setAttribute("data-theme", t);
+            clearInterval(id);
+          }, 5);
+        }, theme);
         const errors = collectErrors(page);
 
         await page.goto(path, { waitUntil: "networkidle" });
@@ -54,7 +62,7 @@ for (const { path, heading } of PAGES) {
 
         // The design is themed, not just the browser chrome.
         expect(await canvasColor(page)).toBe(
-          theme === "light" ? "rgb(243, 245, 249)" : "rgb(11, 19, 34)",
+          theme === "light" ? "rgb(246, 245, 242)" : "rgb(11, 19, 34)",
         );
 
         const overflow = await page.evaluate(
@@ -73,7 +81,6 @@ for (const { path, heading } of PAGES) {
 test("the review bar forces a theme over the system setting", async ({
   page,
 }) => {
-  await page.emulateMedia({ colorScheme: "light" });
   const errors = collectErrors(page);
   await page.goto("/prototypes/dashboard", { waitUntil: "networkidle" });
 
@@ -86,7 +93,7 @@ test("the review bar forces a theme over the system setting", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await page.getByRole("radio", { name: "System" }).click();
-  await expect.poll(() => canvasColor(page)).toBe("rgb(243, 245, 249)");
+  await expect.poll(() => canvasColor(page)).toBe("rgb(246, 245, 242)");
   expect(errors).toEqual([]);
 });
 

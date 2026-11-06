@@ -68,6 +68,7 @@ export function FilterBar({
   periodHelp = "Initiatives active in this period: started on or before the end and not closed before the start.",
   extra = [],
   collapseOnPhone = false,
+  collapsed = false,
   onApply,
 }: {
   /** The search string the page rendered with. */
@@ -86,8 +87,10 @@ export function FilterBar({
   periodHelp?: string;
   /** Dimensions only this list has; they sit after the shared ones. */
   extra?: ExtraFilter[];
-  /** Under 640px, the dimensions sit behind one "Filters" button (the dashboard). */
+  /** Under 640px, the dimensions sit behind one "Filters" button. */
   collapseOnPhone?: boolean;
+  /** At every width, the dimensions sit behind one "Filters" button (the dashboard). */
+  collapsed?: boolean;
   /**
    * Keeps the filters in the caller's state instead of the URL (the report builder): each
    * change edits a copy of `query` the caller holds and passes back.
@@ -204,8 +207,8 @@ export function FilterBar({
         </Popover.Portal>
       </Popover.Root>
 
-      {collapseOnPhone && (
-        <span className="sm:hidden">
+      {(collapseOnPhone || collapsed) && (
+        <span className={collapsed ? undefined : "sm:hidden"}>
           <button
             type="button"
             aria-expanded={shown}
@@ -230,7 +233,11 @@ export function FilterBar({
       <div
         id="filter-dimensions"
         className={cx(
-          collapseOnPhone && !shown ? "hidden sm:contents" : "contents",
+          collapsed && !shown
+            ? "hidden"
+            : collapseOnPhone && !shown
+              ? "hidden sm:contents"
+              : "contents",
         )}
       >
         {ORDER.map((name) => (
