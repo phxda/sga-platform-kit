@@ -3038,6 +3038,10 @@ export type Database = {
           member_id: string;
         }[];
       };
+      is_fresh_own_upload: {
+        Args: { p_document_id: string; p_name: string };
+        Returns: boolean;
+      };
       log_communication: {
         Args: { p: Json };
         Returns: {

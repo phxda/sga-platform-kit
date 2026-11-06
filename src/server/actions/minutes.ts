@@ -39,6 +39,21 @@ import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listCommittees } from "@/server/queries/people";
 
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** True when the object is this person's own upload and no documents row claims its id. */
+async function ownsFreshUpload(
+  supabase: Db,
+  documentId: string,
+  name: string,
+): Promise<boolean> {
+  const { data, error } = await supabase.rpc("is_fresh_own_upload", {
+    p_document_id: documentId,
+    p_name: name,
+  });
+  return !error && data === true;
+}
+
 /**
  * Reads a committee's minutes and stores the action items it finds as suggestions (task
  * 12.1). Pasted text comes in the request; a file was uploaded to Storage first (the same
@@ -80,6 +95,13 @@ export async function processMinutes(
     const object = listed?.find((o) => o.name === name);
     if (!object)
       return fail("not_found", "The upload didn't finish. Try again.");
+    // Only a file the caller just uploaded and no document claims yet may be read, sent to
+    // the AI service or removed afterwards. An existing document's file is never touched.
+    if (!(await ownsFreshUpload(supabase, source.documentId, name)))
+      return fail(
+        "forbidden",
+        "That file can't be read as minutes. Upload it again as new minutes.",
+      );
     objectPath = path;
     const size = Number(object.metadata?.size ?? 0);
     const mediaType =
@@ -158,8 +180,18 @@ export async function processMinutes(
   );
 
   if (!result.ok) {
-    // Nothing was saved, so don't leave the uploaded file behind.
-    if (objectPath) await bucket.remove([objectPath]).catch(() => undefined);
+    // Nothing was saved, so don't leave the uploaded file behind. Check again that it is
+    // still an unclaimed upload of this person's: only then is it one this call created.
+    if (
+      objectPath &&
+      source.kind === "file" &&
+      (await ownsFreshUpload(
+        supabase,
+        source.documentId,
+        safeFileName(source.fileName),
+      ))
+    )
+      await bucket.remove([objectPath]).catch(() => undefined);
     return result;
   }
   revalidatePath("/", "layout");
@@ -294,8 +326,6 @@ export async function acceptMinutesSuggestions(
   if (outcomes.some((o) => o.ok)) revalidatePath("/", "layout");
   return ok({ outcomes });
 }
-
-type Db = Awaited<ReturnType<typeof createClient>>;
 
 async function callAccept(
   supabase: Db,
