@@ -184,7 +184,7 @@ export type ProgressUpdateItem = {
   statusId: string | null;
 };
 
-/** Progress updates, newest first. */
+/** Progress updates, oldest first (the most recent 200 are fetched). */
 export async function listProgressUpdates(
   initiativeId: string,
 ): Promise<ProgressUpdateItem[]> {
@@ -197,7 +197,7 @@ export async function listProgressUpdates(
     .eq("initiative_id", initiativeId)
     .order("created_at", { ascending: false })
     .limit(200);
-  return (data ?? []).map((r) => ({
+  return (data ?? []).reverse().map((r) => ({
     id: r.id,
     body: r.body,
     createdAt: r.created_at,
@@ -248,7 +248,7 @@ export async function listBlockers(
   ];
 }
 
-/** The initiative's audit rows (its changelog), newest first. */
+/** The initiative's audit rows (its changelog), oldest first (the most recent 500 are fetched). */
 export async function listInitiativeAudit(
   initiativeId: string,
 ): Promise<AuditEntry[]> {
@@ -263,7 +263,7 @@ export async function listInitiativeAudit(
     .order("occurred_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(500);
-  return (data ?? []).map((r) => ({
+  return (data ?? []).reverse().map((r) => ({
     id: r.id,
     occurredAt: r.occurred_at,
     actorName: r.actor?.display_name ?? null,

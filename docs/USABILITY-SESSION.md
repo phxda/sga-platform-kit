@@ -52,7 +52,7 @@ Ask these in order and write down the answers in their words:
 
 1. Which task was the hardest? What made it hard?
 2. Was anything named in a way you didn't expect? (Listen for terms like follow-up, next action, communication, outcome.)
-3. When you post an update or look at an initiative's activity, which order would you expect: newest first, or oldest first like a story from the beginning? (This is an open question for SGA; see the end of this document.)
+3. When you post an update or look at an initiative's activity, the platform shows oldest first, like a story from the beginning, with a "Jump to latest" link. Does that match what you expected, or would you want the newest on top?
 4. Would you use this on your phone? For which of these tasks?
 5. On a scale of 1 (very hard) to 5 (very easy), how easy was it overall?
 
@@ -75,7 +75,7 @@ Wrap-up answers:
 
 1. Hardest task and why:
 2. Unexpected names:
-3. Newest first or oldest first:
+3. Oldest-first order matches expectation, or wanted newest first:
 4. Phone use:
 5. Ease (1 to 5):
 
@@ -95,6 +95,6 @@ Wrap-up answers:
 
 Put the note sheets side by side and list, for each task: the median time, how many finished without help, and every problem seen by two or more senators. Send that list to whoever maintains the platform. A problem one person hit is worth noting; a problem two or more people hit is a fix.
 
-## Open question for SGA
+## Timeline order
 
-The spec asks for each initiative's history to be shown chronologically. The platform shows the newest entry first, which is how most activity feeds work. SGA should decide which order it wants; wrap-up question 3 gives you the senators' view to decide with.
+SGA decided (2026-11-06) that initiative and communication timelines run oldest first, as the spec describes. Wrap-up question 3 checks that senators find this natural; each long timeline has a "Jump to latest" link. Report any senator who looks for the newest entry at the top.

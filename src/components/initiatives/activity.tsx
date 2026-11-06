@@ -49,52 +49,65 @@ function Timeline({
   if (entries.length === 0)
     return <p className="text-table text-ink-muted">{empty}</p>;
   return (
-    <ol className="relative flex flex-col gap-5 pl-7 before:absolute before:top-2 before:bottom-2 before:left-[11px] before:w-px before:bg-line">
-      {entries.map((entry) => (
-        <li
-          key={`${entry.kind}:${entry.kind === "update" ? entry.update.id : entry.communication.id}`}
-          className="relative"
-          data-testid={`activity-${entry.kind}`}
-        >
-          <Marker entry={entry} />
-          {entry.kind === "update" && (
-            <div className="flex flex-wrap items-baseline gap-x-3 text-table text-ink-muted">
-              <span className="font-semibold text-ink tabular-nums">
-                {formatDateShort(entry.at)}
-              </span>
-              <span>Progress update</span>
-            </div>
-          )}
-          {entry.kind === "communication" ? (
-            <CommunicationEntry
-              item={entry.communication}
-              showContact
-              today={today}
-            />
-          ) : (
-            <div className="mt-0.5">
-              {entry.update.status && (
-                <p className="flex flex-wrap items-center gap-2 text-table font-medium text-ink">
-                  Status changed to
-                  <StatusBadge
-                    size="sm"
-                    kind={entry.update.status.kind}
-                    label={entry.update.status.label}
-                  />
+    <>
+      {entries.length > 4 && (
+        <p className="mb-3 text-table">
+          <a
+            href="#activity-latest"
+            className="text-ink-link underline-offset-2 hover:underline"
+          >
+            Jump to latest
+          </a>
+        </p>
+      )}
+      <ol className="relative flex flex-col gap-5 pl-7 before:absolute before:top-2 before:bottom-2 before:left-[11px] before:w-px before:bg-line">
+        {entries.map((entry) => (
+          <li
+            key={`${entry.kind}:${entry.kind === "update" ? entry.update.id : entry.communication.id}`}
+            className="relative"
+            data-testid={`activity-${entry.kind}`}
+          >
+            <Marker entry={entry} />
+            {entry.kind === "update" && (
+              <div className="flex flex-wrap items-baseline gap-x-3 text-table text-ink-muted">
+                <span className="font-semibold text-ink tabular-nums">
+                  {formatDateShort(entry.at)}
+                </span>
+                <span>Progress update</span>
+              </div>
+            )}
+            {entry.kind === "communication" ? (
+              <CommunicationEntry
+                item={entry.communication}
+                showContact
+                today={today}
+              />
+            ) : (
+              <div className="mt-0.5">
+                {entry.update.status && (
+                  <p className="flex flex-wrap items-center gap-2 text-table font-medium text-ink">
+                    Status changed to
+                    <StatusBadge
+                      size="sm"
+                      kind={entry.update.status.kind}
+                      label={entry.update.status.label}
+                    />
+                  </p>
+                )}
+                <p className="mt-1 max-w-[68ch] text-body whitespace-pre-line text-ink">
+                  {entry.update.body}
                 </p>
-              )}
-              <p className="mt-1 max-w-[68ch] text-body whitespace-pre-line text-ink">
-                {entry.update.body}
-              </p>
-              <p className="text-table text-ink-muted">
-                {entry.update.authorName ?? "A former member"},{" "}
-                {formatDateTime(entry.update.createdAt)}
-              </p>
-            </div>
-          )}
-        </li>
-      ))}
-    </ol>
+                <p className="text-table text-ink-muted">
+                  {entry.update.authorName ?? "A former member"},{" "}
+                  {formatDateTime(entry.update.createdAt)}
+                </p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+      <span id="activity-latest" aria-hidden="true" />
+    </>
   );
 }
 
@@ -129,7 +142,7 @@ function Changelog({ changes }: { changes: ChangeLine[] }) {
 }
 
 /**
- * Activity: progress updates and linked communications on one timeline, newest first,
+ * Activity: progress updates and linked communications on one timeline, oldest first,
  * plus the changelog from the audit log in plain language.
  */
 export function Activity({
@@ -153,7 +166,7 @@ export function Activity({
     communication: c,
   }));
   const all = [...updateEntries, ...commEntries].sort((a, b) =>
-    b.at.localeCompare(a.at),
+    a.at.localeCompare(b.at),
   );
   return (
     <section aria-labelledby="activity">
@@ -173,7 +186,7 @@ export function Activity({
               <Timeline
                 today={today}
                 entries={all}
-                empty="Progress updates and linked communications will appear here, newest first."
+                empty="Progress updates and linked communications will appear here, oldest first."
               />
             ),
           },

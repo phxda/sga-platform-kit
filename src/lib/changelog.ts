@@ -160,7 +160,7 @@ function describeOne(
 }
 
 /**
- * Sentences for an initiative's audit rows, in the order given (newest first from the
+ * Sentences for an initiative's audit rows, in the order given (oldest first from the
  * query). Owner role changes name the person from that owner's insert row when present.
  */
 export function describeChanges(

@@ -309,7 +309,7 @@ function toCommItem(r: CommRow): CommunicationItem {
   };
 }
 
-/** Communications by id (those linked to a record), newest first. Unreadable ids are absent. */
+/** Communications by id (those linked to a record), oldest first. Unreadable ids are absent. */
 export async function listCommunicationsByIds(
   ids: string[],
 ): Promise<CommunicationItem[]> {
@@ -319,7 +319,7 @@ export async function listCommunicationsByIds(
     .from("communications")
     .select(COMM_SELECT)
     .in("id", ids)
-    .order("occurred_at", { ascending: false });
+    .order("occurred_at", { ascending: true });
   return ((data ?? []) as unknown as CommRow[]).map(toCommItem);
 }
 
@@ -392,7 +392,7 @@ async function allCommunicationRefs(
 }
 
 /**
- * Everything the detail pages share: communication history (newest first, `historyLimit`
+ * Everything the detail pages share: communication history (the latest `historyLimit`, oldest first,
  * of them plus the true total), the open commitments and open questions on all of the
  * record's communications, associated initiatives (linked to the record or to one of its
  * communications) and linked documents. Commitments, questions and initiatives are computed
@@ -461,7 +461,11 @@ async function related(
     ]);
   const byTime = (a: CommRow, b: CommRow) =>
     b.occurred_at.localeCompare(a.occurred_at);
-  const communications = historyRows.flat().sort(byTime).map(toCommItem);
+  // The history shows the most recent `historyLimit`, read oldest to newest.
+  const communications = historyRows
+    .flat()
+    .sort((a, b) => a.occurred_at.localeCompare(b.occurred_at))
+    .map(toCommItem);
   const openQuestions = questionRows
     .flat()
     .sort(byTime)

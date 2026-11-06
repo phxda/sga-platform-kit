@@ -109,7 +109,7 @@ export function CommunicationEntry({
 }
 
 /**
- * Communications on a vertical rail, newest first. Used on department, contact and
+ * Communications on a vertical rail, oldest first. Used on department, contact and
  * initiative pages (initiatives interleave progress updates, using CommunicationEntry).
  */
 export function CommunicationTimeline({
@@ -122,7 +122,7 @@ export function CommunicationTimeline({
   today?: string;
 }) {
   const sorted = [...items].sort((a, b) =>
-    b.occurredAt.localeCompare(a.occurredAt),
+    a.occurredAt.localeCompare(b.occurredAt),
   );
   return (
     <ol

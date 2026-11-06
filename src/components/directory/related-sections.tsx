@@ -43,18 +43,29 @@ export function CommunicationHistory({
         </EmptyState>
       ) : (
         <div className="px-4 py-4 sm:px-5">
-          <CommunicationTimeline items={items} showContact={showContact} />
-          {items.length < total && moreHref && (
-            <p className="mt-4">
-              <Link
-                href={moreHref}
-                scroll={false}
-                className="text-ink-link underline-offset-2 hover:underline"
-              >
-                Show more ({total - items.length} older)
-              </Link>
+          {(items.length < total && moreHref) || items.length > 4 ? (
+            <p className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-table">
+              {items.length < total && moreHref && (
+                <Link
+                  href={moreHref}
+                  scroll={false}
+                  className="text-ink-link underline-offset-2 hover:underline"
+                >
+                  Show more ({total - items.length} older)
+                </Link>
+              )}
+              {items.length > 4 && (
+                <a
+                  href="#history-latest"
+                  className="text-ink-link underline-offset-2 hover:underline"
+                >
+                  Jump to latest
+                </a>
+              )}
             </p>
-          )}
+          ) : null}
+          <CommunicationTimeline items={items} showContact={showContact} />
+          <span id="history-latest" aria-hidden="true" />
         </div>
       )}
     </Panel>

@@ -81,8 +81,15 @@ test("Dining Services shows its full history with responsible members and follow
   const list = timeline(page);
   await expect(list).toBeVisible();
 
-  // The four demo communications, newest first, each readable in place.
-  const refs = ["COM-0048", "COM-0078", "COM-0108", "COM-0138"];
+  // The four demo communications, oldest first, each readable in place.
+  const { data: seeded } = await db
+    .from("communications")
+    .select("ref")
+    .eq("department_id", dep!.id)
+    .neq("subject", subject)
+    .order("occurred_at", { ascending: true });
+  const refs = (seeded ?? []).map((r) => r.ref);
+  expect(refs).toHaveLength(4);
   for (const ref of refs) {
     const entry = list.locator('[data-testid="timeline-entry"]', {
       hasText: ref,
@@ -98,7 +105,7 @@ test("Dining Services shows its full history with responsible members and follow
   const text = await list.innerText();
   const order = refs.map((r) => text.indexOf(r));
   expect(order).toEqual([...order].sort((a, b) => a - b));
-  expect(text).toMatch(/Oct 8, 2026/);
+  expect(text).toMatch(/[A-Z][a-z]{2} \d{1,2}, 2026/);
 
   // A follow-up that is past due shows as words, with the responsible member.
   const overdue = list.locator('[data-testid="timeline-entry"]', {

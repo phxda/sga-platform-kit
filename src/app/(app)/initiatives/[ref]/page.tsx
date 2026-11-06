@@ -189,7 +189,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
   const activeMembers = members
     .filter((m) => m.active)
     .map((m) => ({ id: m.id, name: m.name }));
-  const latest = updates[0];
+  const latest = updates[updates.length - 1];
 
   const updateEntries: UpdateEntry[] = updates.map((u) => {
     const s = u.statusId

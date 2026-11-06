@@ -129,9 +129,9 @@ test(
     expect(row?.progress_updates[0].author_id).toBe(me.memberId);
     expect(row?.progress_updates[0].status_id).not.toBeNull();
 
-    // The composer is ready for the next one; the update is on the timeline.
+    // The composer is ready for the next one; the update is the last (latest) entry on the oldest-first timeline.
     await expect(composer.getByLabel("What changed?")).toHaveValue("");
-    await expect(page.getByTestId("activity-update").first()).toContainText(
+    await expect(page.getByTestId("activity-update").last()).toContainText(
       text,
     );
     await expect(page.getByTestId("initiative-summary")).toContainText(
