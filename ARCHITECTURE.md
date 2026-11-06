@@ -344,6 +344,7 @@ Check: not both accepted and revoked. Indexes: `member_id`; `email`; unique `(me
 | `logo_path`              | text        | path in the public `branding` bucket; null shows the "SGA LOGO" placeholder (D8)                                               |
 | `autofill_enabled`       | boolean     | not null, default false (D11)                                                                                                  |
 | `autofill_monthly_limit` | integer     | > 0; null = use `AUTOFILL_MONTHLY_LIMIT` (D11)                                                                                 |
+| `minutes_enabled`        | boolean     | not null, default true (task 12.3); turns minutes off while autofill stays on. Minutes run only when both are on               |
 | `max_upload_mb`          | integer     | not null, default 25, 1-50 (task 3.10; the bucket caps at 50 MB)                                                               |
 | `finance_stall_days`     | integer     | not null, default 14, 1-365; days an open finance request may sit in one status before its SGA contact is reminded (task 11.4) |
 | `updated_at`             | timestamptz | not null, default now()                                                                                                        |

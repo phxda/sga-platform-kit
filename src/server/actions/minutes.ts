@@ -32,7 +32,7 @@ import {
   type MinutesInput,
   type MinutesProcessed,
 } from "@/server/minutes/run";
-import { getAutofillGate } from "@/server/queries/autofill";
+import { getMinutesGate } from "@/server/queries/autofill";
 import { hasMinutesKey } from "@/server/queries/minutes";
 import { getConfigList } from "@/server/queries/config-lists";
 import { getCustomFieldDefs } from "@/server/queries/custom-fields";
@@ -118,7 +118,7 @@ export async function processMinutes(
       envLimit: Number(process.env.AUTOFILL_MONTHLY_LIMIT),
       today: todayIso(),
       model: minutesModel(),
-      getGate: getAutofillGate,
+      getGate: getMinutesGate,
       logCall: async (call) => {
         const { error } = await supabase.from("autofill_calls").insert({
           feature: call.feature,

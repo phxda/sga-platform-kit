@@ -46,7 +46,7 @@ describe("a member without finance access", () => {
   it("search never asks for finance results", async () => {
     await searchAll("Quokka Society");
     const called = rpc.mock.calls.map((c) => c[0]);
-    expect(called).toEqual(["search"]);
+    expect(called).toEqual(["search", "search_minutes"]);
   });
 
   it("search asks for them when access is held, and merges the rows", async () => {

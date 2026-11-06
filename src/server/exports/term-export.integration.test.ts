@@ -80,6 +80,8 @@ let manifest: TermManifest;
 let docId: string;
 let initiativeRef: string;
 let financeRef: string;
+let minutesDocId: string;
+const MINUTES_TITLE = `E2E term minutes ${unique("m")}`;
 const FINANCE_TITLE = `E2E term finance ${unique("f")}`;
 const scratch = `reimport_${unique("t").replace(/\W/g, "")}`.toLowerCase();
 
@@ -206,6 +208,64 @@ beforeAll(async () => {
   });
   if (docError) throw docError;
 
+  // Minutes (task 12.3): one set from an uploaded file with a suggestion, one pasted.
+  const { data: committee, error: committeeError } = await db
+    .from("committees")
+    .select("id")
+    .limit(1)
+    .single();
+  if (committeeError) throw committeeError;
+  minutesDocId = crypto.randomUUID();
+  const minutesPath = `${minutesDocId}/term-minutes.txt`;
+  const minutesUp = await db.storage
+    .from("documents")
+    .upload(
+      minutesPath,
+      new Blob(["term export minutes file"], { type: "text/plain" }),
+      { contentType: "text/plain" },
+    );
+  if (minutesUp.error) throw minutesUp.error;
+  const { error: minutesDocError } = await db.from("documents").insert({
+    id: minutesDocId,
+    title: `${MINUTES_TITLE} file`,
+    kind: "file",
+    storage_path: minutesPath,
+    mime_type: "text/plain",
+    size_bytes: 23,
+    uploaded_by: lead.memberId,
+  });
+  if (minutesDocError) throw minutesDocError;
+  const { data: minutes, error: minutesError } = await db
+    .from("meeting_minutes")
+    .insert([
+      {
+        committee_id: committee.id,
+        meeting_date: "2026-10-20",
+        title: MINUTES_TITLE,
+        document_id: minutesDocId,
+        model: "claude-sonnet-5-5",
+        uploaded_by: lead.memberId,
+      },
+      {
+        committee_id: committee.id,
+        meeting_date: "2026-10-21",
+        title: `${MINUTES_TITLE} pasted`,
+        pasted_text: "Pasted minutes text",
+        model: "claude-sonnet-5-5",
+        uploaded_by: lead.memberId,
+      },
+    ])
+    .select("id, title");
+  if (minutesError) throw minutesError;
+  const { error: suggestionError } = await db
+    .from("minutes_suggestions")
+    .insert({
+      minutes_id: minutes.find((m) => m.title === MINUTES_TITLE)!.id,
+      kind: "task",
+      title: "Term export suggestion",
+    });
+  if (suggestionError) throw suggestionError;
+
   const chunks: Uint8Array[] = [];
   for await (const chunk of termExportChunks(leader)) chunks.push(chunk);
   zipBytes = Buffer.concat(chunks);
@@ -255,6 +315,8 @@ describe("end-of-term export", () => {
       "finance_statuses",
       "finance_requests",
       "finance_actions",
+      "meeting_minutes",
+      "minutes_suggestions",
     ])
       expect(tables).toContain(required);
     expect(
@@ -281,6 +343,18 @@ describe("end-of-term export", () => {
       "Logged for the term export",
     );
     expect(manifest.notes.join(" ")).toContain("FIN-");
+  });
+
+  it("includes minutes, their suggestions and the minutes file", () => {
+    const rows = strFromU8(files["data/meeting_minutes.csv"]!);
+    expect(rows).toContain(MINUTES_TITLE);
+    expect(rows).toContain("Pasted minutes text");
+    expect(strFromU8(files["data/minutes_suggestions.csv"]!)).toContain(
+      "Term export suggestion",
+    );
+    const entry = manifest.documents.find((d) => d.id === minutesDocId);
+    expect(entry?.status).toBe("included");
+    expect(strFromU8(files[entry!.file!]!)).toBe("term export minutes file");
   });
 
   it("includes the attached documents' files", () => {
@@ -378,6 +452,13 @@ describe("end-of-term export", () => {
         "select nextval('public.finance_request_ref_seq')",
       ).trim();
       expect(Number(nextFin)).toBeGreaterThan(Number(financeRef.slice(4)));
+
+      // Minutes come back with their file link and their suggestion.
+      const minutesRow = psql(
+        scratch,
+        `select m.title, m.document_id, (select count(*) from public.minutes_suggestions s where s.minutes_id = m.id) from public.meeting_minutes m where m.title = '${MINUTES_TITLE}'`,
+      ).trim();
+      expect(minutesRow).toBe(`${MINUTES_TITLE}|${minutesDocId}|1`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
       psql("postgres", `drop database if exists ${scratch}`);

@@ -2474,6 +2474,7 @@ export type Database = {
           invitation_expiry_days: number;
           logo_path: string | null;
           max_upload_mb: number;
+          minutes_enabled: boolean;
           overdue_update_days: number;
           time_zone: string;
           updated_at: string;
@@ -2490,6 +2491,7 @@ export type Database = {
           invitation_expiry_days?: number;
           logo_path?: string | null;
           max_upload_mb?: number;
+          minutes_enabled?: boolean;
           overdue_update_days?: number;
           time_zone?: string;
           updated_at?: string;
@@ -2505,6 +2507,7 @@ export type Database = {
           invitation_expiry_days?: number;
           logo_path?: string | null;
           max_upload_mb?: number;
+          minutes_enabled?: boolean;
           overdue_update_days?: number;
           time_zone?: string;
           updated_at?: string;
@@ -2826,6 +2829,13 @@ export type Database = {
         Returns: {
           id: string;
           status_changed: boolean;
+        }[];
+      };
+      ai_usage_this_month: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          autofill_calls: number;
+          minutes_calls: number;
         }[];
       };
       autofill_gate: {
@@ -3199,6 +3209,14 @@ export type Database = {
           value: number;
         }[];
       };
+      minutes_gate: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          calls: number;
+          enabled: boolean;
+          monthly_limit: number;
+        }[];
+      };
       my_access: { Args: Record<PropertyKey, never>; Returns: Json };
       outreach_brief: {
         Args: { p_contact_id?: string; p_department_id?: string };
@@ -3290,6 +3308,21 @@ export type Database = {
         }[];
       };
       search_finance: {
+        Args: { p_limit?: number; p_query: string };
+        Returns: {
+          id: string;
+          is_exact: boolean;
+          rank: number;
+          record_type: string;
+          ref: string;
+          status_kind: Database["public"]["Enums"]["status_kind"];
+          status_label: string;
+          subtitle: string;
+          title: string;
+          url: string;
+        }[];
+      };
+      search_minutes: {
         Args: { p_limit?: number; p_query: string };
         Returns: {
           id: string;

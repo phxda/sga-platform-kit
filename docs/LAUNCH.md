@@ -59,6 +59,12 @@ Always set `APP_ENV=production`. The developer pages (`/dev/*`, `/prototypes`) a
 
 Autofill reads screenshots and PDFs with the Anthropic API. Set `ANTHROPIC_API_KEY` to turn it on; leave it unset and it stays off. `AUTOFILL_MONTHLY_LIMIT` caps uses per month (default 1000); Leadership can change the limit in Settings. Live autofill accuracy has not been tested against real screenshots: try a few of SGA's real ones and check each filled field before relying on it.
 
+### Meeting minutes (optional)
+
+Committees can upload meeting minutes and get suggested tasks and initiatives. Minutes use the same `ANTHROPIC_API_KEY`, the same on/off switch and the same monthly limit as autofill; Settings > Autofill has a separate switch to turn off minutes alone. `MINUTES_MODEL` picks the model (default `claude-sonnet-5-5`; see the table in step 4).
+
+**Privacy:** the text of uploaded minutes is sent to the Anthropic API when processed. Tell committee chairs this before they upload anything sensitive. In the platform, only the uploader, the committee's members and Leadership can read minutes or their files. Try a few real sets of minutes and check each suggestion before relying on it.
+
 ## 7. Schedule the jobs
 
 Two jobs run on a schedule. `pg_cron` calls them through `pg_net`; each route checks `Authorization: Bearer <CRON_SECRET>` and answers 401 otherwise.

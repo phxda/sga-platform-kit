@@ -19,12 +19,15 @@ export async function searchAll(
   const text = query.trim();
   if (text.length < MIN_QUERY_LENGTH) return [];
   const supabase = await createClient();
-  const types = options.types?.filter((t) => t !== "finance_request");
+  const types = options.types?.filter(
+    (t) => t !== "finance_request" && t !== "minutes",
+  );
   const wantsFinance =
     !options.types || options.types.includes("finance_request");
+  const wantsMinutes = !options.types || options.types.includes("minutes");
   // Finance requests come from their own function, which returns nothing to a caller
   // without finance access (and is not asked at all unless the caller has it).
-  const [main, finance] = await Promise.all([
+  const [main, finance, minutes] = await Promise.all([
     options.types && types?.length === 0
       ? Promise.resolve({ data: [], error: null })
       : supabase.rpc("search", {
@@ -38,10 +41,20 @@ export async function searchAll(
           ...(options.limit ? { p_limit: options.limit } : {}),
         })
       : Promise.resolve({ data: [], error: null }),
+    // Only the minutes the caller may read: the uploader, the committee and Leadership.
+    wantsMinutes
+      ? supabase.rpc("search_minutes", {
+          p_query: text,
+          ...(options.limit ? { p_limit: options.limit } : {}),
+        })
+      : Promise.resolve({ data: [], error: null }),
   ]);
   if (main.error) throw main.error;
   if (finance.error) throw finance.error;
-  return [...(main.data ?? []), ...(finance.data ?? [])].map((row) =>
-    toSearchResult(searchRowSchema.parse(row)),
-  );
+  if (minutes.error) throw minutes.error;
+  return [
+    ...(main.data ?? []),
+    ...(finance.data ?? []),
+    ...(minutes.data ?? []),
+  ].map((row) => toSearchResult(searchRowSchema.parse(row)));
 }

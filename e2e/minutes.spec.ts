@@ -47,7 +47,7 @@ async function member(who: string, positionName: string, roster?: string) {
 async function aiOn() {
   await admin()
     .from("settings")
-    .update({ autofill_enabled: true })
+    .update({ autofill_enabled: true, minutes_enabled: true })
     .eq("id", true);
 }
 
@@ -511,4 +511,71 @@ test.describe("on a phone", () => {
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(await seriousFindings(page)).toEqual([]);
   });
+});
+
+test("minutes in search, the CSV export and My Work show only to people who can read them", async ({
+  page,
+}) => {
+  const { id } = await newCommittee();
+  const uploader = await member("srch-up", "Caucus Senator", id);
+  const roster = await member("srch-roster", "Caucus Senator", id);
+  const outsider = await member("srch-out", "Caucus Senator");
+  const tag = unique("t").slice(2);
+  const title = `E2E Zephyr minutes ${tag}`;
+  await aiOn();
+  const { data: minutes } = await admin()
+    .from("meeting_minutes")
+    .insert({
+      committee_id: id,
+      meeting_date: "2026-11-01",
+      title,
+      pasted_text: "TASK: nothing",
+      model: "e2e-minutes-model",
+      uploaded_by: uploader.memberId,
+    })
+    .select("id")
+    .single();
+  await admin()
+    .from("minutes_suggestions")
+    .insert({
+      minutes_id: minutes!.id,
+      kind: "task",
+      title: `E2E item ${tag}`,
+    });
+
+  const search = async () =>
+    (
+      (await (
+        await page.request.get(`/api/search?q=${encodeURIComponent(title)}`)
+      ).json()) as { results: { type: string; url: string }[] }
+    ).results.filter((r) => r.type === "minutes");
+  const csv = async () =>
+    (await page.request.get(`/api/export/csv/minutes`)).text();
+
+  // The uploader: found in search, in the CSV, and counted in My Work.
+  await signIn(page, uploader.email, "/my-work");
+  const mine = page.getByTestId("my-minutes");
+  await expect(mine).toContainText(title);
+  await expect(page.getByTestId("my-work-summary")).toContainText(
+    "1 minutes suggestion to review",
+  );
+  expect(await search()).toEqual([
+    { ...(await search())[0], url: `/minutes/${minutes!.id}` },
+  ]);
+  expect(await csv()).toContain(title);
+
+  // A committee member finds and exports them but is not nagged in My Work.
+  await page.context().clearCookies();
+  await signIn(page, roster.email, "/my-work");
+  await expect(page.getByTestId("my-work-summary")).toBeVisible();
+  await expect(page.getByTestId("my-minutes")).toHaveCount(0);
+  expect(await search()).toHaveLength(1);
+  expect(await csv()).toContain(title);
+
+  // Someone outside the committee gets nothing anywhere.
+  await page.context().clearCookies();
+  await signIn(page, outsider.email, "/my-work");
+  await expect(page.getByTestId("my-minutes")).toHaveCount(0);
+  expect(await search()).toEqual([]);
+  expect(await csv()).not.toContain(title);
 });

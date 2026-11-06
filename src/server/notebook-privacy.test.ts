@@ -124,6 +124,41 @@ describe("notebook privacy (application side)", () => {
     ).toHaveLength(3);
   });
 
+  // Task 12.3: meeting minutes are readable by the uploader, the committee and Leadership.
+  // Row security enforces that; this keeps the application side to a short, reviewed list.
+  it("only the minutes queries, actions, helpers and the term export name the minutes tables", () => {
+    const MINUTES_ALLOWED = new Set([
+      "server/queries/minutes.ts",
+      "server/actions/minutes.ts",
+      "server/exports/term.ts",
+      "lib/minutes.ts",
+      "lib/database.types.ts",
+    ]);
+    const offenders = sources
+      .filter(({ text }) => /meeting_minutes|minutes_suggestions/.test(text))
+      .map(({ path }) => path)
+      .filter((path) => !MINUTES_ALLOWED.has(path));
+    expect(offenders).toEqual([]);
+  });
+
+  it("search reaches minutes only through the function that checks the reader", () => {
+    const search = sources.find(
+      ({ path }) => path === "server/queries/search.ts",
+    )!.text;
+    expect(search).toMatch(/search_minutes/);
+    const migration = readFileSync(
+      resolve(
+        __dirname,
+        "../../supabase/migrations/20261108000043_minutes_settings_search.sql",
+      ),
+      "utf8",
+    );
+    expect(migration).toMatch(/where private\.can_read_minutes\(m\.id\)/);
+    expect(TERM_TABLES.map((t) => t.table)).toEqual(
+      expect.arrayContaining(["meeting_minutes", "minutes_suggestions"]),
+    );
+  });
+
   it("the exports are checked: the folder exists and the term allow-list has no notebook table", () => {
     const exportFiles = sources.filter(({ path }) =>
       path.startsWith("server/exports/"),

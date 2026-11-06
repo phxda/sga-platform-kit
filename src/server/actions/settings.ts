@@ -103,6 +103,9 @@ export async function saveAutofillSettings(
     .from("settings")
     .update({
       autofill_enabled: parsed.data.enabled,
+      ...(parsed.data.minutesEnabled === undefined
+        ? {}
+        : { minutes_enabled: parsed.data.minutesEnabled }),
       autofill_monthly_limit: parsed.data.monthlyLimit,
     })
     .eq("id", true)

@@ -27,4 +27,30 @@ describe("attentionSummary", () => {
       }),
     ).toBe("Needs you: 1 overdue update, 3 update requests.");
   });
+  it("counts minutes suggestions waiting for the uploader", () => {
+    expect(
+      attentionSummary({
+        overdueFollowUps: 0,
+        overdueUpdates: 0,
+        updateRequests: 0,
+        minutesSuggestions: 1,
+      }),
+    ).toBe("Needs you: 1 minutes suggestion to review.");
+    expect(
+      attentionSummary({
+        overdueFollowUps: 0,
+        overdueUpdates: 0,
+        updateRequests: 0,
+        minutesSuggestions: 4,
+      }),
+    ).toBe("Needs you: 4 minutes suggestions to review.");
+    expect(
+      attentionSummary({
+        overdueFollowUps: 0,
+        overdueUpdates: 0,
+        updateRequests: 0,
+        minutesSuggestions: 0,
+      }),
+    ).toBe("Nothing overdue.");
+  });
 });

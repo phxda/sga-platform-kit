@@ -76,6 +76,20 @@ It needs an Anthropic API key set on the server (`ANTHROPIC_API_KEY`).
 When it is on, members see **Fill from screenshot or PDF** on the communication form. At 400 uploads a month, Haiku costs about
 $0.20 to $0.40 (decision D11). Set a spend limit in the Anthropic Console as well.
 
+### Meeting minutes
+
+Committees can upload meeting minutes (a PDF, a Word file or pasted text) and get suggested tasks and initiatives to accept or reject.
+Minutes use the same API key, the same on/off switch and the same monthly limit as autofill, so every minutes upload counts toward the limit.
+
+- Untick **Meeting minutes processing is on** to stop minutes uploads while autofill stays on. Unticking **Autofill** stops both.
+- The line "Meeting minutes: N of this month's uploads" shows how many of the month's uploads were minutes.
+- `MINUTES_MODEL` (server environment) chooses the model that reads minutes. It defaults to Claude Sonnet 5.5; leave it unset unless told otherwise.
+  Each set of minutes records the model that read it.
+- **Privacy.** Minutes are sent to the Anthropic API when processed; the upload screen says so. Only the uploader, members affiliated with the committee and
+  Leadership can read a set of minutes or its file. Minutes are found in search and in the end-of-term export only by people who can read them
+  (the export is Leadership-only and includes minutes and their files).
+- Uploaders see suggestions still waiting for a decision under **Minutes to review** in My Work.
+
 ## Lists and custom fields
 
 - **Lists** (Settings > Lists) holds the statuses, outcomes, categories, channels and communication statuses.
@@ -89,7 +103,7 @@ $0.20 to $0.40 (decision D11). Set a spend limit in the Anthropic Console as wel
 2. Under **Positions**, archive positions that no longer exist. Add any new ones.
 3. Under **Members**, choose **Deactivate** for people who have left. Do not delete anyone.
 4. Under **Invite someone**, invite the new senators and officers with their positions, committees and class years.
-5. Check **Reminders** and **Autofill** still match what SGA wants.
+5. Check **Reminders** and **Autofill** (including the meeting minutes switch) still match what SGA wants.
 
 Records from the old term stay in the platform, so do not clear them.
 

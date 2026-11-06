@@ -49,6 +49,8 @@ export type FinanceSettingsInput = z.infer<typeof financeSettingsSchema>;
 /** Settings > Autofill (D11). A blank limit means "use the default from the environment". */
 export const autofillSchema = z.object({
   enabled: z.boolean(),
+  /** Minutes processing on or off while autofill stays on; left out means unchanged. */
+  minutesEnabled: z.boolean().optional(),
   monthlyLimit: z
     .union([z.literal(""), z.null(), z.coerce.number()])
     .transform((v) => (v === "" || v === null ? null : v))

@@ -76,6 +76,11 @@ export const TERM_TABLES: readonly Spec[] = [
   { table: "documents", omit: SEARCH, order: ID },
   { table: "record_links", order: ID },
   { table: "tasks", order: ID },
+  // Minutes (task 12.3): readable by the uploader, the committee and Leadership, so the
+  // Leadership-only export holds them all. After documents (their files) and tasks and
+  // initiatives (the records suggestions created).
+  { table: "meeting_minutes", order: ID },
+  { table: "minutes_suggestions", order: ID },
 ];
 
 /** Tables whose rows carry `custom_fields`, and the prefix of their readable ids. */
@@ -223,6 +228,7 @@ export async function* termExportChunks(
       "Members are exported without their sign-in account link.",
       "Settings are a subset: time zone and reminder, escalation, due-soon, finance stall, invitation and upload limits.",
       "Record IDs (INI-, COM-, DEC-, CON-, DEP-, TSK-, FIN-) are the ref columns.",
+      "Meeting minutes and the suggestions made from them are included, and their files are in documents/.",
     ],
   };
 

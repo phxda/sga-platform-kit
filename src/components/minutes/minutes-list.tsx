@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelHeading } from "@/components/ui/panel";
@@ -35,6 +36,13 @@ export function MinutesList({
         aside={
           <span className="flex items-center gap-3">
             <span className="tabular-nums">{rows.length}</span>
+            {rows.length > 0 && (
+              <ExportLink
+                href={csvHref("minutes", `committee=${committeeId}`)}
+                size="sm"
+                data-testid="export-minutes-csv"
+              />
+            )}
             {upload}
           </span>
         }

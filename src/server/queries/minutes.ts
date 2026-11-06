@@ -8,7 +8,7 @@ import type {
 import { createClient } from "@/lib/supabase/server";
 import { autofillOffered } from "@/server/autofill/run";
 import { fakeExtractionEnabled } from "@/server/minutes/fake";
-import { getAutofillGate, hasAutofillKey } from "@/server/queries/autofill";
+import { getMinutesGate, hasAutofillKey } from "@/server/queries/autofill";
 import { getMaxUploadMb } from "@/server/queries/documents";
 import { listCommittees } from "@/server/queries/people";
 
@@ -82,6 +82,96 @@ export async function listCommitteeMinutes(
       records,
     };
   });
+}
+
+export type MinutesExportRow = MinutesListRow & { committeeName: string };
+
+/** Most minutes one export holds. */
+const EXPORT_ROWS = 2000;
+
+/**
+ * Every set of minutes the caller may read (row security decides), newest meeting first,
+ * optionally for one committee. Nothing for someone who reads none.
+ */
+export async function listMinutesForExport(
+  committeeId?: string,
+): Promise<MinutesExportRow[]> {
+  const supabase = await createClient();
+  let query = supabase
+    .from("meeting_minutes")
+    .select(
+      "id, title, meeting_date, status, created_at, committees(name), uploader:members!meeting_minutes_uploaded_by_fkey(display_name), minutes_suggestions(id, status, sort_order, tasks(ref, title), initiatives(ref, title))",
+    )
+    .order("meeting_date", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(EXPORT_ROWS);
+  if (committeeId) query = query.eq("committee_id", committeeId);
+  const { data, error } = await query;
+  if (error) throw new Error(`meeting_minutes: ${error.message}`);
+  return (data ?? []).map((row) => {
+    const suggestions = [...row.minutes_suggestions].sort(
+      (a, b) => a.sort_order - b.sort_order,
+    );
+    const records: MinutesListRow["records"] = [];
+    for (const s of suggestions) {
+      const made =
+        recordOf("task", s.tasks) ?? recordOf("initiative", s.initiatives);
+      if (made) records.push({ ...made, suggestionId: s.id });
+    }
+    const count = (status: string) =>
+      suggestions.filter((s) => s.status === status).length;
+    return {
+      id: row.id,
+      title: row.title,
+      meetingDate: row.meeting_date,
+      status: row.status,
+      uploadedByName: row.uploader?.display_name ?? null,
+      createdAt: row.created_at,
+      pending: count("pending"),
+      accepted: count("accepted"),
+      rejected: count("rejected"),
+      records,
+      committeeName: row.committees?.name ?? "",
+    };
+  });
+}
+
+export type MyPendingMinutes = {
+  id: string;
+  title: string;
+  meetingDate: string;
+  committeeName: string;
+  pending: number;
+};
+
+/**
+ * Minutes this member uploaded that still have suggestions waiting for a decision (My
+ * Work). Only the uploader's own: other readers of the minutes are not nagged.
+ */
+export async function listMyPendingMinutes(
+  memberId: string,
+): Promise<MyPendingMinutes[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("meeting_minutes")
+    .select(
+      "id, title, meeting_date, committees(name), minutes_suggestions(status)",
+    )
+    .eq("uploaded_by", memberId)
+    .eq("status", "needs_review")
+    .order("meeting_date", { ascending: false })
+    .limit(50);
+  if (error) throw new Error(`meeting_minutes: ${error.message}`);
+  return (data ?? [])
+    .map((m) => ({
+      id: m.id,
+      title: m.title,
+      meetingDate: m.meeting_date,
+      committeeName: m.committees?.name ?? "",
+      pending: m.minutes_suggestions.filter((s) => s.status === "pending")
+        .length,
+    }))
+    .filter((m) => m.pending > 0);
 }
 
 /** One set of minutes with its suggestions, or null when it doesn't exist or isn't readable. */
@@ -208,7 +298,7 @@ export async function getMinutesUploadData(): Promise<MinutesUploadData> {
   const [committees, maxUploadMb, gate] = await Promise.all([
     listCommittees(),
     getMaxUploadMb(),
-    getAutofillGate(),
+    getMinutesGate(),
   ]);
   return {
     committees: committees.map((c) => ({ id: c.id, name: c.name })),

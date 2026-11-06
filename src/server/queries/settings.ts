@@ -10,7 +10,7 @@ export const getSettings = cache(async () => {
   const { data, error } = await supabase
     .from("settings")
     .select(
-      "overdue_update_days, escalation_delay_days, finance_stall_days, logo_path, autofill_enabled, autofill_monthly_limit",
+      "overdue_update_days, escalation_delay_days, finance_stall_days, logo_path, autofill_enabled, autofill_monthly_limit, minutes_enabled",
     )
     .eq("id", true)
     .single();
@@ -84,6 +84,17 @@ export async function getAutofillUsage() {
   return {
     calls: Number(row?.calls ?? 0),
     succeeded: Number(row?.succeeded ?? 0),
+  };
+}
+
+/** This month's calls split by feature (Leadership only; zeros otherwise). */
+export async function getAiUsageSplit() {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("ai_usage_this_month");
+  const row = data?.[0];
+  return {
+    autofill: Number(row?.autofill_calls ?? 0),
+    minutes: Number(row?.minutes_calls ?? 0),
   };
 }
 

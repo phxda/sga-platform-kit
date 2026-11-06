@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { DeadlineList } from "@/components/dashboard/dashboard-lists";
+import { MyPendingMinutes } from "@/components/minutes/my-pending-minutes";
 import { MyFinanceRequests } from "@/components/finance/finance-attention";
 import { PendingUpdateRequests } from "@/components/initiatives/pending-update-requests";
 import {
@@ -46,6 +47,7 @@ import {
   listReportInitiatives,
   mineFilters,
 } from "@/server/queries/my-work";
+import { listMyPendingMinutes } from "@/server/queries/minutes";
 import { listMyFinanceAttention } from "@/server/queries/finance";
 import { listMyNotebook, listSharedByOthers } from "@/server/queries/notebook";
 import { listTasks } from "@/server/queries/tasks";
@@ -163,6 +165,7 @@ async function Content({
     sharedByOthers,
     members,
     financeRows,
+    pendingMinutes,
   ] = await Promise.all([
     listTasks({ ownerId: me }),
     listInitiativeRows(
@@ -186,6 +189,8 @@ async function Content({
     getMemberDirectory(),
     // Empty (and not even queried) for a member without finance access.
     listMyFinanceAttention(me),
+    // Suggestions from minutes this member uploaded and has not decided yet.
+    listMyPendingMinutes(me),
   ]);
 
   const statusById = new Map(options.statuses.map((s) => [s.id, s]));
@@ -232,6 +237,7 @@ async function Content({
           overdueUpdates: assigned.filter((i) => i.updateOverdue).length,
           updateRequests: requests.length,
           financeRequests: hasFinance ? financeRows.length : undefined,
+          minutesSuggestions: pendingMinutes.reduce((n, m) => n + m.pending, 0),
         })}
       </p>
 
@@ -285,6 +291,7 @@ async function Content({
               ) : null
             }
           />
+          <MyPendingMinutes rows={pendingMinutes} />
           {hasFinance && <MyFinanceRequests rows={financeRows} />}
           <DeadlineList rows={deadlines} />
           <RecentCommunications

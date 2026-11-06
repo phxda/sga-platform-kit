@@ -471,3 +471,43 @@ test("autofill: the switch, the limit and this month's usage", async ({
     await db.from("autofill_calls").delete().like("model", "e2e-%");
   }
 });
+
+test("autofill: a separate switch and usage line for meeting minutes", async ({
+  page,
+}) => {
+  const db = admin();
+  const { data: original } = await db
+    .from("settings")
+    .select("autofill_enabled, minutes_enabled")
+    .single();
+  try {
+    await db
+      .from("settings")
+      .update({ autofill_enabled: true, minutes_enabled: true })
+      .eq("id", true);
+    await db.from("autofill_calls").insert([
+      { model: "e2e-model", succeeded: true, feature: "minutes" },
+      { model: "e2e-model", succeeded: true, feature: "autofill" },
+    ]);
+    await leader(page, "/settings/autofill");
+    await expect(page.getByTestId("minutes-usage")).toContainText(
+      "Meeting minutes",
+    );
+    const minutes = page.getByRole("checkbox", {
+      name: /Meeting minutes processing/,
+    });
+    await expect(minutes).toBeChecked();
+    await minutes.uncheck();
+    await page.getByRole("button", { name: "Save autofill settings" }).click();
+    await expect(page.getByTestId("notice")).toContainText("saved");
+    const { data: row } = await db
+      .from("settings")
+      .select("autofill_enabled, minutes_enabled")
+      .single();
+    // Minutes are off while autofill stays on.
+    expect(row).toEqual({ autofill_enabled: true, minutes_enabled: false });
+  } finally {
+    await db.from("settings").update(original!).eq("id", true);
+    await db.from("autofill_calls").delete().like("model", "e2e-%");
+  }
+});

@@ -63,6 +63,7 @@ const TYPE_ICONS: Record<SearchType, IconComponent> = {
   committee: CommitteeIcon,
   document: FileTextIcon,
   finance_request: CardStackIcon,
+  minutes: FileTextIcon,
 };
 
 /** Wait this long after the last keystroke before asking the database. */

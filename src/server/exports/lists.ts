@@ -29,6 +29,7 @@ import { getCommitteeIndex } from "@/server/queries/committees";
 import { listMembers } from "@/server/queries/members";
 import { parseFinanceListParams } from "@/lib/schemas/finance";
 import { listFinanceRequests } from "@/server/queries/finance";
+import { listMinutesForExport } from "@/server/queries/minutes";
 import { listMetricTasks, listTasks } from "@/server/queries/tasks";
 import type { TaskListMetric } from "@/lib/metric-links";
 import type { CustomFieldDef } from "@/lib/custom-fields/types";
@@ -49,6 +50,7 @@ export const LIST_KINDS = [
   "members",
   "committees",
   "finance",
+  "minutes",
 ] as const;
 export type ListKind = (typeof LIST_KINDS)[number];
 
@@ -97,6 +99,8 @@ export async function listCsv(
       return committeesCsv();
     case "finance":
       return finance(params);
+    case "minutes":
+      return minutesCsv(params);
   }
 }
 
@@ -440,6 +444,45 @@ async function finance(params: ParamsLike): Promise<CsvTable> {
       r.isArchived,
       day(r.createdAt),
       day(r.closedAt),
+    ]),
+  };
+}
+
+/**
+ * Meeting minutes the caller may read, optionally for one committee (`committee=<id>`).
+ * Only the list (title, date, counts and the records made), not the minutes' text.
+ */
+async function minutesCsv(params: ParamsLike): Promise<CsvTable> {
+  const raw =
+    params instanceof URLSearchParams
+      ? params.get("committee")
+      : params.committee;
+  const committee =
+    typeof raw === "string" && /^[0-9a-f-]{36}$/i.test(raw) ? raw : undefined;
+  const rows = await listMinutesForExport(committee);
+  return {
+    fileName: "meeting-minutes.csv",
+    headers: [
+      "Committee",
+      "Meeting date",
+      "Title",
+      "Review",
+      "Uploaded by",
+      "Pending",
+      "Accepted",
+      "Rejected",
+      "Records made",
+    ],
+    rows: rows.map((r) => [
+      r.committeeName,
+      r.meetingDate,
+      r.title,
+      r.status === "reviewed" ? "Reviewed" : "Needs review",
+      r.uploadedByName,
+      r.pending,
+      r.accepted,
+      r.rejected,
+      join(r.records.map((x) => x.ref)),
     ]),
   };
 }
