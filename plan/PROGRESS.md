@@ -56,8 +56,8 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 10.3 | Design QA and usability pass | build-opus-high | done | b01c30e | Approval gate. Six tasks timed 2-7s (e2e/usability-timing.spec.ts). Open SGA decision: timeline newest-first vs SPEC "chronological" (asked in usability script) |
 | 11.1 | Finance schema, access and audit trail | build-opus-high | done | 9d50d48 | Access = Finance-committee position (any tier, found by slug finance) or Leadership; Treasurer position alone does not grant it. Viewer-tier Finance position cannot attach files or link records (log_records). Closing action with no outcome note uses its note. Main local DB lacks finance statuses (in seed.sql only): load them with a targeted insert in 11.3/11.5, no reseed. 11.4 must add finance statuses to config_list_usage, reassign_config_entry, reorder_config_list, set_config_list_default. Add FIN- to CLAUDE.md record IDs |
 | 11.2 | Finance server actions and queries | build-sonnet-medium | done | 7e4dd37 | Queries only unit-tested with mocks, not run against real DB: 11.3 must exercise them end to end. 11.3 should use listFinanceStatuses for pickers and may need finance_request wording in src/lib/changelog.ts. Documents attach target accepts finance_request without adding it to shared RECORD_TYPES |
-| 11.3 | Finance tab: list and request page | build-sonnet-medium | todo | |  |
-| 11.4 | Finance in the rest of the platform | build-sonnet-medium | todo | |  |
+| 11.3 | Finance tab: list and request page | build-sonnet-medium | done | a486517 | Fix commit a486517 (people spec scoped to Committee list). G F now goes to Finance (Calendar loses that shortcut; ask SGA if another letter is wanted). Full accessibility.spec "any page" tests timed out under load: add /finance to its page list in 11.6. Found and fixed a double dollars-to-cents bug from 11.2 |
+| 11.4 | Finance in the rest of the platform | build-sonnet-medium | in-progress | |  |
 | 11.5 | Finance demo data | build-haiku-medium | todo | | Load demo data only in a scratch DB; never reset the main one |
 | 11.6 | Finance tests: permissions, accessibility, keyboard | build-sonnet-medium | todo | |  |
 | 11.R | Phase 11 review | phase-reviewer | todo | |  |
@@ -190,3 +190,6 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-05 · 11.1 · done, verify (518 + 2277 pgTAP) + permissions spec (82) pass (9d50d48)
 2026-11-05 · 11.2 · dispatched
 2026-11-05 · 11.2 · done, verify (578) pass (7e4dd37)
+2026-11-05 · 11.3 · dispatched
+2026-11-05 · 11.3 · done (a486517)
+2026-11-05 · 11.4 · dispatched
