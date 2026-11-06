@@ -816,9 +816,45 @@ Review minutes for permission leaks, prompt-injection handling, data retention, 
 
 ---
 
+# Phase 15: SGA decisions after review
+
+## 15.1 Leadership can remove minutes
+- agent: build-sonnet-high
+- depends: 14.1
+- gate: none
+
+SGA decision (2026-11-06): Leadership may remove a wrongly uploaded minutes file.
+
+**Build**
+- A new migration (never edit a committed one) and a Server Action, Zod-validated, letting only Leadership remove a minutes record: its `meeting_minutes` row, pending and decided suggestions, and the stored file/document. Tasks or initiatives already created from accepted suggestions stay; their source line is kept as text.
+- Confirmation dialog stating what is removed; the removal is written to the audit/history trail if the platform has one. Removed minutes no longer appear in search, term exports, committee Minutes tab or My Work counts.
+- Update `ARCHITECTURE.md` access matrix, `docs/ADMIN-HANDBOOK.md` and the Senator guide label list, and the `notebook-privacy` allow-list if needed.
+
+**Done when**
+- pgTAP: Leadership can remove, every other role cannot, nothing orphaned remains.
+- Playwright: Leadership removes minutes; a non-Leadership member sees no remove control; matrix row updated.
+- `pnpm verify` passes.
+
+---
+
+## 15.2 Timeline in chronological order
+- agent: build-sonnet-medium
+- depends: 15.1
+- gate: none
+
+SGA decision (2026-11-06): timelines are chronological (oldest first), as in SPEC.md.
+
+**Build**
+- Change the initiative and communications timelines to oldest first everywhere they appear (pages, PDFs, exports, emails), keeping any "jump to latest" affordance the UI needs. Update tests, `docs/` mentions and the usability script.
+
+**Done when**
+- Tests assert oldest-first order; `pnpm verify` and `pnpm test:e2e` for affected specs pass.
+
+---
+
 ## 10.6 Launch preparation
 - agent: build-sonnet-low
-- depends: 14.1
+- depends: 15.2
 - gate: approval
 
 **Build**
