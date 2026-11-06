@@ -61,7 +61,7 @@ Autofill reads screenshots and PDFs with the Anthropic API. Set `ANTHROPIC_API_K
 
 ### Meeting minutes (optional)
 
-Committees can upload meeting minutes and get suggested tasks and initiatives. Minutes use the same `ANTHROPIC_API_KEY`, the same on/off switch and the same monthly limit as autofill; Settings > Autofill has a separate switch to turn off minutes alone. `MINUTES_MODEL` picks the model (default `claude-sonnet-5-5`; see the table in step 4).
+Committees can upload meeting minutes and get suggested tasks and initiatives. Minutes use the same `ANTHROPIC_API_KEY`, the same on/off switch and the same monthly limit as autofill; Settings > Autofill has a separate switch, **Meeting minutes processing is on**, to turn off minutes alone. `MINUTES_MODEL` picks the model (default `claude-sonnet-5-5`; see the table in step 4).
 
 **Privacy:** the text of uploaded minutes is sent to the Anthropic API when processed. Tell committee chairs this before they upload anything sensitive. In the platform, only the uploader, the committee's members and Leadership can read minutes or their files. Try a few real sets of minutes and check each suggestion before relying on it.
 
@@ -115,7 +115,7 @@ Check after the first run: `select * from cron.job_run_details order by start_ti
 ## 8. Daily backups and a restore test
 
 1. Turn on daily backups: Supabase > Database > Backups. Daily backups come with paid plans (Pro); on the free plan there are none, so use the second option too.
-2. Also keep an independent copy: each week (and before each term change) a Leadership member downloads **Settings > Download end-of-term export** and stores the ZIP in SGA's shared drive. See `docs/exports.md`.
+2. Also keep an independent copy: each week (and before each term change) a Leadership member downloads **Settings > Overview**, **Download end-of-term export** and stores the ZIP in SGA's shared drive. See `docs/exports.md`.
 3. **Restore test (do it once before launch, and again each term):**
    - Restore the latest Supabase backup into a new scratch project (or use point-in-time restore), sign in there, and confirm a known initiative and its documents open.
    - Separately, load a term export into a blank local database: `node scripts/import-term-export.mjs export.zip --db <blank database>` (see `docs/exports.md`). Members return as "invited"; documents' files stay in the ZIP for a person to upload again.
@@ -128,7 +128,7 @@ Invitations need a Leadership member to send them, so the first one is created o
 1. Paste the whole file into one SQL editor tab and run it (it defines a temporary function; nothing changes yet).
 2. In the same tab, run `select pg_temp.bootstrap_first_leader('president@jhu.edu', 'Full Name');`
 3. It returns a path like `/invite/AbC...`. Open `APP_URL` plus that path while signed out and accept. The link works once. It refuses to run if a Leadership member already exists.
-4. The President signs in, confirms their name, then uses **Members > Invite** to invite the other four Leadership positions first (Vice President, Secretary and the rest, see `docs/ADMIN-HANDBOOK.md`), then senators and officers with their positions, committees and class years.
+4. The President signs in, confirms their name, then uses **Settings > Members**, **Invite someone**, to invite the other four Leadership positions first (Vice President, Secretary and the rest, see `docs/ADMIN-HANDBOOK.md`), then senators and officers with their positions, committees and class years.
 
 ## 10. Smoke test after deploy
 
@@ -141,4 +141,5 @@ Invitations need a Leadership member to send them, so the first one is created o
 
 - **Page render time at scale was not measured.** `docs/performance.md` measured the database and API at 5x demo data, not the Next.js page render. After launch, recheck the dashboard, lists and search on the production build with real data.
 - **Live autofill accuracy is untested** (step 6).
+- **Live minutes accuracy is untested** (step 6). Check every suggestion against the minutes before accepting it.
 - Verified in the build: `pnpm build` passes; with `APP_ENV=production` or `preview`, `/dev/sign-in`, `/dev/components` and `/prototypes` redirect signed-out visitors to `/sign-in`, and the handlers themselves answer 404 unless `APP_ENV` is `local` (unit tests in `src/app/dev`). `/api/jobs/reminders` answers 401 without the bearer secret.

@@ -3,7 +3,7 @@
 Administrators are the five Leadership positions: President, Vice President, Secretary, President of the
 Senate (POTS) and Vice President of the Senate (VPOTS). Everything here is under **Settings and Administration**
 (the **Settings** tab). Its sections are: **Overview**, **Members**, **Positions**, **Lists**, **Custom fields**,
-**Reminders**, **Branding** and **Autofill**. Open a section from the Settings page or the section links at the top.
+**Reminders**, **Finance**, **Branding** and **Autofill**. Open a section from the Settings page or the section links at the top.
 
 Dates are shown in American format (for example, Nov 6, 2026).
 
@@ -54,6 +54,15 @@ The owner gets one reminder when an item becomes overdue. If it is still overdue
 recipients are notified and the item appears in **Needs attention** on the Home Dashboard. A task or follow-up is
 overdue the day after its due date. The daily job is described in `docs/scheduled-jobs.md`.
 
+## Finance (Settings > Finance)
+
+Finance requests are visible only to Leadership and to members of the Finance committee. This page sets when a request counts as stalled.
+
+- **Stalled after (days)**: how long a request can stay in one status before it counts as stalled. The Home Dashboard's Finance block and My Work show the count.
+- Choose **Save finance settings**.
+- The statuses a request moves through are managed on the same page with the list controls (**Archive**, **Restore**). A status that requests use can be archived,
+  or its requests moved to another status before it is deleted.
+
 ## Branding (Settings > Branding)
 
 Until SGA uploads a logo, the platform shows a placeholder that reads "SGA LOGO".
@@ -81,9 +90,9 @@ $0.20 to $0.40 (decision D11). Set a spend limit in the Anthropic Console as wel
 Committees can upload meeting minutes (a PDF, a Word file or pasted text) and get suggested tasks and initiatives to accept or reject.
 Minutes use the same API key, the same on/off switch and the same monthly limit as autofill, so every minutes upload counts toward the limit.
 
-- Untick **Meeting minutes processing is on** to stop minutes uploads while autofill stays on. Unticking **Autofill** stops both.
+- Untick **Meeting minutes processing is on** to stop minutes uploads while autofill stays on. Unticking **Autofill from screenshots and PDFs is on** stops both.
 - The line "Meeting minutes: N of this month's uploads" shows how many of the month's uploads were minutes.
-- `MINUTES_MODEL` (server environment) chooses the model that reads minutes. It defaults to Claude Sonnet 5.5; leave it unset unless told otherwise.
+- `MINUTES_MODEL` (server environment) chooses the model that reads minutes. It defaults to `claude-sonnet-5-5`; leave it unset unless told otherwise.
   Each set of minutes records the model that read it.
 - **Privacy.** Minutes are sent to the Anthropic API when processed; the upload screen says so. Only the uploader, members affiliated with the committee and
   Leadership can read a set of minutes or its file. Minutes are found in search and in the end-of-term export only by people who can read them
@@ -103,14 +112,15 @@ Minutes use the same API key, the same on/off switch and the same monthly limit 
 2. Under **Positions**, archive positions that no longer exist. Add any new ones.
 3. Under **Members**, choose **Deactivate** for people who have left. Do not delete anyone.
 4. Under **Invite someone**, invite the new senators and officers with their positions, committees and class years.
-5. Check **Reminders** and **Autofill** (including the meeting minutes switch) still match what SGA wants.
+5. Check **Reminders**, **Finance** and **Autofill** (including the meeting minutes switch) still match what SGA wants.
 
 Records from the old term stay in the platform, so do not clear them.
 
 ## End-of-term export (Settings > Overview)
 
 Under **End-of-term export** on the Settings page, choose **Download end-of-term export**. Only Leadership can see it.
-The ZIP holds one CSV per table, a readable custom-field file, every attached document, and a `manifest.json`.
-Members are exported without their sign-in links. Keep the file somewhere safe; it contains personal contact details.
+The ZIP holds one CSV per table (this includes finance requests, their actions and the finance settings, and meeting minutes with their suggestions),
+a readable custom-field file, every attached document (including minutes files), and a `manifest.json`.
+Members are exported without their sign-in links. Keep the file somewhere safe; it contains personal contact details and committee minutes.
 
 To restore the export into a blank database, see `docs/exports.md`.

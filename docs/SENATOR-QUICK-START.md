@@ -1,7 +1,7 @@
 # SGA Platform: Senator quick start
 
-The platform is where SGA keeps its initiatives, communications, contacts, decisions and follow-ups.
-You need an invitation from SGA Leadership to sign in.
+The platform is where SGA keeps its initiatives, communications, contacts, decisions, follow-ups,
+finance requests and committee meeting minutes. You need an invitation from SGA Leadership to sign in.
 
 ## Sign in
 
@@ -14,13 +14,16 @@ An address without an accepted invitation cannot sign in. If the invitation expi
 ## Find your way around
 
 The tabs run across the top of the app: **Home Dashboard**, **Initiatives**, **Communications**,
-**Committees**, **Contacts and Departments**, **Calendar and Follow-Ups**. **Reports and Analytics** and
-**Settings and Administration** appear only for people who have access to them.
+**Committees**, **Contacts and Departments**, **Reports and Analytics**, **Calendar and Follow-Ups**,
+**Finance** and **Settings and Administration**. **Reports and Analytics**, **Finance** and
+**Settings and Administration** appear only for people who have access to them. Finance is open to
+Leadership and to members of the Finance committee.
 
-**My Work** shows your own initiatives, follow-ups and next actions, and your Senator report.
+**My Work** shows your own initiatives, follow-ups and next actions, your Senator report, your Notebook,
+and any minutes and finance requests waiting for you.
 
 Press **New** (top bar) to create or log something. Its options include **New initiative**,
-**Log communication**, **Add contact** and **Post update**.
+**Log communication**, **Add contact** and **Post update**. You see only the options your positions allow.
 
 ## What you do most
 
@@ -29,7 +32,16 @@ Press **New** (top bar) to create or log something. Its options include **New in
 - **Log a communication.** Open the initiative and choose **Log communication**, or use **New** and **Log communication**.
   If SGA has turned on autofill, **Fill from screenshot or PDF** can fill the form from a screenshot or PDF; check every field before you save.
 - **Track follow-ups.** Tasks and follow-ups are due dates on **Calendar and Follow-Ups**. Add one with **New task**. An item is overdue the day after it is due.
-- **Stop an initiative you started.** Choose **Abandon** and write a short reason. The initiative is marked Abandoned / Discontinued and stays on record. Nothing is deleted.
+- **Upload meeting minutes.** Open the committee's **Minutes** tab and choose **Upload minutes** (or use **New** and **Upload minutes**).
+  Choose the committee, the meeting date and a title. Give the minutes as a file (**Upload a file**: PDF, Word (.docx) or plain text) or as text (**Paste text**),
+  then choose **Find action items**. The review screen lists the suggested tasks and initiatives. Choose **Accept selected** for the ones you want,
+  or **Reject** for the rest. Nothing is created until you accept it.
+  Suggestions still waiting for a decision appear under **Minutes to review** in My Work.
+  The minutes are sent to the Anthropic API when you choose **Find action items**, and the upload screen says so. Leave out anything that should not leave SGA.
+- **Handle a finance request.** Open **Finance** and choose **New request**. Fill in the title, description, requested amount, due date and SGA contact, then choose **Create request**.
+  On a request, choose **Add action** to log a step (an invoice received, an approval, a payment sent). Choose **Change status** to move it to a new status.
+  A request that stays in one status too long is counted as stalled.
+- **Stop an initiative you started.** Choose **Abandon**, write a short reason, then choose **Abandon initiative**. The initiative is marked Abandoned / Discontinued and stays on record. Nothing is deleted.
 
 ## Your calendar
 
