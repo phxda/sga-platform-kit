@@ -30,7 +30,10 @@ test("every demo member and committee is reachable by link; chairs and vice chai
   let chairs = 0;
   let viceChairs = 0;
   for (const c of committees!) {
-    await page.getByRole("link", { name: c.name, exact: true }).click();
+    await page
+      .getByRole("list", { name: "Committee list" })
+      .getByRole("link", { name: c.name, exact: true })
+      .click();
     await expect(
       page.getByRole("heading", { level: 1, name: c.name }),
     ).toBeVisible();
