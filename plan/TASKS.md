@@ -852,9 +852,24 @@ SGA decision (2026-11-06): timelines are chronological (oldest first), as in SPE
 
 ---
 
+## 15.3 Fix phone overflow on the committee Minutes tab
+- agent: build-sonnet-medium
+- depends: 15.2
+- gate: none
+
+The redesign merge left `e2e/minutes.spec.ts` "on a phone › the upload and review screens fit and pass axe" failing with a 6px horizontal overflow on the committee Minutes tab (fails without the 15.1 changes too).
+
+**Build**
+- Find the element that overflows at phone width and fix it with design tokens; no new hex colors.
+
+**Done when**
+- That spec passes alone with `--workers=1`; `pnpm verify` passes.
+
+---
+
 ## 10.6 Launch preparation
 - agent: build-sonnet-low
-- depends: 15.2
+- depends: 15.3
 - gate: approval
 
 **Build**
