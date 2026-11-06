@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { RemoveMinutes } from "@/components/minutes/remove-minutes";
 import { ReviewMinutes } from "@/components/minutes/review-minutes";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -41,7 +42,22 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           { label: minutes.title },
         ]}
       />
-      <h1 className="font-display text-title font-semibold">{minutes.title}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="font-display text-title font-semibold">
+          {minutes.title}
+        </h1>
+        {can(access, "edit_any_record") && (
+          <RemoveMinutes
+            minutesId={minutes.id}
+            title={minutes.title}
+            hasFile={minutes.source.kind === "file"}
+            suggestionCount={minutes.suggestions.length}
+            acceptedCount={
+              minutes.suggestions.filter((s) => s.status === "accepted").length
+            }
+          />
+        )}
+      </div>
       <dl className="mt-3 grid max-w-2xl gap-x-6 gap-y-1 text-table sm:grid-cols-[max-content_1fr]">
         <dt className="text-ink-muted">Committee</dt>
         <dd>

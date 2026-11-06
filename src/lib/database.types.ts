@@ -3271,6 +3271,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      remove_minutes: {
+        Args: { p_minutes_id: string };
+        Returns: {
+          storage_path: string;
+        }[];
+      };
       reorder_config_list: {
         Args: { p_ids: string[]; p_list: string };
         Returns: number;

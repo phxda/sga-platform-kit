@@ -37,6 +37,7 @@ Press **New** (top bar) to create or log something. Its options include **New in
   then choose **Find action items**. The review screen lists the suggested tasks and initiatives. Choose **Accept selected** for the ones you want,
   or **Reject** for the rest. Nothing is created until you accept it.
   Suggestions still waiting for a decision appear under **Minutes to review** in My Work.
+  If you uploaded the wrong file, ask SGA Leadership: only they can use **Remove minutes**. Tasks and initiatives you already accepted stay.
   The minutes are sent to the Anthropic API when you choose **Find action items**, and the upload screen says so. Leave out anything that should not leave SGA.
 - **Handle a finance request.** Open **Finance** and choose **New request**. Fill in the title, description, requested amount, due date and SGA contact, then choose **Create request**.
   On a request, choose **Add action** to log a step (an invoice received, an approval, a payment sent). Choose **Change status** to move it to a new status.

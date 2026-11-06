@@ -1035,6 +1035,11 @@ const CHECKS: Record<MatrixRowId, (ctx: Ctx) => Promise<void>> = {
       await expect(page.getByText(m.shared.title)).toBeVisible();
       await expect(page.getByText(m.own.senator!.title)).toBeVisible();
       expect(await newMenuHas(page, "Upload minutes")).toBe(true);
+      // Removing minutes is Leadership's alone (task 15.1).
+      await page.goto(`/minutes/${m.shared.id}`);
+      await expect(
+        page.getByRole("button", { name: "Remove minutes" }),
+      ).toBeVisible();
       return;
     }
 
@@ -1060,6 +1065,9 @@ const CHECKS: Record<MatrixRowId, (ctx: Ctx) => Promise<void>> = {
       await expect(
         page.getByRole("heading", { level: 1, name: own.title }),
       ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Remove minutes" }),
+      ).toHaveCount(0);
     }
 
     // Affiliated with the committee: reads the owner's minutes and the tab; Viewer cannot
@@ -1079,6 +1087,9 @@ const CHECKS: Record<MatrixRowId, (ctx: Ctx) => Promise<void>> = {
     await expect(
       page.getByRole("button", { name: /^Accept .*pending item$/ }),
     ).toHaveCount(uploads ? 1 : 0);
+    await expect(
+      page.getByRole("button", { name: "Remove minutes" }),
+    ).toHaveCount(0);
     await page.goto("/minutes/new");
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await expect(uploadHeading(page)).toHaveCount(uploads ? 0 : 1);

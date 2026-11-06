@@ -6,6 +6,7 @@ import {
   createActiveMember,
   demoEmail,
   ensureCommittee,
+  ensurePosition,
   unique,
 } from "./helpers/supabase";
 
@@ -578,4 +579,156 @@ test("minutes in search, the CSV export and My Work show only to people who can 
   await expect(page.getByTestId("my-minutes")).toHaveCount(0);
   expect(await search()).toEqual([]);
   expect(await csv()).not.toContain(title);
+});
+
+test("Leadership removes minutes with their file and suggestions; nobody else is offered the control", async ({
+  page,
+}) => {
+  const { id, name: COMMITTEE } = await newCommittee();
+  const uploader = await member("rm-up", "Caucus Senator", id);
+  const chair = await member("rm-roster", "Caucus Senator", id);
+  await ensurePosition("E2E Minutes Leadership", "leadership", {
+    group: "executive",
+  });
+  const leader = await member("rm-lead", "E2E Minutes Leadership");
+  const tag = unique("t").slice(2);
+  const kept = `E2E Keep the room booking ${tag}`;
+  const dropped = `E2E Drop this one ${tag}`;
+  const title = `E2E Wrong minutes ${tag}`;
+  await aiOn();
+
+  // The uploader uploads a text file and accepts one of two items.
+  await signIn(page, uploader.email, `/minutes/new?committee=${id}`);
+  await page.getByLabel(/Meeting date/).fill("11/04/2026");
+  await page.getByLabel(/Meeting date/).blur();
+  await page.getByLabel("Title", { exact: true }).fill(title);
+  await page.locator("#minutes-file").setInputFiles({
+    name: `e2e-minutes-${tag}.txt`,
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      [
+        `TASK: ${kept} | ${uploader.fullName} | 2026-12-02 | Book it.`,
+        `TASK: ${dropped} | ${uploader.fullName} | 2026-12-03 | Wrong file.`,
+      ].join("\n"),
+    ),
+  });
+  await findActionItems(page);
+  await page.getByRole("button", { name: `Accept ${kept}` }).click();
+  await expect(page.getByTestId("decided")).toHaveCount(1);
+  const minutesUrl = page.url();
+  const minutesId = minutesUrl.split("/").pop()!;
+
+  const db = admin();
+  const { data: minutes } = await db
+    .from("meeting_minutes")
+    .select("document_id, documents(storage_path)")
+    .eq("id", minutesId)
+    .single();
+  const documentId = minutes!.document_id!;
+  const storagePath = minutes!.documents!.storage_path!;
+  const storedFolder = async () =>
+    (await db.storage.from("documents").list(documentId)).data ?? [];
+  expect(await storedFolder()).toHaveLength(1);
+
+  // The uploader and a committee member see no control, and the database refuses them too.
+  await expect(
+    page.getByRole("button", { name: "Remove minutes" }),
+  ).toHaveCount(0);
+  await page.context().clearCookies();
+  await signIn(page, chair.email, `/minutes/${minutesId}`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: title }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Remove minutes" }),
+  ).toHaveCount(0);
+
+  // Leadership removes them after a confirmation that says what goes.
+  await page.context().clearCookies();
+  await signIn(page, leader.email, `/minutes/${minutesId}`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: title }),
+  ).toBeVisible();
+  expect(await seriousFindings(page)).toEqual([]);
+  await page.getByRole("button", { name: "Remove minutes" }).click();
+  const dialog = page.getByRole("dialog", { name: "Remove these minutes?" });
+  await expect(dialog).toContainText("2 suggested action items");
+  await expect(dialog).toContainText("the uploaded file");
+  await expect(dialog).toContainText("1 task or initiative");
+  await expect(dialog).toContainText("stay");
+  // Let the dialog finish fading in: axe reads colours mid-fade otherwise.
+  await page.waitForTimeout(600);
+  expect(await seriousFindings(page)).toEqual([]);
+  // Keeping them changes nothing.
+  await dialog.getByRole("button", { name: "Keep minutes" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(
+    (await db.from("meeting_minutes").select("id").eq("id", minutesId)).data,
+  ).toHaveLength(1);
+
+  await page.getByRole("button", { name: "Remove minutes" }).click();
+  await page
+    .getByRole("dialog", { name: "Remove these minutes?" })
+    .getByRole("button", { name: "Remove minutes" })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/committees/${id}\\?tab=minutes$`));
+  await expect(page.getByText("No minutes yet").first()).toBeVisible();
+  // The page just left may stay in the document, hidden, so count what can be seen.
+  await expect(page.getByText(title).filter({ visible: true })).toHaveCount(0);
+  expect(COMMITTEE).toBeTruthy();
+
+  // Nothing is left of it: minutes, suggestions, document, stored file.
+  expect(
+    (await db.from("meeting_minutes").select("id").eq("id", minutesId)).data,
+  ).toHaveLength(0);
+  expect(
+    (
+      await db
+        .from("minutes_suggestions")
+        .select("id")
+        .eq("minutes_id", minutesId)
+    ).data,
+  ).toHaveLength(0);
+  expect(
+    (await db.from("documents").select("id").eq("id", documentId)).data,
+  ).toHaveLength(0);
+  expect(await storedFolder()).toHaveLength(0);
+  expect(storagePath).toContain(documentId);
+
+  // The task made from the accepted item stays, with its source line as text.
+  const { data: task } = await db
+    .from("tasks")
+    .select("details, owner_id")
+    .eq("title", kept)
+    .single();
+  expect(task?.owner_id).toBe(uploader.memberId);
+  expect(task?.details).toContain(
+    `From the ${COMMITTEE} minutes of 2026-11-04.`,
+  );
+  expect(
+    (await db.from("tasks").select("id").eq("title", dropped)).data,
+  ).toHaveLength(0);
+
+  // Gone from search, and the page is gone; the removal is in the audit log.
+  const found = (await (
+    await page.request.get(`/api/search?q=${encodeURIComponent(title)}`)
+  ).json()) as { results: { type: string }[] };
+  expect(found.results.filter((r) => r.type === "minutes")).toEqual([]);
+  await page.goto(`/minutes/${minutesId}`);
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await expect(page.getByText(title)).toHaveCount(0);
+  const { data: audit } = await db
+    .from("audit_log")
+    .select("action, actor_id, old_display")
+    .eq("entity_type", "minutes")
+    .eq("entity_id", minutesId);
+  expect(audit).toEqual([
+    { action: "delete", actor_id: leader.memberId, old_display: title },
+  ]);
+
+  // My Work no longer counts the pending item.
+  await page.context().clearCookies();
+  await signIn(page, uploader.email, "/my-work");
+  await expect(page.getByTestId("my-work-summary")).toBeVisible();
+  await expect(page.getByTestId("my-minutes")).toHaveCount(0);
 });

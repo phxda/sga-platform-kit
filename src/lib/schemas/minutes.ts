@@ -57,3 +57,8 @@ export const rejectMinutesSchema = z.object({
   minutesId: z.guid(),
   ids: z.array(z.guid()).min(1).max(MINUTES_MAX_ITEMS),
 });
+
+// Removing a set of minutes (task 15.1): Leadership only, checked again in the database.
+export const removeMinutesSchema = z.object({
+  minutesId: z.guid(),
+});

@@ -98,6 +98,11 @@ Minutes use the same API key, the same on/off switch and the same monthly limit 
   Leadership can read a set of minutes or its file. Minutes are found in search and in the end-of-term export only by people who can read them
   (the export is Leadership-only and includes minutes and their files).
 - Uploaders see suggestions still waiting for a decision under **Minutes to review** in My Work.
+- **Removing minutes.** Leadership can remove a set of minutes that was uploaded by mistake: open it and choose **Remove minutes**, then confirm.
+  This deletes the minutes, all of their suggested items (waiting or decided) and the uploaded file, for everyone, and it cannot be undone.
+  Tasks and initiatives already created from accepted items stay, and their "From the ... minutes of ..." line is kept as text.
+  Removed minutes disappear from search, the committee's **Minutes** tab, My Work and the end-of-term export. The removal is recorded in the audit history.
+  No one else sees **Remove minutes**; a Senator who uploaded the wrong file asks Leadership.
 
 ## Lists and custom fields
 

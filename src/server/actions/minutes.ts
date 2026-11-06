@@ -21,6 +21,7 @@ import {
   acceptMinutesSchema,
   processMinutesSchema,
   rejectMinutesSchema,
+  removeMinutesSchema,
   type AcceptItemInput,
 } from "@/lib/schemas/minutes";
 import { createTaskSchema } from "@/lib/schemas/tasks";
@@ -498,4 +499,45 @@ export async function rejectMinutesSuggestions(
     return fail("conflict", "Those items have already been decided.");
   revalidatePath("/", "layout");
   return ok({ rejected: data.length });
+}
+
+/**
+ * Removes a set of minutes (task 15.1). Leadership only; the database checks it again.
+ * public.remove_minutes deletes the minutes, their suggestions and the file's documents row
+ * in one transaction and writes the audit entry; tasks and initiatives already made from
+ * accepted suggestions stay. The stored file is then removed from Storage (Storage objects
+ * go through its API). If that step fails the minutes are already gone and nothing refers
+ * to the object, so the result says so instead of pretending nothing happened.
+ */
+export async function removeMinutes(
+  input: unknown,
+): Promise<ActionResult<{ committeeId: string; fileRemoved: boolean }>> {
+  const access = await getMyAccess();
+  if (!can(access, "edit_any_record") || !access.memberId)
+    return fail("forbidden", "Only Leadership can remove minutes.");
+  const parsed = removeMinutesSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+
+  const supabase = await createClient();
+  const { data: minutes } = await supabase
+    .from("meeting_minutes")
+    .select("committee_id")
+    .eq("id", parsed.data.minutesId)
+    .maybeSingle();
+  if (!minutes) return fail("not_found", "Those minutes weren't found.");
+
+  const { data, error } = await supabase
+    .rpc("remove_minutes", { p_minutes_id: parsed.data.minutesId })
+    .single();
+  if (error) return { ok: false, error: toActionError(error) };
+
+  let fileRemoved = true;
+  if (data?.storage_path) {
+    const { error: removeError } = await supabase.storage
+      .from(DOCUMENT_BUCKET)
+      .remove([data.storage_path]);
+    fileRemoved = !removeError;
+  }
+  revalidatePath("/", "layout");
+  return ok({ committeeId: minutes.committee_id, fileRemoved });
 }
