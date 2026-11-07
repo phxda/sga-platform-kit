@@ -852,18 +852,18 @@ SGA decision (2026-11-06): timelines are chronological (oldest first), as in SPE
 
 ---
 
-## 15.3 Fix phone overflow on the committee Minutes tab
+## 15.3 Fix phone overflow after the redesign
 - agent: build-sonnet-medium
 - depends: 15.2
 - gate: none
 
-The redesign merge left `e2e/minutes.spec.ts` "on a phone › the upload and review screens fit and pass axe" failing with a 6px horizontal overflow on the committee Minutes tab (fails without the 15.1 changes too).
+The redesign merge left three phone-width specs failing with horizontal overflow: `e2e/minutes.spec.ts:467` (6px, committee Minutes tab), `e2e/reports.spec.ts:479` (5px) and `e2e/exports.spec.ts:293` (export buttons at 375px). They fail without the 15.1/15.2 changes too.
 
 **Build**
-- Find the element that overflows at phone width and fix it with design tokens; no new hex colors.
+- Find the elements that overflow at phone width and fix them with design tokens; no new hex colors.
 
 **Done when**
-- That spec passes alone with `--workers=1`; `pnpm verify` passes.
+- All three specs pass, each run alone as `pnpm exec playwright test e2e/<file>:<line> --workers=1`; `pnpm verify` passes.
 
 ---
 
