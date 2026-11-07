@@ -70,7 +70,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 15.1 | Leadership can remove minutes | build-sonnet-high | done | 51afea9 | Migration 46 applied via builder pnpm db:reset (main DB reseeded). Phone overflow spec failure pre-existing from redesign, see 15.3 |
 | 15.2 | Timeline in chronological order | build-sonnet-medium | done | 1841ee2 | Verified: unit, timelines+initiative-page e2e. Full e2e (38.7m): flakes people/settings/update-requests/timelines pass alone; real failures are 3 phone overflows (exports, reports, minutes) -> 15.3. Builder also ran db:reset |
 | 15.3 | Fix phone overflow after the redesign | build-sonnet-medium | done | 130c806 | 3 CSS fixes (reports grid min-w-0, PanelHeading wrap, minutes list wrap); 3 specs pass alone |
-| 10.6 | Launch preparation | build-sonnet-low | awaiting-approval | cb98765 | Approval gate. Moved to the end 2026-11-05 (work done in cb98765, depends 14.1). Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
+| 10.6 | Launch preparation | build-sonnet-low | done | cb98765 | Approval gate. Moved to the end 2026-11-05 (work done in cb98765, depends 14.1). Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
 
 ## Log
 
@@ -217,3 +217,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-06 · 15.3 · dispatched
 2026-11-06 · 15.3 · done (130c806)
 2026-11-06 · 10.6 · production build re-run on final code; awaiting SGA approval
+2026-11-06 · 10.6 · approved by SGA, done
