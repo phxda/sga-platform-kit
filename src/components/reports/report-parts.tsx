@@ -57,7 +57,7 @@ export function ReportSection({
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-2 print:break-inside-avoid"
+      className="flex min-w-0 flex-col gap-2 print:break-inside-avoid"
     >
       <h3 id={id} className="font-display text-lead font-semibold text-ink">
         {title}

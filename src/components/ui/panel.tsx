@@ -32,7 +32,7 @@ export function PanelHeading({
   aside?: ReactNode;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
       <h2 id={id} className="font-display text-lead font-semibold text-ink">
         {children}
       </h2>

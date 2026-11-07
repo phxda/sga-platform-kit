@@ -34,7 +34,7 @@ export function MinutesList({
       <PanelHeading
         id="committee-minutes"
         aside={
-          <span className="flex items-center gap-3">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="tabular-nums">{rows.length}</span>
             {rows.length > 0 && (
               <ExportLink
