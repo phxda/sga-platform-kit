@@ -18,7 +18,7 @@ insert into public.escalation_recipient_positions (position_id) values (tests.id
 
 select tests.add_member('former');
 select tests.assign('former', 'treasurer');
-update public.member_positions set ended_at = now() where id = tests.id('assignment:former');
+update public.member_positions set ended_at = '2026-02-01' where id = tests.id('assignment:former');
 
 -- ini_other also lists a deactivated lead. ini_ss is led by the Student Services committee.
 insert into public.initiative_owners (initiative_id, role, member_id)

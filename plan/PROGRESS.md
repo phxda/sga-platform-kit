@@ -72,7 +72,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 15.3 | Fix phone overflow after the redesign | build-sonnet-medium | done | 130c806 | 3 CSS fixes (reports grid min-w-0, PanelHeading wrap, minutes list wrap); 3 specs pass alone |
 | 10.6 | Launch preparation | build-sonnet-low | done | cb98765 | Approval gate. Moved to the end 2026-11-05 (work done in cb98765, depends 14.1). Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
 | 16.0 | Check regions and record a baseline | human | awaiting-approval | | Done by SGA, not a builder. Reply `/build approve 16.0` once both regions and the before timings are recorded |
-| 16.1 | Update vulnerable dependencies | build-sonnet-low | todo | | |
+| 16.1 | Update vulnerable dependencies | build-sonnet-low | in-progress | | e2e running. Dev-only left: minimatch 10.2.6 (2 moderate). Test fixture dates fixed: reminder tests broke after Nov 2026 |
 | 16.2 | Stop paying for the network on every request | build-opus-high | todo | | |
 | 16.3 | Loading skeletons and an error screen | build-sonnet-medium | todo | | |
 | 16.4 | One render per write, and lists that agree with the toast | build-opus-high | todo | | |

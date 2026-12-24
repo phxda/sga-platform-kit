@@ -210,9 +210,11 @@ as $$
 declare
   v_id uuid;
 begin
-  insert into public.member_positions (member_id, position_id, committee_id, class_year)
+  -- A fixed past date: tests that simulate a clock (Nov 2026) need holders already in office.
+  insert into public.member_positions (member_id, position_id, committee_id, class_year, assigned_at)
   values (tests.id('member:' || p_member), tests.id('position:' || p_position),
-          case when p_committee is not null then tests.id('committee:' || p_committee) end, p_class_year)
+          case when p_committee is not null then tests.id('committee:' || p_committee) end, p_class_year,
+          '2026-01-01')
   returning id into v_id;
   delete from tests.ids where key = 'assignment:' || p_member;
   return tests.put('assignment:' || p_member, v_id);
