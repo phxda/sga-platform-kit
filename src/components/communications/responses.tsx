@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { useFocusInvalid } from "@/components/forms/use-focus-invalid";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -38,6 +39,7 @@ export function Responses({
   const [markResponded, setMarkResponded] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const formRef = useFocusInvalid(fieldErrors);
 
   function begin() {
     setSummary("");
@@ -123,6 +125,7 @@ export function Responses({
       )}
       {canEdit && open && (
         <form
+          ref={formRef}
           onSubmit={submit}
           aria-label="Record a response"
           noValidate

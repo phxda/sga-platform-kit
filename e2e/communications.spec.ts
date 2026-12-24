@@ -399,7 +399,8 @@ test("closing needs an outcome and closure notes", async ({ page }) => {
   await sheet.getByRole("combobox", { name: /Status/ }).click();
   await page.getByRole("option", { name: "Closed" }).click();
   await sheet.getByRole("button", { name: /^Log communication/ }).click();
-  await expect(sheet.getByRole("alert")).toContainText("outcome");
+  await expect(sheet.getByRole("alert")).toHaveText("2 fields need attention.");
+  await expect(sheet.getByLabel("Outcome")).toBeFocused();
   await sheet.getByLabel("Outcome").fill("Answered");
   await sheet.getByLabel("Closure notes").fill("They replied in full.");
   await sheet.getByRole("button", { name: /^Log communication/ }).click();

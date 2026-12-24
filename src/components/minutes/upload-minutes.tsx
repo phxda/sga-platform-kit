@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { useFocusInvalid } from "@/components/forms/use-focus-invalid";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TextArea, TextField } from "@/components/ui/field";
@@ -70,6 +71,7 @@ export function UploadMinutes({
   const [text, setText] = useState("");
   const [stage, setStage] = useState<Stage>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const formRef = useFocusInvalid(errors);
   const [failure, setFailure] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const busy = stage !== "idle";
@@ -182,6 +184,7 @@ export function UploadMinutes({
 
   return (
     <form
+      ref={formRef}
       noValidate
       aria-busy={busy}
       onSubmit={(event) => {

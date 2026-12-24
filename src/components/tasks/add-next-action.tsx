@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useState, useTransition } from "react";
+import { useFocusInvalid } from "@/components/forms/use-focus-invalid";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TextField } from "@/components/ui/field";
@@ -119,6 +120,7 @@ export function NextActionForm({
   const [dueDate, setDueDate] = useState<string | null>(defaultDueDate);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const formRef = useFocusInvalid(fieldErrors);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -145,6 +147,7 @@ export function NextActionForm({
 
   return (
     <form
+      ref={formRef}
       onSubmit={submit}
       aria-label={label}
       className={cx("flex flex-col gap-3", className)}

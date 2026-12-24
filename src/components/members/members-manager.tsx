@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import { useFocusInvalid } from "@/components/forms/use-focus-invalid";
 import {
   buttonClass,
   controlClass,
@@ -76,6 +77,7 @@ export function MembersManager({
     link?: string;
   } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const formRef = useFocusInvalid(fieldErrors);
 
   function report(
     result: ActionResult<InviteResult | unknown>,
@@ -180,6 +182,7 @@ export function MembersManager({
           Invite someone
         </h2>
         <form
+          ref={formRef}
           onSubmit={onInvite}
           className="mt-4 flex flex-col gap-4"
           noValidate
@@ -197,10 +200,17 @@ export function MembersManager({
                 name="email"
                 type="email"
                 required
+                aria-invalid={fieldErrors.email ? true : undefined}
+                aria-describedby={
+                  fieldErrors.email ? "invite-email-error" : undefined
+                }
                 className={fieldClass}
               />
               {fieldErrors.email && (
-                <p className="text-table text-ink-danger">
+                <p
+                  id="invite-email-error"
+                  className="text-table text-ink-danger"
+                >
                   {fieldErrors.email[0]}
                 </p>
               )}
@@ -218,7 +228,10 @@ export function MembersManager({
             </div>
           </div>
 
-          <fieldset className="flex flex-col gap-2">
+          <fieldset
+            aria-invalid={fieldErrors.positions ? true : undefined}
+            className="flex flex-col gap-2"
+          >
             <legend className="text-table font-semibold">Positions</legend>
             {options.positions.map((position) => {
               const choice = selected[position.id];

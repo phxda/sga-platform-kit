@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useFocusInvalid } from "@/components/forms/use-focus-invalid";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextArea } from "@/components/ui/field";
@@ -39,6 +40,7 @@ export function CompleteDialog({
   );
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const formRef = useFocusInvalid(fieldErrors);
   const [pending, start] = useTransition();
 
   function close(next: boolean) {
@@ -92,6 +94,7 @@ export function CompleteDialog({
       }
     >
       <form
+        ref={formRef}
         id="complete-initiative"
         onSubmit={submit}
         noValidate

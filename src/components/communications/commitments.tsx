@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useFocusInvalid } from "@/components/forms/use-focus-invalid";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TextField } from "@/components/ui/field";
@@ -44,6 +45,7 @@ export function Commitments({
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const formRef = useFocusInvalid(fieldErrors);
 
   const sorted = [...record.commitments].sort(
     (a, b) =>
@@ -206,6 +208,7 @@ export function Commitments({
       )}
       {canEdit && open && (
         <form
+          ref={formRef}
           onSubmit={add}
           aria-label="Add a commitment"
           noValidate

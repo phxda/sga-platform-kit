@@ -21,6 +21,7 @@ import {
 } from "@/lib/form-draft";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { useFocusInvalid } from "./use-focus-invalid";
 
 export type FormApi<V extends DraftValues> = {
   values: V;
@@ -92,6 +93,8 @@ export function RecordForm<In extends DraftValues, Out, T>({
     {},
   );
   const [formError, setFormError] = useState<string | null>(null);
+  const [failedFields, setFailedFields] = useState<object>({});
+  const formRef = useFocusInvalid(failedFields);
   const [saving, setSaving] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
   const [restored, setRestored] = useState(false);
@@ -205,14 +208,24 @@ export function RecordForm<In extends DraftValues, Out, T>({
     }),
   };
 
+  /** Names the problem when there is one, counts them when there are more. */
+  function showFailure(message: string, fields: string[]) {
+    setFailedFields({ ...fields });
+    setFormError(
+      fields.length > 1 ? `${fields.length} fields need attention.` : message,
+    );
+  }
+
   async function submit() {
     if (saving) return;
     setSubmitted(true);
     setFormError(null);
     const parsed = schema.safeParse(values);
     if (!parsed.success) {
-      const first = parsed.error.issues[0]?.message;
-      setFormError(first ?? "Check the highlighted fields.");
+      showFailure(
+        parsed.error.issues[0]?.message ?? "Check the highlighted fields.",
+        Object.keys(issues),
+      );
       return;
     }
     // Store the draft now, so a failed save never loses what was typed.
@@ -225,7 +238,10 @@ export function RecordForm<In extends DraftValues, Out, T>({
       // Keep everything the person typed; show what went wrong.
       onRollback?.();
       setServerErrors(result.error.fieldErrors ?? {});
-      setFormError(result.error.message);
+      showFailure(
+        result.error.message,
+        Object.keys(result.error.fieldErrors ?? {}),
+      );
       return;
     }
     done.current = true;
@@ -277,6 +293,7 @@ export function RecordForm<In extends DraftValues, Out, T>({
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
       onKeyDown={onKeyDown}
       noValidate

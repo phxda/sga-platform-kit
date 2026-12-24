@@ -80,6 +80,44 @@ describe("RecordForm", () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it("focuses the first invalid field and counts them when several fail", async () => {
+    render(
+      <ToastProvider>
+        <RecordForm
+          formId="two"
+          schema={z.object({
+            ok: z.string(),
+            title: z.string().min(1, "Give it a title"),
+            place: z.string().min(1, "Say where"),
+          })}
+          defaultValues={{ ok: "", title: "", place: "" }}
+          onSave={okOrFail}
+          savedMessage="Saved"
+        >
+          {(form) => (
+            <>
+              <TextField label="Fine" {...form.field("ok")} />
+              <TextField label="Title" {...form.field("title")} />
+              <TextField label="Place" {...form.field("place")} />
+            </>
+          )}
+        </RecordForm>
+      </ToastProvider>,
+    );
+    const submit = screen.getByRole("button", { name: /Save/ });
+    fireEvent.click(submit);
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "2 fields need attention.",
+    );
+    expect(document.activeElement).toBe(screen.getByLabelText("Title"));
+    fireEvent.change(screen.getByLabelText("Title"), {
+      target: { value: "Now set" },
+    });
+    fireEvent.click(submit);
+    expect((await screen.findByRole("alert")).textContent).toBe("Say where");
+    expect(document.activeElement).toBe(screen.getByLabelText("Place"));
+  });
+
   it("keeps the input and shows the error when a save fails", async () => {
     const onSave = vi.fn(async () =>
       fail("forbidden", "You don't have permission to do that."),

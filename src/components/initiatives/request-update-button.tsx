@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useFocusInvalid } from "@/components/forms/use-focus-invalid";
 import { Button, type ButtonSize } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextArea } from "@/components/ui/field";
@@ -70,6 +71,7 @@ function RequestUpdateDialog({
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const formRef = useFocusInvalid(fieldErrors);
   const [pending, start] = useTransition();
 
   function onOpenChange(next: boolean) {
@@ -118,6 +120,7 @@ function RequestUpdateDialog({
       }
     >
       <form
+        ref={formRef}
         id="request-update"
         onSubmit={submit}
         noValidate

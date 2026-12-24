@@ -3,11 +3,17 @@
 import { Pencil1Icon } from "@radix-ui/react-icons";
 import {
   startTransition,
+  useEffect,
+  useRef,
   useState,
   useTransition,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import {
+  focusFirstControl,
+  useFocusInvalid,
+} from "@/components/forms/use-focus-invalid";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/lib/action-result";
@@ -62,6 +68,23 @@ export function InlineEdit<V>({
   const [message, setMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [saving, startSaving] = useTransition();
+  const formRef = useFocusInvalid(fieldErrors);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const wasEditing = useRef(false);
+
+  // Focus follows the editor: in when it opens, so Escape reaches it, and back to the value
+  // when it closes, unless the person has already moved on.
+  useEffect(() => {
+    if (editing && !formRef.current?.contains(document.activeElement))
+      focusFirstControl(formRef.current);
+    if (
+      !editing &&
+      wasEditing.current &&
+      document.activeElement === document.body
+    )
+      triggerRef.current?.focus();
+    wasEditing.current = editing;
+  }, [editing, formRef]);
 
   if (!canEdit) return <div className={className}>{display}</div>;
 
@@ -107,7 +130,8 @@ export function InlineEdit<V>({
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    if (event.key === "Escape") {
+    // An open list or calendar takes the first Escape and marks it handled.
+    if (event.key === "Escape" && !event.defaultPrevented) {
       event.preventDefault();
       event.stopPropagation();
       cancel();
@@ -120,6 +144,7 @@ export function InlineEdit<V>({
   if (editing) {
     return (
       <form
+        ref={formRef}
         aria-label={`Edit ${label}`}
         onSubmit={(event) => {
           event.preventDefault();
@@ -171,6 +196,9 @@ export function InlineEdit<V>({
         )}
       >
         <button
+          ref={(node) => {
+            triggerRef.current = node;
+          }}
           type="button"
           onClick={open}
           aria-label={`Edit ${label}`}
@@ -187,6 +215,9 @@ export function InlineEdit<V>({
 
   return (
     <div
+      ref={(node) => {
+        triggerRef.current = node;
+      }}
       role="button"
       tabIndex={0}
       onClick={open}
