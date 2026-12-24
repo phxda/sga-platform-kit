@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageLoading } from "@/components/auth/auth-shell";
 import { RemindersForm } from "@/components/settings/reminders-form";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 import {
   getEscalationPositionIds,
   getSettings,
@@ -40,7 +40,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content />
     </Suspense>
   );

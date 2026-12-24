@@ -8,6 +8,7 @@ import { BUILDER_PATH, ReportTabs } from "@/components/reports/report-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
 import { getSavedReport } from "@/server/queries/report-builder";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = {
   title: "Saved report · Reports and Analytics · SGA Platform",
@@ -52,7 +53,7 @@ async function SavedReportPage({
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <SavedReportPage params={params} />
     </Suspense>
   );

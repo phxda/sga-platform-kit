@@ -30,6 +30,7 @@ import {
 } from "@/server/queries/metrics";
 import { listReportInitiatives } from "@/server/queries/my-work";
 import { listRecordsBehind } from "@/server/queries/report-records";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = {
   title: "Records behind a report number · SGA Platform",
@@ -259,7 +260,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content searchParams={searchParams} />
     </Suspense>
   );

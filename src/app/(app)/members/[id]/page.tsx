@@ -8,6 +8,7 @@ import { Panel, PanelHeading } from "@/components/ui/panel";
 import { RecordRef } from "@/components/ui/record-ref";
 import { getMemberProfile } from "@/server/queries/people";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { RecordSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Member · SGA Platform" };
 
@@ -109,7 +110,7 @@ async function MemberContent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function Page(props: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<RecordSkeleton />}>
       <MemberContent params={props.params} />
     </Suspense>
   );

@@ -51,6 +51,7 @@ import { listMyPendingMinutes } from "@/server/queries/minutes";
 import { listMyFinanceAttention } from "@/server/queries/finance";
 import { listMyNotebook, listSharedByOthers } from "@/server/queries/notebook";
 import { listTasks } from "@/server/queries/tasks";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "My Work · SGA Platform" };
 
@@ -322,7 +323,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content searchParams={searchParams} />
     </Suspense>
   );

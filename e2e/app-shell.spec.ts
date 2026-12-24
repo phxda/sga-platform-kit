@@ -148,3 +148,26 @@ test("phone bottom bar and no sideways scroll at 375px", async ({ page }) => {
     page.getByRole("dialog").getByRole("link", { name: "Committees" }),
   ).toBeVisible();
 });
+
+test("a sidebar click shows a loading skeleton, never a blank page", async ({
+  page,
+}) => {
+  await signInAs(page, "seed.president");
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      if (document.querySelector('[data-testid="page-skeleton"]'))
+        document.documentElement.dataset.sawSkeleton = "yes";
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Initiatives" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Initiatives",
+  );
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-saw-skeleton",
+    "yes",
+  );
+});

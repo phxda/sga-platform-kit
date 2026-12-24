@@ -32,6 +32,7 @@ import { getOutreachBrief } from "@/server/queries/outreach";
 import { RECORD_TYPES } from "@/lib/record-types";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { RecordSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Contact · SGA Platform" };
 
@@ -265,7 +266,7 @@ export default function Page(props: {
   searchParams: Promise<{ history?: string }>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<RecordSkeleton />}>
       <Content params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );

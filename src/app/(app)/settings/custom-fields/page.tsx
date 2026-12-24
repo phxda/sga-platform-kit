@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageLoading } from "@/components/auth/auth-shell";
 import { CustomFieldsEditor } from "@/components/settings/custom-fields-editor";
 import { getAllCustomFieldDefs } from "@/server/queries/custom-fields";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Custom fields · SGA Platform" };
 
@@ -23,7 +23,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content />
     </Suspense>
   );

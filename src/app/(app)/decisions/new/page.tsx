@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { can } from "@/lib/permissions";
 import { getMyAccess } from "@/server/queries/members";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Record decision · SGA Platform" };
 
@@ -32,7 +33,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content />
     </Suspense>
   );

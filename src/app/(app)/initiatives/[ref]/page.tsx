@@ -55,6 +55,7 @@ import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listTasksFor } from "@/server/queries/tasks";
 import { listPendingUpdateRequests } from "@/server/queries/update-requests";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { RecordSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Initiative · SGA Platform" };
 
@@ -503,7 +504,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
 
 export default function Page(props: { params: Promise<{ ref: string }> }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<RecordSkeleton />}>
       <Content params={props.params} />
     </Suspense>
   );

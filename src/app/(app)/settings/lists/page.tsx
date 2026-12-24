@@ -1,12 +1,12 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageLoading } from "@/components/auth/auth-shell";
 import { ListEditor } from "@/components/settings/list-editor";
 import { CONFIG_LISTS, GENERAL_CONFIG_LIST_KEYS } from "@/lib/config-lists";
 import { getConfigList } from "@/server/queries/config-lists";
 import { getInviteOptions } from "@/server/queries/members";
 import { getListUsage } from "@/server/queries/settings";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Lists · SGA Platform" };
 
@@ -46,7 +46,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content />
     </Suspense>
   );

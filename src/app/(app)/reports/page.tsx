@@ -35,6 +35,7 @@ import {
   getSenatorReportMetrics,
 } from "@/server/queries/metrics";
 import { listReportInitiatives } from "@/server/queries/my-work";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = {
   title: "Reports and Analytics · SGA Platform",
@@ -318,7 +319,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Reports searchParams={searchParams} />
     </Suspense>
   );

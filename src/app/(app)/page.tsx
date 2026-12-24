@@ -19,7 +19,6 @@ import { SummaryStrip } from "@/components/dashboard/summary-strip";
 import { FinanceBlock } from "@/components/finance/finance-attention";
 import { FilterBar } from "@/components/filters/filter-bar";
 import type { Assignee } from "@/components/ui/combobox";
-import { Panel } from "@/components/ui/panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { periodName } from "@/lib/dashboard";
 import { formatDateWeekday, todayIso } from "@/lib/dates";
@@ -30,7 +29,7 @@ import {
   type DashboardCards,
   type ScalarMetricKey,
 } from "@/lib/metrics";
-import type { Access } from "@/lib/permissions";
+import { can, type Access } from "@/lib/permissions";
 import { ownerKey } from "@/lib/schemas/initiative";
 import {
   getDashboardContext,
@@ -50,6 +49,7 @@ import {
   type InitiativeListOptions,
 } from "@/server/queries/initiative-list";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+import { ListSkeleton, PanelSkeleton } from "@/components/ui/page-skeleton";
 import {
   getDashboardCards,
   getMetrics,
@@ -205,20 +205,6 @@ async function Deadlines({ rows }: { rows: Promise<Deadline[]> }) {
 async function FinanceSection() {
   const summary = await getFinanceSummary();
   return summary ? <FinanceBlock summary={summary} /> : null;
-}
-
-function PanelSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
-  return (
-    <Panel>
-      <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
-        <span className="sr-only">Loading {label}</span>
-        <Skeleton className="h-5 w-40" />
-        {Array.from({ length: rows }, (_, i) => (
-          <Skeleton key={i} className="h-10" />
-        ))}
-      </div>
-    </Panel>
-  );
 }
 
 function StripSkeleton() {
@@ -397,9 +383,11 @@ async function Dashboard({
         </div>
       </div>
 
-      <Suspense fallback={null}>
-        <FinanceSection />
-      </Suspense>
+      {can(access, "finance_access") && (
+        <Suspense fallback={<PanelSkeleton label="finance" />}>
+          <FinanceSection />
+        </Suspense>
+      )}
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Suspense fallback={<PanelSkeleton label="recently completed" />}>
@@ -419,7 +407,7 @@ export default function HomePage({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Dashboard searchParams={searchParams} />
     </Suspense>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { csvHref, ExportLink } from "@/components/exports/export-link";
 import { Panel } from "@/components/ui/panel";
 import { listActiveMemberIds } from "@/server/queries/people";
+import { PanelSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Members · SGA Platform" };
 
@@ -36,7 +37,7 @@ export default function Page() {
         <h1 className="font-display text-title font-semibold">Members</h1>
         <ExportLink href={csvHref("members", "")} />
       </div>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PanelSkeleton label="members" />}>
         <Members />
       </Suspense>
     </>

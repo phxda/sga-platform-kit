@@ -32,6 +32,7 @@ import {
   listFinanceStatuses,
 } from "@/server/queries/finance";
 import { getMyAccess } from "@/server/queries/members";
+import { RecordSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Finance request · SGA Platform" };
 
@@ -206,7 +207,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
 
 export default function Page(props: { params: Promise<{ ref: string }> }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<RecordSkeleton />}>
       <Content params={props.params} />
     </Suspense>
   );

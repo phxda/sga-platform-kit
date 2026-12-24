@@ -5,9 +5,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   buttonClass,
-  PageLoading,
   secondaryButtonClass,
 } from "@/components/auth/auth-shell";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 import { EmailPreferences } from "@/components/notifications/email-preferences";
 import {
   CAPABILITY_LABELS,
@@ -112,7 +112,7 @@ async function AccountPageContent() {
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<ListSkeleton />}>
       <AccountPageContent />
     </Suspense>
   );

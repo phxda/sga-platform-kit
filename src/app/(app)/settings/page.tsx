@@ -7,6 +7,7 @@ import { SETTINGS_SECTIONS } from "@/lib/settings-sections";
 import { Panel } from "@/components/ui/panel";
 import { can } from "@/lib/permissions";
 import { getMyAccess } from "@/server/queries/members";
+import { PanelSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = {
   title: "Settings and Administration · SGA Platform",
@@ -78,7 +79,7 @@ export default function SettingsPage() {
           </li>
         ))}
       </ul>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PanelSkeleton label="end-of-term export" />}>
         <TransitionPackage />
       </Suspense>
     </>

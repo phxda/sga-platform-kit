@@ -10,6 +10,7 @@ import { Panel } from "@/components/ui/panel";
 import { parseFinanceColumns } from "@/lib/finance";
 import { parseFinanceListParams } from "@/lib/schemas/finance";
 import { getMyAccess } from "@/server/queries/members";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 import {
   listFinanceContactOptions,
   listFinanceRequests,
@@ -117,7 +118,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content searchParams={searchParams} />
     </Suspense>
   );

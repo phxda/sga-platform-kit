@@ -8,6 +8,7 @@ import { CommitteeIndex } from "@/components/committees/committee-index";
 import { committeeLanding } from "@/lib/committees";
 import { getCommitteeIndex } from "@/server/queries/committees";
 import { getMyAccess } from "@/server/queries/members";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Committees · SGA Platform" };
 
@@ -47,7 +48,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Committees searchParams={searchParams} />
     </Suspense>
   );

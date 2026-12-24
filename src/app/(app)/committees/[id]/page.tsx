@@ -47,6 +47,7 @@ import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { getCommitteeReportMetrics } from "@/server/queries/metrics";
 import { getCommitteePage } from "@/server/queries/people";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Committee · SGA Platform" };
 
@@ -431,7 +432,7 @@ export default function Page(props: {
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <CommitteeContent
         params={props.params}
         searchParams={props.searchParams}

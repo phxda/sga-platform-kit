@@ -26,6 +26,7 @@ import {
   listDepartments,
 } from "@/server/queries/directory";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = {
   title: "Contacts and Departments · SGA Platform",
@@ -243,7 +244,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Directory searchParams={searchParams} />
     </Suspense>
   );

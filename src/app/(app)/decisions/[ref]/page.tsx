@@ -16,6 +16,7 @@ import { getMaxUploadMb, listDocumentsFor } from "@/server/queries/documents";
 import { getLinkedRecords } from "@/server/queries/links";
 import { getMyAccess } from "@/server/queries/members";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { RecordSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Decision · SGA Platform" };
 
@@ -96,7 +97,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
 
 export default function Page(props: { params: Promise<{ ref: string }> }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<RecordSkeleton />}>
       <Content params={props.params} />
     </Suspense>
   );

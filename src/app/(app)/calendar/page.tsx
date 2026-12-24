@@ -25,6 +25,7 @@ import {
 } from "@/server/queries/calendar";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { listMetricTasks, listTasks } from "@/server/queries/tasks";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -172,7 +173,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content searchParams={searchParams} />
     </Suspense>
   );

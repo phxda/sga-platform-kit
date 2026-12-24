@@ -14,6 +14,7 @@ import { can } from "@/lib/permissions";
 import { getInitiativeFormOptions } from "@/server/queries/initiatives";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { getMinutesReview } from "@/server/queries/minutes";
+import { RecordSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Minutes · SGA Platform" };
 
@@ -125,7 +126,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
 
 export default function Page(props: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<RecordSkeleton />}>
       <Content params={props.params} />
     </Suspense>
   );

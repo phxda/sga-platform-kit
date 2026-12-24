@@ -13,6 +13,7 @@ import {
 } from "@/server/queries/directory";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Edit department · SGA Platform" };
 
@@ -70,7 +71,7 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
 
 export default function Page(props: { params: Promise<{ ref: string }> }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content params={props.params} />
     </Suspense>
   );

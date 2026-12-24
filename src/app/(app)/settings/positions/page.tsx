@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageLoading } from "@/components/auth/auth-shell";
 import { PositionsManager } from "@/components/settings/positions-manager";
 import { listPositions } from "@/server/queries/settings";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Positions · SGA Platform" };
 
@@ -19,7 +19,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content />
     </Suspense>
   );

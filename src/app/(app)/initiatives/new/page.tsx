@@ -9,6 +9,7 @@ import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { getInitiativeFormOptions } from "@/server/queries/initiatives";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "New initiative · SGA Platform" };
 
@@ -48,7 +49,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content />
     </Suspense>
   );

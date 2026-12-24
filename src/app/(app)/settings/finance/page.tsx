@@ -1,12 +1,12 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageLoading } from "@/components/auth/auth-shell";
 import { FinanceSettingsForm } from "@/components/settings/finance-settings-form";
 import { ListEditor } from "@/components/settings/list-editor";
 import { CONFIG_LISTS } from "@/lib/config-lists";
 import { getConfigList } from "@/server/queries/config-lists";
 import { getListUsage, getSettings } from "@/server/queries/settings";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Finance settings · SGA Platform" };
 
@@ -40,7 +40,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content />
     </Suspense>
   );

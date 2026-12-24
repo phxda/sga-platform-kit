@@ -11,6 +11,7 @@ import { cx } from "@/lib/cx";
 import { can } from "@/lib/permissions";
 import { listDecisions } from "@/server/queries/decisions";
 import { getMyAccess } from "@/server/queries/members";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Decisions · SGA Platform" };
 
@@ -91,7 +92,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Decisions searchParams={searchParams} />
     </Suspense>
   );

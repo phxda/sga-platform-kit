@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BuilderPage } from "@/components/report-builder/builder-page";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = {
   title: "Custom report · Reports and Analytics · SGA Platform",
@@ -14,7 +15,7 @@ async function NewReport() {
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <NewReport />
     </Suspense>
   );

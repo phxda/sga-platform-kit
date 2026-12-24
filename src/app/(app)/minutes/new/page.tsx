@@ -8,6 +8,7 @@ import { Panel } from "@/components/ui/panel";
 import { can } from "@/lib/permissions";
 import { getMyAccess } from "@/server/queries/members";
 import { getMinutesUploadData } from "@/server/queries/minutes";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Upload minutes · SGA Platform" };
 
@@ -55,7 +56,7 @@ export default function Page(props: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content searchParams={props.searchParams} />
     </Suspense>
   );

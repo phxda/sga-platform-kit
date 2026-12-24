@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageLoading } from "@/components/auth/auth-shell";
 import { AutofillForm } from "@/components/settings/autofill-form";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 import {
   effectiveAutofillLimit,
   getAiUsageSplit,
@@ -43,7 +43,7 @@ async function Content() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content />
     </Suspense>
   );

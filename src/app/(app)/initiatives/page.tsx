@@ -45,6 +45,7 @@ import {
   listInitiativeRows,
 } from "@/server/queries/initiative-list";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Initiatives · SGA Platform" };
 
@@ -289,7 +290,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content searchParams={searchParams} />
     </Suspense>
   );

@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageLoading } from "@/components/auth/auth-shell";
 import { MembersManager } from "@/components/members/members-manager";
 import { MemberAssignments } from "@/components/settings/member-assignments";
 import { listAssignments, listPositions } from "@/server/queries/settings";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 import {
   getInviteOptions,
   getMyAccess,
@@ -61,7 +61,7 @@ async function MembersSettingsPageContent() {
 
 export default function MembersSettingsPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<ListSkeleton />}>
       <MembersSettingsPageContent />
     </Suspense>
   );

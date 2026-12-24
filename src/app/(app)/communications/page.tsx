@@ -33,6 +33,7 @@ import { getCustomFieldDefs } from "@/server/queries/custom-fields";
 import { resolvePeriod } from "@/server/queries/filters";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { getInitiativeListOptions } from "@/server/queries/initiative-list";
+import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 export const metadata: Metadata = { title: "Communications · SGA Platform" };
 
@@ -189,7 +190,7 @@ export default function Page({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ListSkeleton />}>
       <Content searchParams={searchParams} />
     </Suspense>
   );
