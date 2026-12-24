@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tabForPath, TABS, visibleTabs } from "./nav";
+import { tabForPath, tabForShortcut, TABS, visibleTabs } from "./nav";
 import { capabilitiesFor, TIERS, type Access, type Tier } from "./permissions";
 
 const accessFor = (tier: Tier): Access => ({
@@ -23,6 +23,13 @@ describe("navigation", () => {
       "Finance",
       "Settings and Administration",
     ]);
+  });
+
+  it("gives G F to Finance for people who see it, and to Calendar for the rest", () => {
+    const opens = (tier: Tier) =>
+      tabForShortcut(visibleTabs(accessFor(tier)), "f")?.key;
+    expect(opens("leadership")).toBe("finance");
+    expect(opens("senator")).toBe("calendar");
   });
 
   it("shows Reports and Settings only to Leadership", () => {

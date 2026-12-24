@@ -40,7 +40,7 @@ import { Logo } from "@/components/ui/logo";
 import { Sheet } from "@/components/ui/sheet";
 import { cx } from "@/lib/cx";
 import type { QuickActionKey } from "@/lib/quick-actions";
-import { tabForPath, type TabKey } from "@/lib/nav";
+import { tabForPath, tabForShortcut, type TabKey } from "@/lib/nav";
 import { signOut } from "@/server/actions/auth";
 
 type IconComponent = ComponentType<{
@@ -152,8 +152,7 @@ export function AppShell({
       if (chord.current !== null) {
         window.clearTimeout(chord.current);
         chord.current = null;
-        // Where two tabs share a letter (Finance and Calendar both have F) the later one wins.
-        const tab = tabs.findLast((t) => t.shortcut.toLowerCase() === key);
+        const tab = tabForShortcut(tabs, key);
         if (tab) {
           event.preventDefault();
           router.push(tab.href);
@@ -221,7 +220,11 @@ export function AppShell({
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  title={`${label} (G ${shortcut})`}
+                  title={
+                    tabForShortcut(tabs, shortcut)?.key === key
+                      ? `${label} (G ${shortcut})`
+                      : label
+                  }
                   className={cx(
                     "relative flex h-9 items-center gap-3 rounded-control px-3 text-table font-medium focus-visible:outline-spirit",
                     active

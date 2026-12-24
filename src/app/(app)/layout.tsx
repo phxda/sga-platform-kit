@@ -9,15 +9,17 @@ import { visibleTabs } from "@/lib/nav";
 import { quickActionsFor } from "@/lib/quick-actions";
 import { getLogoSrc } from "@/server/queries/settings";
 import { getCurrentMember, getMyAccess } from "@/server/queries/members";
+import { minutesOffered } from "@/server/queries/minutes";
 import { getMyNotifications } from "@/server/queries/notifications";
 
 async function Shell({ children }: { children: ReactNode }) {
   await connection();
-  const [member, access, notifications, logoSrc] = await Promise.all([
+  const [member, access, notifications, logoSrc, minutes] = await Promise.all([
     getCurrentMember(),
     getMyAccess(),
     getMyNotifications(),
     getLogoSrc(),
+    minutesOffered(),
   ]);
   if (!member || member.status !== "active") redirect("/auth/deactivated");
   if (!member.profile_confirmed_at) redirect("/welcome");
@@ -41,7 +43,7 @@ async function Shell({ children }: { children: ReactNode }) {
         }}
         unreadNotifications={notifications.unread}
         notifications={notifications.items}
-        quickActions={quickActionsFor(access)}
+        quickActions={quickActionsFor(access, { minutes })}
         logoSrc={logoSrc}
       >
         {children}

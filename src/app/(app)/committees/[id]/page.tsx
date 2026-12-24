@@ -30,7 +30,7 @@ import {
 } from "@/lib/committees";
 import { periodFilters, recordsHref } from "@/lib/reports";
 import { MinutesList } from "@/components/minutes/minutes-list";
-import { listCommitteeMinutes } from "@/server/queries/minutes";
+import { listCommitteeMinutes, minutesOffered } from "@/server/queries/minutes";
 import { can } from "@/lib/permissions";
 import { getCommitteeAssignments } from "@/server/queries/committees";
 import {
@@ -250,9 +250,16 @@ async function MinutesTab({
   committeeId: string;
   canUpload: boolean;
 }) {
-  const rows = await listCommitteeMinutes(committeeId);
+  const [rows, offered] = await Promise.all([
+    listCommitteeMinutes(committeeId),
+    minutesOffered(),
+  ]);
   return (
-    <MinutesList committeeId={committeeId} rows={rows} canUpload={canUpload} />
+    <MinutesList
+      committeeId={committeeId}
+      rows={rows}
+      canUpload={canUpload && offered}
+    />
   );
 }
 

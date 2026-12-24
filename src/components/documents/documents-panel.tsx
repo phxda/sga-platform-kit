@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { startTransition, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelHeading } from "@/components/ui/panel";
+import { useToast } from "@/components/ui/toast";
 import { Sheet } from "@/components/ui/sheet";
 import { formatDate } from "@/lib/dates";
 import { formatBytes } from "@/lib/documents";
 import type { RecordType } from "@/lib/record-types";
 import { setDocumentArchived } from "@/server/actions/documents";
-import { unlinkRecords } from "@/server/actions/links";
+import { linkRecords, unlinkRecords } from "@/server/actions/links";
 import type { DocumentItem } from "@/server/queries/documents";
 import { AttachDocument, type DocumentApi } from "./attach-document";
 
@@ -60,6 +61,8 @@ function Preview({
   );
 }
 
+type Done = { ok: boolean; error?: { message: string } };
+
 /**
  * Documents attached to a record: uploaded files and pasted links, with a preview for PDFs
  * and images. Pass `canAttach` from `can(access, "log_records")`; RLS enforces it regardless.
@@ -77,6 +80,7 @@ export function DocumentsPanel({
   title = "Documents",
   api,
   detach,
+  reattach,
 }: {
   self: { type: RecordType | "finance_request"; id: string };
   items: DocumentItem[];
@@ -89,22 +93,37 @@ export function DocumentsPanel({
   /** Finance requests pass their own writes (task 11.3); other records use the defaults. */
   api?: DocumentApi;
   /** Removes the document from the record; defaults to deleting the link. */
-  detach?: (item: DocumentItem) => Promise<{
-    ok: boolean;
-    error?: { message: string };
-  }>;
+  detach?: (item: DocumentItem) => Promise<Done>;
+  /** Undoes `detach`; pass both or neither. */
+  reattach?: (item: DocumentItem) => Promise<Done>;
 }) {
+  const toast = useToast();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState<DocumentItem | null>(null);
 
   function run(
-    action: () => Promise<{ ok: boolean; error?: { message: string } }>,
+    action: () => Promise<Done>,
+    title: string,
+    undo: typeof action,
   ) {
     start(async () => {
       const result = await action();
       if (!result.ok) return setError(result.error?.message ?? "Try again.");
-      setError(null);
+      startTransition(() => {
+        setError(null);
+        toast.show({
+          title,
+          onUndo: async () => {
+            const undone = await undo();
+            if (!undone.ok)
+              toast.show({
+                title: "Couldn't undo",
+                description: undone.error?.message,
+              });
+          },
+        });
+      });
     });
   }
 
@@ -186,10 +205,22 @@ export function DocumentsPanel({
                       disabled={pending}
                       aria-label={`Remove ${d.title} from this record`}
                       onClick={() =>
-                        run(() =>
-                          detach
-                            ? detach(d)
-                            : unlinkRecords({ linkId: d.linkId }),
+                        run(
+                          () =>
+                            detach
+                              ? detach(d)
+                              : unlinkRecords({ linkId: d.linkId }),
+                          `${d.title} removed from this record`,
+                          () =>
+                            reattach
+                              ? reattach(d)
+                              : linkRecords({
+                                  from: self as {
+                                    type: RecordType;
+                                    id: string;
+                                  },
+                                  to: { type: "document", id: d.id },
+                                }),
                         )
                       }
                     >
@@ -202,8 +233,15 @@ export function DocumentsPanel({
                         disabled={pending}
                         aria-label={`Archive ${d.title}`}
                         onClick={() =>
-                          run(() =>
-                            setDocumentArchived({ id: d.id, archived: true }),
+                          run(
+                            () =>
+                              setDocumentArchived({ id: d.id, archived: true }),
+                            `${d.title} archived`,
+                            () =>
+                              setDocumentArchived({
+                                id: d.id,
+                                archived: false,
+                              }),
                           )
                         }
                       >

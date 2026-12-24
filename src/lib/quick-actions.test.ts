@@ -36,8 +36,8 @@ describe("the +New menu", () => {
   });
 
   it("hides what a tier can't use", () => {
-    expect(quickActionsFor(as("viewer"))).toEqual([]);
-    expect(quickActionsFor(as("executive"))).toEqual([
+    expect(quickActionsFor(as("viewer"), { minutes: true })).toEqual([]);
+    expect(quickActionsFor(as("executive"), { minutes: true })).toEqual([
       "communication",
       "contact",
       "decision",
@@ -46,10 +46,15 @@ describe("the +New menu", () => {
       "document",
       "minutes",
     ]);
-    expect(quickActionsFor(as("senator"))).toEqual(
+    expect(quickActionsFor(as("senator"), { minutes: true })).toEqual(
       QUICK_ACTIONS.map((a) => a.key),
     );
-    expect(quickActionsFor(as("viewer", "leadership"))).toHaveLength(9);
+    expect(
+      quickActionsFor(as("viewer", "leadership"), { minutes: true }),
+    ).toHaveLength(9);
+    expect(quickActionsFor(as("leadership"), { minutes: false })).not.toContain(
+      "minutes",
+    );
   });
 
   it("maps a letter to an offered action only", () => {

@@ -55,10 +55,7 @@ export function LinkedRecords({
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const excluded = new Set([
-    `${self.type}:${self.id}`,
-    ...items.map((i) => `${i.type}:${i.id}`),
-  ]);
+  const excluded = new Set(items.map((i) => `${i.type}:${i.id}`));
 
   function add(record: LinkCandidate) {
     start(async () => {
@@ -164,6 +161,7 @@ export function LinkedRecords({
       >
         <RecordPicker
           onPick={add}
+          self={`${self.type}:${self.id}`}
           excluded={excluded}
           allowedTypes={allowedTypes}
           pending={pending}

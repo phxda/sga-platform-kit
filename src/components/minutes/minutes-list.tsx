@@ -51,8 +51,9 @@ export function MinutesList({
       </PanelHeading>
       {rows.length === 0 ? (
         <EmptyState title="No minutes yet" action={upload}>
-          Upload a meeting&apos;s minutes and the action items in them are
-          suggested for you to accept.
+          {canUpload
+            ? "Upload a meeting's minutes and the action items in them are suggested for you to accept."
+            : "Minutes uploaded for this committee show here."}
         </EmptyState>
       ) : (
         <ul className="divide-y divide-line">

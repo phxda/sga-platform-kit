@@ -47,7 +47,7 @@ import {
   listReportInitiatives,
   mineFilters,
 } from "@/server/queries/my-work";
-import { listMyPendingMinutes } from "@/server/queries/minutes";
+import { listMyPendingMinutes, minutesOffered } from "@/server/queries/minutes";
 import { listMyFinanceAttention } from "@/server/queries/finance";
 import { listMyNotebook, listSharedByOthers } from "@/server/queries/notebook";
 import { listTasks } from "@/server/queries/tasks";
@@ -243,7 +243,9 @@ async function Content({
       </p>
 
       <div className="mt-5">
-        <QuickLogBar actions={quickActionsFor(access)} />
+        <QuickLogBar
+          actions={quickActionsFor(access, { minutes: await minutesOffered() })}
+        />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

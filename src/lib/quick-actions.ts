@@ -102,11 +102,19 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
 export const quickAction = (key: QuickActionKey): QuickAction =>
   QUICK_ACTIONS.find((a) => a.key === key)!;
 
-/** The actions this member may use. The database still enforces; this hides what it would refuse. */
-export function quickActionsFor(access: Access): QuickActionKey[] {
-  return QUICK_ACTIONS.filter((action) =>
-    action.capabilities.some((capability) => can(access, capability)),
-  ).map((action) => action.key);
+/**
+ * The actions this member may use. The database still enforces; this hides what it would refuse.
+ * `minutes`: whether minutes processing is on.
+ */
+export function quickActionsFor(
+  access: Access,
+  { minutes }: { minutes: boolean },
+): QuickActionKey[] {
+  return QUICK_ACTIONS.filter((action) => minutes || action.key !== "minutes")
+    .filter((action) =>
+      action.capabilities.some((capability) => can(access, capability)),
+    )
+    .map((action) => action.key);
 }
 
 /** The action a letter opens, among those offered. */

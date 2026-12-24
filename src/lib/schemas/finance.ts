@@ -151,7 +151,11 @@ export const FINANCE_LINK_TYPES = [
 
 export const linkFinanceRecordSchema = z.object({
   financeRequestId: z.guid(),
-  to: z.object({ type: z.enum(FINANCE_LINK_TYPES), id: z.guid() }),
+  // "document" puts back one that was just removed (Undo).
+  to: z.object({
+    type: z.enum([...FINANCE_LINK_TYPES, "document"]),
+    id: z.guid(),
+  }),
 });
 
 export const unlinkFinanceRecordSchema = z.object({

@@ -81,6 +81,13 @@ export const TABS: readonly Tab[] = [
   },
 ];
 
+/** The tab a letter after `G` opens. Finance and Calendar both have F: Finance wins for those who see it. */
+export const tabForShortcut = <T extends { shortcut: string }>(
+  tabs: readonly T[],
+  letter: string,
+): T | undefined =>
+  tabs.findLast((t) => t.shortcut.toLowerCase() === letter.toLowerCase());
+
 export const tabByKey = (key: TabKey): Tab =>
   TABS.find((tab) => tab.key === key)!;
 

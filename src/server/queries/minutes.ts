@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { DOCUMENT_BUCKET } from "@/lib/documents";
 import type {
   MinutesRecordRef,
@@ -286,6 +287,12 @@ export function hasMinutesKey(): boolean {
   return hasAutofillKey() || fakeExtractionEnabled();
 }
 
+/** Whether minutes can be processed now, so "Upload minutes" is worth offering. */
+export const minutesOffered = cache(
+  async (): Promise<boolean> =>
+    hasMinutesKey() && autofillOffered(await getMinutesGate(), true),
+);
+
 export type MinutesUploadData = {
   committees: { id: string; name: string }[];
   maxUploadMb: number;
@@ -295,14 +302,14 @@ export type MinutesUploadData = {
 
 /** What the upload screen needs: the committees, the file size limit, and whether it is on. */
 export async function getMinutesUploadData(): Promise<MinutesUploadData> {
-  const [committees, maxUploadMb, gate] = await Promise.all([
+  const [committees, maxUploadMb, available] = await Promise.all([
     listCommittees(),
     getMaxUploadMb(),
-    getMinutesGate(),
+    minutesOffered(),
   ]);
   return {
     committees: committees.map((c) => ({ id: c.id, name: c.name })),
     maxUploadMb,
-    available: autofillOffered(gate, hasMinutesKey()),
+    available,
   };
 }

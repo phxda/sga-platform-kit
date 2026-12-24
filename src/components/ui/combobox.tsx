@@ -224,7 +224,11 @@ export function MemberOrCommitteePicker({
       options={options}
       value={value}
       onValueChange={onValueChange}
-      placeholder="Search members and committees"
+      placeholder={
+        assignees.some((a) => a.kind === "committee")
+          ? "Search members and committees"
+          : "Search members"
+      }
       {...rest}
     />
   );

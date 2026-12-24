@@ -58,6 +58,12 @@ export function FinanceDocuments({
           financeRequestId: requestId,
         })
       }
+      reattach={(item) =>
+        linkFinanceRecord({
+          financeRequestId: requestId,
+          to: { type: "document", id: item.id },
+        })
+      }
     />
   );
 }

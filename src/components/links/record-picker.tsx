@@ -17,17 +17,20 @@ import type { LinkCandidate } from "@/server/queries/links";
 /**
  * Reusable "Link records" picker: type filter, title search, and pasted record IDs
  * (`COM-0108` resolves straight to that record). Calls `onPick` with the chosen record;
- * records in `excluded` (the record itself and what it is already linked to) are shown
- * as unavailable.
+ * records in `excluded` (what it is already linked to) are shown as unavailable, and the
+ * record itself (`self`) not at all.
  */
 export function RecordPicker({
   onPick,
+  self,
   excluded,
   allowedTypes = RECORD_TYPES,
   pending = false,
   pickLabel = "Link",
 }: {
   onPick: (record: LinkCandidate) => void;
+  /** `type:id` of the record being linked, left out of the results. */
+  self?: string;
   /** `type:id` keys that cannot be picked. */
   excluded: ReadonlySet<string>;
   allowedTypes?: readonly RecordType[];
@@ -60,6 +63,7 @@ export function RecordPicker({
     return () => clearTimeout(handle);
   }, [query, type, allowedTypes]);
 
+  const matches = results?.filter((r) => `${r.type}:${r.id}` !== self);
   const pasted = parseRecordRef(query);
   const typeOptions = [
     { value: "all", label: "All record types" },
@@ -107,12 +111,12 @@ export function RecordPicker({
         aria-busy={results === null}
         className="-mx-1 max-h-72 divide-y divide-line overflow-y-auto"
       >
-        {results?.length === 0 && (
+        {matches?.length === 0 && (
           <li className="px-1 py-3 text-table text-ink-muted">
             No records match.
           </li>
         )}
-        {results?.map((record) => {
+        {matches?.map((record) => {
           const unavailable = excluded.has(`${record.type}:${record.id}`);
           return (
             <li
