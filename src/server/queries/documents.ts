@@ -31,7 +31,8 @@ export async function getMaxUploadMb(): Promise<number> {
   const { data } = await supabase
     .from("settings")
     .select("max_upload_mb")
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   return data?.max_upload_mb ?? 25;
 }
 
@@ -46,7 +47,8 @@ export async function listDocumentsFor(
     .select("link_id, linked_id, created_at")
     .eq("record_type", type)
     .eq("record_id", id)
-    .eq("linked_type", "document");
+    .eq("linked_type", "document")
+    .throwOnError();
   const linkOf = new Map((links ?? []).map((l) => [l.linked_id!, l.link_id!]));
   if (linkOf.size === 0) return [];
 
@@ -57,7 +59,8 @@ export async function listDocumentsFor(
     )
     .in("id", [...linkOf.keys()])
     .eq("is_archived", false)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .throwOnError();
 
   const rows = docs ?? [];
   const inline = rows.filter(

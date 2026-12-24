@@ -80,19 +80,22 @@ export const getInitiativeListOptions = cache(
           .select("id, name")
           .eq("is_archived", false)
           .order("sort_order")
-          .order("name"),
+          .order("name")
+          .throwOnError(),
         supabase
           .from("departments")
           .select("id, name")
           .eq("is_archived", false)
           .order("name")
-          .limit(1000),
+          .limit(1000)
+          .throwOnError(),
         supabase
           .from("contacts")
           .select("id, full_name")
           .eq("is_archived", false)
           .order("full_name")
-          .limit(1000),
+          .limit(1000)
+          .throwOnError(),
       ]);
     const statusOptions = statuses.map((s) => ({
       id: s.id,
@@ -181,13 +184,14 @@ export async function listInitiativeRows(
     await Promise.all([
       getMemberDirectory(),
       getConfigList("categories", true),
-      supabase.from("committees").select("id, name"),
+      supabase.from("committees").select("id, name").throwOnError(),
       // The initiatives of the committees this person leads: all that edit rights need.
       access.leadCommitteeIds.length
         ? supabase
             .from("initiative_committees")
             .select("initiative_id, committee_id")
             .in("committee_id", [...access.leadCommitteeIds])
+            .throwOnError()
         : Promise.resolve({ data: [] }),
       // Every outcome, archived included, so a closed initiative always shows its label.
       getConfigList("outcomes", true),

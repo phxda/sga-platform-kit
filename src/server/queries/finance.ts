@@ -207,7 +207,8 @@ export async function getFinanceRequest(
     .from("finance_requests")
     .select(DETAIL_COLUMNS)
     .eq("ref", ref.toUpperCase())
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   if (!data) return null;
   const r = data as unknown as Raw;
   return {
@@ -234,7 +235,8 @@ export async function listFinanceActions(
     )
     .eq("finance_request_id", financeRequestId)
     .order("occurred_on", { ascending: false })
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .throwOnError();
   type A = {
     id: string;
     occurred_on: string;
@@ -280,7 +282,8 @@ export async function listFinanceAudit(
     .eq("entity_id", financeRequestId)
     .order("occurred_at", { ascending: false })
     .order("id", { ascending: false })
-    .limit(500);
+    .limit(500)
+    .throwOnError();
   return (data ?? []).map((r) => ({
     id: r.id,
     occurredAt: r.occurred_at,
@@ -308,7 +311,7 @@ export async function listFinanceStatuses(
     .order("sort_order")
     .order("label");
   if (!opts.includeArchived) request = request.eq("is_archived", false);
-  const { data } = await request;
+  const { data } = await request.throwOnError();
   return (data ?? []).map((s) => ({
     id: s.id,
     label: s.label,
@@ -324,13 +327,16 @@ export async function listFinanceContactOptions(): Promise<
 > {
   if (!(await hasFinanceAccess())) return [];
   const supabase = await createClient();
-  const { data: ids } = await supabase.rpc("finance_contact_member_ids");
+  const { data: ids } = await supabase
+    .rpc("finance_contact_member_ids")
+    .throwOnError();
   if (!ids || ids.length === 0) return [];
   const { data } = await supabase
     .from("members")
     .select("id, full_name, preferred_name, display_name")
     .in("id", ids as unknown as string[])
-    .order("full_name");
+    .order("full_name")
+    .throwOnError();
   return (data ?? []).map((m) => ({ id: m.id, name: nameOf(m)! }));
 }
 
@@ -347,7 +353,8 @@ export async function financeLinkTargets(
   const { data } = await supabase
     .from("finance_requests")
     .select("id, ref, title")
-    .in("id", ids);
+    .in("id", ids)
+    .throwOnError();
   for (const f of data ?? [])
     out.set(f.id, {
       type: "finance_request",
@@ -430,7 +437,8 @@ async function readOpen(contactId?: string): Promise<{
       .from("settings")
       .select("finance_stall_days")
       .eq("id", true)
-      .single(),
+      .single()
+      .throwOnError(),
     (() => {
       let q = supabase
         .from("finance_requests")
@@ -442,7 +450,8 @@ async function readOpen(contactId?: string): Promise<{
       if (contactId) q = q.eq("sga_contact_member_id", contactId);
       return q
         .order("due_date", { ascending: true, nullsFirst: false })
-        .limit(OPEN_LIMIT);
+        .limit(OPEN_LIMIT)
+        .throwOnError();
     })(),
   ]);
   const stallDays = settings?.finance_stall_days ?? 14;

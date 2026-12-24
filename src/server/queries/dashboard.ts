@@ -258,7 +258,8 @@ export async function listUpcomingDeadlines(
       .select(TASK_SELECT)
       .order("due_date")
       .order("id")
-      .limit(limit),
+      .limit(limit)
+      .throwOnError(),
     supabase
       .rpc("filter_initiatives", {
         p_filters: filtersToJson(filters),
@@ -270,11 +271,9 @@ export async function listUpcomingDeadlines(
       .is("closed_at", null)
       .order("target_date")
       .order("id")
-      .limit(limit),
+      .limit(limit)
+      .throwOnError(),
   ]);
-  if (tasks.error) throw new Error(`filter_tasks: ${tasks.error.message}`);
-  if (initiatives.error)
-    throw new Error(`filter_initiatives: ${initiatives.error.message}`);
   const rows: Deadline[] = [
     ...((tasks.data ?? []) as unknown as RawTask[]).map((t): Deadline => ({
       kind: "task",
@@ -315,14 +314,16 @@ export const getDashboardContext = cache(
             .select("initiative_id")
             .eq("requested_by", access.memberId)
             .is("resolved_at", null)
+            .throwOnError()
         : Promise.resolve({ data: [] }),
       access.leadCommitteeIds.length
         ? supabase
             .from("initiative_committees")
             .select("initiative_id")
             .in("committee_id", [...access.leadCommitteeIds])
+            .throwOnError()
         : Promise.resolve({ data: [] }),
-      supabase.from("terms").select("name, starts_on, ends_on"),
+      supabase.from("terms").select("name, starts_on, ends_on").throwOnError(),
     ]);
     return {
       requestedIds: new Set(

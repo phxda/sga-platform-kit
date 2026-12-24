@@ -22,7 +22,8 @@ export async function listCommittees() {
     .select("id, name, kind, description")
     .eq("is_archived", false)
     .order("sort_order")
-    .order("name");
+    .order("name")
+    .throwOnError();
   return data ?? [];
 }
 
@@ -33,7 +34,8 @@ export async function getCommitteePage(id: string) {
     .from("committees")
     .select("id, name, kind, description")
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   if (!committee) return null;
 
   // Current positions only (is_current), with the committee a position gives (the assignment's,
@@ -45,12 +47,14 @@ export async function getCommitteePage(id: string) {
         "member_id, committee_role, members!member_id(id, display_name, status)",
       )
       .eq("committee_id", id)
-      .eq("is_current", true),
+      .eq("is_current", true)
+      .throwOnError(),
     supabase
       .from("committee_memberships")
       .select("member_id, members!member_id(id, display_name, status)")
       .eq("committee_id", id)
-      .is("left_at", null),
+      .is("left_at", null)
+      .throwOnError(),
   ]);
 
   const byId = new Map<
@@ -91,7 +95,8 @@ export async function getMemberProfile(id: string) {
     .from("members")
     .select("id, display_name, email, status")
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   if (!member || member.status !== "active") return null;
 
   const [pos, liaison, owned] = await Promise.all([
@@ -99,18 +104,21 @@ export async function getMemberProfile(id: string) {
       .from("member_positions")
       .select("class_year, positions(name, tier), committees(id, name)")
       .eq("member_id", id)
-      .is("ended_at", null),
+      .is("ended_at", null)
+      .throwOnError(),
     supabase
       .from("relationship_owners")
       .select(
         "id, role_label, departments(id, ref, name), contacts(id, ref, full_name)",
       )
       .eq("member_id", id)
-      .is("ended_at", null),
+      .is("ended_at", null)
+      .throwOnError(),
     supabase
       .from("initiative_owners")
       .select("id, role, initiatives(id, ref, title)")
-      .eq("member_id", id),
+      .eq("member_id", id)
+      .throwOnError(),
   ]);
 
   const owners = owned.data ?? [];
@@ -147,6 +155,7 @@ export async function listActiveMemberIds() {
     .from("members")
     .select("id, display_name")
     .eq("status", "active")
-    .order("display_name");
+    .order("display_name")
+    .throwOnError();
   return data ?? [];
 }

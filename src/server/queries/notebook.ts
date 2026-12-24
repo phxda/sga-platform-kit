@@ -36,7 +36,8 @@ export const listMyNotebook = cache(
       .eq("owner_id", memberId)
       .order("updated_at", { ascending: false })
       .order("id")
-      .limit(NOTEBOOK_LIMIT);
+      .limit(NOTEBOOK_LIMIT)
+      .throwOnError();
     return (data ?? []).map((r) => ({
       id: r.id,
       visibility: r.visibility,
@@ -65,7 +66,8 @@ export async function listSharedByOthers(
     .neq("owner_id", memberId)
     .order("updated_at", { ascending: false })
     .order("id")
-    .limit(NOTEBOOK_LIMIT);
+    .limit(NOTEBOOK_LIMIT)
+    .throwOnError();
   return (data ?? []).map((r) => ({
     id: r.id,
     visibility: r.visibility,

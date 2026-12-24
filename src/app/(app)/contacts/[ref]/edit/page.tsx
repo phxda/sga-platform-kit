@@ -7,10 +7,7 @@ import { AccessDenied } from "@/components/shell/access-denied";
 import { Panel } from "@/components/ui/panel";
 import { can } from "@/lib/permissions";
 import { getCustomFieldDefs } from "@/server/queries/custom-fields";
-import {
-  getDirectoryOptions,
-  getContactPage,
-} from "@/server/queries/directory";
+import { getDirectoryOptions, getContact } from "@/server/queries/directory";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ListSkeleton } from "@/components/ui/page-skeleton";
@@ -22,14 +19,13 @@ async function Content({ params }: { params: Promise<{ ref: string }> }) {
   const { ref } = await params;
   const access = await getMyAccess();
   if (!can(access, "log_records")) return <AccessDenied />;
-  const [page, defs, members, options] = await Promise.all([
-    getContactPage(ref.toUpperCase()),
+  const [r, defs, members, options] = await Promise.all([
+    getContact(ref.toUpperCase()),
     getCustomFieldDefs("contact"),
     getMemberDirectory(),
     getDirectoryOptions(),
   ]);
-  if (!page) notFound();
-  const r = page.contact;
+  if (!r) notFound();
   return (
     <>
       <Breadcrumb

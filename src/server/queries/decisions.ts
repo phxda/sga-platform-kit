@@ -51,7 +51,7 @@ export async function listDecisions(q: string): Promise<DecisionRow[]> {
     query = query.or(
       `title.ilike.%${needle}%,ref.ilike.%${needle}%,decided_by.ilike.%${needle}%,description.ilike.%${needle}%`,
     );
-  const { data } = await query;
+  const { data } = await query.throwOnError();
   return (data ?? []).map(toRow);
 }
 
@@ -61,6 +61,7 @@ export async function getDecision(ref: string): Promise<DecisionRow | null> {
     .from("decisions")
     .select(COLUMNS)
     .eq("ref", ref)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   return data ? toRow(data) : null;
 }

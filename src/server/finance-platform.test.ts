@@ -6,6 +6,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // fails the test if it is touched for finance data.
 
 const rpc = vi.fn();
+/** A finished query: awaited as it is, or after .throwOnError(). */
+const answers = (data: unknown[]) => {
+  const result = Promise.resolve({ data, error: null });
+  return Object.assign(result, { throwOnError: () => result });
+};
 const from = vi.fn();
 let allowed = false;
 
@@ -39,7 +44,7 @@ beforeEach(() => {
   allowed = false;
   rpc.mockReset();
   from.mockReset();
-  rpc.mockResolvedValue({ data: [], error: null });
+  rpc.mockImplementation(() => answers([]));
 });
 
 describe("a member without finance access", () => {
@@ -51,8 +56,8 @@ describe("a member without finance access", () => {
 
   it("search asks for them when access is held, and merges the rows", async () => {
     allowed = true;
-    rpc.mockImplementation(async (name: string) => ({
-      data:
+    rpc.mockImplementation((name: string) =>
+      answers(
         name === "search_finance"
           ? [
               {
@@ -69,8 +74,8 @@ describe("a member without finance access", () => {
               },
             ]
           : [],
-      error: null,
-    }));
+      ),
+    );
     const results = await searchAll("Quokka");
     expect(results.map((r) => r.type)).toEqual(["finance_request"]);
     expect(results[0]?.url).toBe("/finance/FIN-0001");

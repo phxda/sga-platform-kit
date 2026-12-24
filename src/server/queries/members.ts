@@ -58,7 +58,8 @@ export async function getMemberPositions(
     .from("member_positions")
     .select("id, class_year, positions(name, tier), committees(name)")
     .eq("member_id", memberId)
-    .is("ended_at", null);
+    .is("ended_at", null)
+    .throwOnError();
   return (data ?? []).map((row) => ({
     id: row.id,
     label: labelFor(row),
@@ -75,14 +76,16 @@ export async function getInviteOptions() {
       .select("id, name, tier, requires_committee, requires_class_year")
       .eq("is_archived", false)
       .order("sort_order")
-      .order("name"),
+      .order("name")
+      .throwOnError(),
     supabase
       .from("committees")
       .select("id, name")
       .eq("kind", "standing")
       .eq("is_archived", false)
       .order("sort_order")
-      .order("name"),
+      .order("name")
+      .throwOnError(),
   ]);
   return {
     positions: positions.data ?? [],
@@ -110,7 +113,8 @@ export async function listInvitations() {
     .select(
       "id, email, expires_at, last_sent_at, send_count, accepted_at, revoked_at, created_at, members!member_id(id, full_name, member_positions!member_id(class_year, ended_at, positions(name, tier), committees(name)))",
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .throwOnError();
   return (data ?? []).map((row) => ({
     id: row.id,
     email: row.email,
@@ -132,7 +136,8 @@ export async function listMembers() {
       "id, email, display_name, status, member_positions!member_id(class_year, ended_at, positions(name, tier), committees(name))",
     )
     .neq("status", "invited")
-    .order("display_name");
+    .order("display_name")
+    .throwOnError();
   return (data ?? []).map((row) => ({
     id: row.id,
     email: row.email,
@@ -155,7 +160,8 @@ export const getMemberDirectory = cache(async (): Promise<MemberChoice[]> => {
     .from("members")
     .select("id, display_name, status")
     .neq("status", "invited")
-    .order("display_name");
+    .order("display_name")
+    .throwOnError();
   return (data ?? []).map((row) => ({
     id: row.id,
     name: row.display_name,

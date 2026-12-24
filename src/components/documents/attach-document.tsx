@@ -22,7 +22,6 @@ import {
   type RecordType,
 } from "@/lib/record-types";
 import type { LinkCandidate } from "@/server/queries/links";
-import { createClient } from "@/lib/supabase/browser";
 import {
   attachLink,
   attachUploadedFile,
@@ -165,6 +164,7 @@ export function AttachDocumentSheet({
       });
       if (!prepared.ok) return setError(prepared.error.message);
       const { documentId, path, mimeType } = prepared.data;
+      const { createClient } = await import("@/lib/supabase/browser");
       const { error: uploadError } = await createClient()
         .storage.from(DOCUMENT_BUCKET)
         .upload(path, file, { contentType: mimeType, upsert: false });
@@ -187,6 +187,8 @@ export function AttachDocumentSheet({
         return setError(saved.error.message);
       }
       done("Document attached");
+    } catch {
+      setError("The upload failed. Reload the page and try again.");
     } finally {
       setBusy(false);
     }

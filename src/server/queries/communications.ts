@@ -56,7 +56,8 @@ export const getCommunicationOptions = cache(async () => {
       .select("id, ref, full_name, title, department_id, departments(name)")
       .eq("is_archived", false)
       .order("full_name")
-      .limit(2000),
+      .limit(2000)
+      .throwOnError(),
   ]);
   return {
     channels: channels.map((c): CommChannelOption => ({
@@ -263,26 +264,30 @@ export const getCommunicationRecord = cache(
         "id, ref, occurred_at, subject, summary, questions_raised, source_url, outcome, closure_notes, closed_at, channel_id, status_id, responsible_member_id, created_by, created_at, custom_fields, contacts(id, ref, full_name, title), departments(id, ref, name)",
       )
       .eq("ref", ref)
-      .maybeSingle();
+      .maybeSingle()
+      .throwOnError();
     if (!c || !c.contacts) return null;
     const [participants, responses, commitments] = await Promise.all([
       supabase
         .from("communication_participants")
         .select("member_id")
-        .eq("communication_id", c.id),
+        .eq("communication_id", c.id)
+        .throwOnError(),
       supabase
         .from("communication_responses")
         .select(
           "id, received_at, summary, responder_name, recorded_by, contacts(ref, full_name)",
         )
         .eq("communication_id", c.id)
-        .order("received_at", { ascending: false }),
+        .order("received_at", { ascending: false })
+        .throwOnError(),
       supabase
         .from("communication_commitments")
         .select("id, party, description, due_date, status, resolved_at")
         .eq("communication_id", c.id)
         .order("due_date", { ascending: true, nullsFirst: false })
-        .order("created_at"),
+        .order("created_at")
+        .throwOnError(),
     ]);
     return {
       id: c.id,

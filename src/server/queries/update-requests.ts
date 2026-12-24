@@ -25,7 +25,8 @@ export async function listPendingUpdateRequests(
     )
     .eq("initiative_id", initiativeId)
     .is("resolved_at", null)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .throwOnError();
   return (data ?? []).map((r) => ({
     id: r.id,
     requestedBy: r.requested_by,

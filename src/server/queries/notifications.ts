@@ -14,7 +14,8 @@ export type NotificationItem = {
 
 export const NOTIFICATION_LIST_LIMIT = 20;
 
-/** The signed-in member's newest notifications and their unread count (RLS: own rows only). */
+/** The signed-in member's newest notifications and their unread count (RLS: own
+ * rows only). A failed read shows an empty bell rather than failing every page around it. */
 export async function getMyNotifications(): Promise<{
   unread: number;
   items: NotificationItem[];
@@ -52,7 +53,8 @@ export async function getMyEmailPreferences(): Promise<
   const supabase = await createClient();
   const { data } = await supabase
     .from("notification_preferences")
-    .select("event, email_enabled");
+    .select("event, email_enabled")
+    .throwOnError();
   return Object.fromEntries(
     (data ?? []).map((row) => [row.event, row.email_enabled]),
   );

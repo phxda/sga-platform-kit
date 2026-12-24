@@ -11,7 +11,7 @@ export type Period = { from: string; to: string };
  */
 export const getDefaultPeriod = cache(async (): Promise<Period> => {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("default_period").single();
+  const { data } = await supabase.rpc("default_period").single().throwOnError();
   if (data) return { from: data.period_from, to: data.period_to };
   const today = new Date().toISOString().slice(0, 10);
   return { from: today, to: today };

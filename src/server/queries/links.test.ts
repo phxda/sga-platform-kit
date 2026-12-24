@@ -12,6 +12,11 @@ vi.mock("@/server/finance-access", () => ({
 }));
 vi.mock("@/server/queries/members", () => ({ getMyAccess: vi.fn() }));
 vi.mock("@/server/queries/directory", () => ({ safeSearch: (q: string) => q }));
+/** A finished query: awaited as it is, or after .throwOnError(). */
+const answers = (data: unknown[]) => {
+  const result = Promise.resolve({ data });
+  return Object.assign(result, { throwOnError: () => result });
+};
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     from: (table: string) => {
@@ -19,8 +24,8 @@ vi.mock("@/lib/supabase/server", () => ({
         const b = {
           select: () => b,
           eq: () => b,
-          order: async () => ({
-            data: [
+          order: () =>
+            answers([
               {
                 link_id: "l1",
                 linked_type: "finance_request",
@@ -28,8 +33,7 @@ vi.mock("@/lib/supabase/server", () => ({
                 note: null,
                 created_at: "2026-01-01",
               },
-            ],
-          }),
+            ]),
         };
         return b;
       }
@@ -37,13 +41,12 @@ vi.mock("@/lib/supabase/server", () => ({
         finTable();
         return {
           select: () => ({
-            in: async () => ({
-              data: [{ id: FIN_ID, ref: "FIN-0001", title: "Chess travel" }],
-            }),
+            in: () =>
+              answers([{ id: FIN_ID, ref: "FIN-0001", title: "Chess travel" }]),
           }),
         };
       }
-      return { select: () => ({ in: async () => ({ data: [] }) }) };
+      return { select: () => ({ in: () => answers([]) }) };
     },
   }),
 }));

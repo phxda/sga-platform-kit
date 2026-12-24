@@ -18,7 +18,7 @@ export const getSettings = cache(async () => {
   return data;
 });
 
-/** The logo's public URL, or null for the "SGA LOGO" placeholder (D8). */
+/** The logo's public URL, or null for the "SGA LOGO" placeholder (D8), also when the read fails. */
 export const getLogoSrc = cache(async (): Promise<string | null> => {
   const supabase = await createClient();
   const { data } = await supabase.rpc("public_branding");
@@ -29,7 +29,8 @@ export async function getEscalationPositionIds(): Promise<string[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("escalation_recipient_positions")
-    .select("position_id");
+    .select("position_id")
+    .throwOnError();
   return (data ?? []).map((r) => r.position_id);
 }
 
@@ -72,14 +73,18 @@ export async function getListUsage(
   list: ConfigListKey,
 ): Promise<Record<string, number>> {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("config_list_usage", { p_list: list });
+  const { data } = await supabase
+    .rpc("config_list_usage", { p_list: list })
+    .throwOnError();
   return Object.fromEntries((data ?? []).map((r) => [r.id, Number(r.uses)]));
 }
 
 /** This month's autofill calls (D11). */
 export async function getAutofillUsage() {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("autofill_usage_this_month");
+  const { data } = await supabase
+    .rpc("autofill_usage_this_month")
+    .throwOnError();
   const row = data?.[0];
   return {
     calls: Number(row?.calls ?? 0),
@@ -90,7 +95,7 @@ export async function getAutofillUsage() {
 /** This month's calls split by feature (Leadership only; zeros otherwise). */
 export async function getAiUsageSplit() {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("ai_usage_this_month");
+  const { data } = await supabase.rpc("ai_usage_this_month").throwOnError();
   const row = data?.[0];
   return {
     autofill: Number(row?.autofill_calls ?? 0),

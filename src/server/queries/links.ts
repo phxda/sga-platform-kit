@@ -107,7 +107,8 @@ async function byIds(type: RecordType, ids: string[]) {
   const { data } = await supabase
     .from(CONFIG[type].table as "contacts")
     .select(columns(type))
-    .in("id", ids);
+    .in("id", ids)
+    .throwOnError();
   for (const row of (data ?? []) as unknown as Row[])
     out.set(row.id, toCandidate(type, row));
   return out;
@@ -124,7 +125,8 @@ export async function getLinkedRecords(
     .select("link_id, linked_type, linked_id, note, created_at")
     .eq("record_type", type)
     .eq("record_id", id)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .throwOnError();
   const rows = data ?? [];
   const found = await Promise.all(
     RECORD_TYPES.map((t) =>
@@ -176,7 +178,8 @@ export async function searchLinkable(
       .from(CONFIG[pasted.type].table as "contacts")
       .select(columns(pasted.type))
       .eq("ref", pasted.ref)
-      .maybeSingle();
+      .maybeSingle()
+      .throwOnError();
     return data ? [toCandidate(pasted.type, data as unknown as Row)] : [];
   }
   const needle = safeSearch(q);
@@ -189,7 +192,9 @@ export async function searchLinkable(
         .limit(limit);
       if (needle) query = query.ilike(cfg.title as "full_name", `%${needle}%`);
       if (cfg.archivable) query = query.eq("is_archived", false);
-      const { data } = await query.order(cfg.title as "full_name");
+      const { data } = await query
+        .order(cfg.title as "full_name")
+        .throwOnError();
       return ((data ?? []) as unknown as Row[]).map((r) => toCandidate(t, r));
     }),
   );

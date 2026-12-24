@@ -61,7 +61,7 @@ export async function listContacts(f: DirectoryFilters): Promise<ContactRow[]> {
   }
   if (f.departmentId) query = query.eq("department_id", f.departmentId);
   if (f.subject) query = query.contains("subject_areas", [f.subject]);
-  const { data } = await query;
+  const { data } = await query.throwOnError();
   const rows = data ?? [];
   const activity = rows.length
     ? await supabase
@@ -71,6 +71,7 @@ export async function listContacts(f: DirectoryFilters): Promise<ContactRow[]> {
           "contact_id",
           rows.map((r) => r.id),
         )
+        .throwOnError()
     : { data: [] };
   const last = new Map(
     (activity.data ?? []).map((a) => [a.contact_id, a.last_interaction_at]),
@@ -111,7 +112,7 @@ export async function listDepartments(
   }
   if (f.kind) query = query.eq("kind", f.kind);
   if (f.subject) query = query.contains("subject_areas", [f.subject]);
-  const { data } = await query;
+  const { data } = await query.throwOnError();
   const rows = data ?? [];
   const ids = rows.map((r) => r.id);
   const [activity, contacts] = ids.length
@@ -119,12 +120,14 @@ export async function listDepartments(
         supabase
           .from("department_activity")
           .select("department_id, last_interaction_at")
-          .in("department_id", ids),
+          .in("department_id", ids)
+          .throwOnError(),
         supabase
           .from("contacts")
           .select("department_id")
           .eq("is_archived", false)
-          .in("department_id", ids),
+          .in("department_id", ids)
+          .throwOnError(),
       ])
     : [{ data: [] }, { data: [] }];
   const last = new Map(
@@ -157,9 +160,18 @@ export const getDirectoryOptions = cache(async () => {
       .from("departments")
       .select("id, ref, name, kind")
       .eq("is_archived", false)
-      .order("name"),
-    supabase.from("contacts").select("subject_areas").limit(2000),
-    supabase.from("departments").select("subject_areas").limit(2000),
+      .order("name")
+      .throwOnError(),
+    supabase
+      .from("contacts")
+      .select("subject_areas")
+      .limit(2000)
+      .throwOnError(),
+    supabase
+      .from("departments")
+      .select("subject_areas")
+      .limit(2000)
+      .throwOnError(),
   ]);
   const subjects = new Set<string>();
   for (const row of [
@@ -197,7 +209,8 @@ async function owners(
         .from("relationship_owners")
         .select(select)
         .eq("contact_id", target.contactId)
-        .is("ended_at", null),
+        .is("ended_at", null)
+        .throwOnError(),
     );
   const depId = target.departmentId ?? inherited.departmentId;
   if (depId)
@@ -206,7 +219,8 @@ async function owners(
         .from("relationship_owners")
         .select(select)
         .eq("department_id", depId)
-        .is("ended_at", null),
+        .is("ended_at", null)
+        .throwOnError(),
     );
   const results = await Promise.all(queries);
   return results.flatMap((r) =>
@@ -251,13 +265,6 @@ export type InitiativeItem = {
   title: string;
   statusLabel: string;
   statusKind: string;
-};
-
-export type DocumentItem = {
-  id: string;
-  title: string;
-  kind: "file" | "link";
-  url: string | null;
 };
 
 const COMM_SELECT =
@@ -319,7 +326,8 @@ export async function listCommunicationsByIds(
     .from("communications")
     .select(COMM_SELECT)
     .in("id", ids)
-    .order("occurred_at", { ascending: true });
+    .order("occurred_at", { ascending: true })
+    .throwOnError();
   return ((data ?? []) as unknown as CommRow[]).map(toCommItem);
 }
 
@@ -327,7 +335,7 @@ export async function listCommunicationsByIds(
 async function linkedIds(
   type: "contact" | "department",
   id: string,
-  linkedType: "communication" | "initiative" | "document",
+  linkedType: "communication" | "initiative",
 ): Promise<string[]> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -335,7 +343,8 @@ async function linkedIds(
     .select("linked_id")
     .eq("record_type", type)
     .eq("record_id", id)
-    .eq("linked_type", linkedType);
+    .eq("linked_type", linkedType)
+    .throwOnError();
   return (data ?? []).map((r) => r.linked_id as string);
 }
 
@@ -370,7 +379,8 @@ async function allCommunicationRefs(
       .eq(commFilter.column, commFilter.value)
       .order("occurred_at", { ascending: false })
       .order("id")
-      .range(from, from + step - 1);
+      .range(from, from + step - 1)
+      .throwOnError();
     for (const r of data ?? []) byId.set(r.id, r);
     if ((data?.length ?? 0) < step) break;
   }
@@ -380,7 +390,8 @@ async function allCommunicationRefs(
       const { data } = await supabase
         .from("communications")
         .select("id, occurred_at")
-        .in("id", ids);
+        .in("id", ids)
+        .throwOnError();
       return data ?? [];
     }),
   );
@@ -395,7 +406,7 @@ async function allCommunicationRefs(
  * Everything the detail pages share: communication history (the latest `historyLimit`, oldest first,
  * of them plus the true total), the open commitments and open questions on all of the
  * record's communications, associated initiatives (linked to the record or to one of its
- * communications) and linked documents. Commitments, questions and initiatives are computed
+ * communications). Commitments, questions and initiatives are computed
  * over every communication, never just the ones the history shows.
  */
 async function related(
@@ -405,10 +416,9 @@ async function related(
   historyLimit = HISTORY_PAGE_SIZE,
 ) {
   const supabase = await createClient();
-  const [linkedComms, linkedInitiatives, linkedDocs] = await Promise.all([
+  const [linkedComms, linkedInitiatives] = await Promise.all([
     linkedIds(type, id, "communication"),
     linkedIds(type, id, "initiative"),
-    linkedIds(type, id, "document"),
   ]);
   const scope = await allCommunicationRefs(commFilter, linkedComms);
   const commIds = scope.map((r) => r.id);
@@ -421,7 +431,8 @@ async function related(
           const { data } = await supabase
             .from("communications")
             .select(COMM_SELECT)
-            .in("id", ids);
+            .in("id", ids)
+            .throwOnError();
           return (data ?? []) as unknown as CommRow[];
         }),
       ),
@@ -431,7 +442,8 @@ async function related(
             .from("communications")
             .select(COMM_SELECT)
             .not("questions_raised", "is", null)
-            .in("id", ids);
+            .in("id", ids)
+            .throwOnError();
           return (data ?? []) as unknown as CommRow[];
         }),
       ),
@@ -442,7 +454,8 @@ async function related(
             .select("linked_id")
             .eq("record_type", "communication")
             .eq("linked_type", "initiative")
-            .in("record_id", ids);
+            .in("record_id", ids)
+            .throwOnError();
           return data ?? [];
         }),
       ),
@@ -454,7 +467,8 @@ async function related(
               "id, party, description, due_date, communication_id, communications(ref)",
             )
             .eq("status", "open")
-            .in("communication_id", ids);
+            .in("communication_id", ids)
+            .throwOnError();
           return data ?? [];
         }),
       ),
@@ -476,29 +490,19 @@ async function related(
   const initiativeIds = new Set(linkedInitiatives);
   for (const r of linkRows.flat()) initiativeIds.add(r.linked_id as string);
 
-  const [initiatives, documents] = await Promise.all([
-    initiativeIds.size
-      ? Promise.all(
-          chunked([...initiativeIds]).map(async (ids) => {
-            const { data } = await supabase
-              .from("initiatives")
-              .select("id, ref, title, initiative_statuses(label, kind)")
-              .in("id", ids);
-            return data ?? [];
-          }),
-        ).then((r) => ({
-          data: r.flat().sort((a, b) => a.ref.localeCompare(b.ref)),
-        }))
-      : { data: [] },
-    linkedDocs.length
-      ? supabase
-          .from("documents")
-          .select("id, title, kind, url")
-          .eq("is_archived", false)
-          .in("id", linkedDocs)
-          .order("title")
-      : { data: [] },
-  ]);
+  const initiativeRows = await Promise.all(
+    chunked([...initiativeIds]).map(async (ids) => {
+      const { data } = await supabase
+        .from("initiatives")
+        .select("id, ref, title, initiative_statuses(label, kind)")
+        .in("id", ids)
+        .throwOnError();
+      return data ?? [];
+    }),
+  );
+  const initiatives = initiativeRows
+    .flat()
+    .sort((a, b) => a.ref.localeCompare(b.ref));
   const commitments = commitmentRows.flat().sort((a, b) => {
     if (a.due_date === b.due_date) return 0;
     if (!a.due_date) return 1;
@@ -517,36 +521,39 @@ async function related(
       communicationRef:
         (c.communications as unknown as { ref: string } | null)?.ref ?? "",
     })),
-    initiatives: (initiatives.data ?? []).map((i): InitiativeItem => ({
+    initiatives: initiatives.map((i): InitiativeItem => ({
       id: i.id,
       ref: i.ref,
       title: i.title,
       statusLabel: i.initiative_statuses?.label ?? "",
       statusKind: i.initiative_statuses?.kind ?? "proposed",
     })),
-    documents: (documents.data ?? []).map((d): DocumentItem => ({
-      id: d.id,
-      title: d.title,
-      kind: d.kind,
-      url: d.url,
-    })),
   };
+}
+
+/** The contact alone, with its department: all the edit form needs. */
+export async function getContact(ref: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("contacts")
+    .select("*, departments(id, ref, name, kind)")
+    .eq("ref", ref)
+    .maybeSingle()
+    .throwOnError();
+  return data && { ...data, customFields: valuesOf(data.custom_fields) };
 }
 
 export async function getContactPage(ref: string, historyLimit?: number) {
   const supabase = await createClient();
-  const { data: c } = await supabase
-    .from("contacts")
-    .select("*, departments(id, ref, name, kind)")
-    .eq("ref", ref)
-    .maybeSingle();
+  const c = await getContact(ref);
   if (!c) return null;
   const [activity, ownerRows, rel] = await Promise.all([
     supabase
       .from("contact_activity")
       .select("last_interaction_at, communication_count")
       .eq("contact_id", c.id)
-      .maybeSingle(),
+      .maybeSingle()
+      .throwOnError(),
     owners({ contactId: c.id }, { departmentId: c.department_id }),
     related(
       "contact",
@@ -556,10 +563,7 @@ export async function getContactPage(ref: string, historyLimit?: number) {
     ),
   ]);
   return {
-    contact: {
-      ...c,
-      customFields: valuesOf(c.custom_fields),
-    },
+    contact: c,
     department: c.departments,
     lastInteractionAt: activity.data?.last_interaction_at ?? null,
     communicationCount: Number(activity.data?.communication_count ?? 0),
@@ -568,13 +572,21 @@ export async function getContactPage(ref: string, historyLimit?: number) {
   };
 }
 
-export async function getDepartmentPage(ref: string, historyLimit?: number) {
+/** The department alone: all the edit form needs. */
+export async function getDepartment(ref: string) {
   const supabase = await createClient();
-  const { data: d } = await supabase
+  const { data } = await supabase
     .from("departments")
     .select("*")
     .eq("ref", ref)
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
+  return data && { ...data, customFields: valuesOf(data.custom_fields) };
+}
+
+export async function getDepartmentPage(ref: string, historyLimit?: number) {
+  const supabase = await createClient();
+  const d = await getDepartment(ref);
   if (!d) return null;
   const [activity, ownerRows, contacts, children, rel, parent] =
     await Promise.all([
@@ -582,20 +594,23 @@ export async function getDepartmentPage(ref: string, historyLimit?: number) {
         .from("department_activity")
         .select("last_interaction_at, communication_count")
         .eq("department_id", d.id)
-        .maybeSingle(),
+        .maybeSingle()
+        .throwOnError(),
       owners({ departmentId: d.id }, {}),
       supabase
         .from("contacts")
         .select("id, ref, full_name, title, email")
         .eq("department_id", d.id)
         .eq("is_archived", false)
-        .order("full_name"),
+        .order("full_name")
+        .throwOnError(),
       supabase
         .from("departments")
         .select("id, ref, name")
         .eq("parent_id", d.id)
         .eq("is_archived", false)
-        .order("name"),
+        .order("name")
+        .throwOnError(),
       related(
         "department",
         d.id,
@@ -608,11 +623,12 @@ export async function getDepartmentPage(ref: string, historyLimit?: number) {
             .select("id, ref, name")
             .eq("id", d.parent_id)
             .maybeSingle()
+            .throwOnError()
             .then((r) => r.data)
         : Promise.resolve(null),
     ]);
   return {
-    department: { ...d, customFields: valuesOf(d.custom_fields) },
+    department: d,
     parent,
     lastInteractionAt: activity.data?.last_interaction_at ?? null,
     communicationCount: Number(activity.data?.communication_count ?? 0),

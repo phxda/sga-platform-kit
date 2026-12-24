@@ -51,7 +51,7 @@ export async function listCalendarItems(
       memberId,
     );
   }
-  const { data: initiatives } = await initiativeQuery;
+  const { data: initiatives } = await initiativeQuery.throwOnError();
   const initiativeItems: CalendarItem[] = (
     (initiatives ?? []) as unknown as {
       id: string;
@@ -95,7 +95,8 @@ export async function listCalendarItems(
     const { data: parts } = await supabase
       .from("communication_participants")
       .select("communication_id")
-      .eq("member_id", memberId);
+      .eq("member_id", memberId)
+      .throwOnError();
     const ids = (parts ?? []).map((p) => p.communication_id);
     meetingQuery = meetingQuery.or(
       ids.length
@@ -103,7 +104,7 @@ export async function listCalendarItems(
         : `responsible_member_id.eq.${memberId}`,
     );
   }
-  const { data: meetings } = await meetingQuery;
+  const { data: meetings } = await meetingQuery.throwOnError();
   const now = Date.now();
   const meetingItems: CalendarItem[] = (
     (meetings ?? []) as unknown as {
@@ -147,7 +148,8 @@ export async function getMyCalendarFeed(): Promise<{
   const { data } = await supabase
     .from("calendar_feeds")
     .select("created_at, last_accessed_at")
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   return data
     ? { createdAt: data.created_at, lastAccessedAt: data.last_accessed_at }
     : null;

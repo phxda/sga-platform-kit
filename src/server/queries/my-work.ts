@@ -56,7 +56,8 @@ export async function listPendingRequestsOn(
     .in("initiative_id", [...initiativeIds])
     .is("resolved_at", null)
     .order("created_at", { ascending: true })
-    .order("id");
+    .order("id")
+    .throwOnError();
   return (data ?? []).flatMap((r) =>
     r.initiatives
       ? [
@@ -84,7 +85,8 @@ export async function listMyOwnerRoles(
     .from("initiative_owners")
     .select("initiative_id, role")
     .eq("member_id", memberId)
-    .limit(2000);
+    .limit(2000)
+    .throwOnError();
   const roles = new Map<string, MyRole>();
   for (const row of data ?? []) {
     // A member who both leads and supports is shown as the lead.
@@ -118,7 +120,8 @@ export async function listReportInitiatives(
     .select(
       "id, ref, title, outcome_explanation, outcomes(label), initiative_statuses(kind)",
     )
-    .in("id", unique);
+    .in("id", unique)
+    .throwOnError();
   return new Map(
     (data ?? []).map((r) => [
       r.id,

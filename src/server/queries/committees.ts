@@ -84,7 +84,8 @@ export async function getCommitteeAssignments(
       .is("closed_at", null)
       .order("target_date")
       .order("ref")
-      .limit(1000),
+      .limit(1000)
+      .throwOnError(),
     supabase
       .rpc("filter_tasks", {
         p_filters: filters,
@@ -95,11 +96,9 @@ export async function getCommitteeAssignments(
       )
       .order("due_date")
       .order("ref")
-      .limit(1000),
+      .limit(1000)
+      .throwOnError(),
   ]);
-  if (initiatives.error)
-    throw new Error(`committee assignments: ${initiatives.error.message}`);
-  if (tasks.error) throw new Error(`committee actions: ${tasks.error.message}`);
 
   const result = new Map<string, MemberAssignments>(
     memberIds.map((id) => [id, { memberId: id, initiatives: [], actions: [] }]),

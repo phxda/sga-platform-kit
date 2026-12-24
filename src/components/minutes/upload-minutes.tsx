@@ -19,7 +19,6 @@ import {
   MINUTES_UNAVAILABLE,
   MINUTES_UNSUPPORTED_MESSAGE,
 } from "@/lib/minutes";
-import { createClient } from "@/lib/supabase/browser";
 import {
   discardUpload,
   prepareDocumentUpload,
@@ -131,6 +130,7 @@ export function UploadMinutes({
         });
         if (!prepared.ok) return setFailure(prepared.error.message);
         const { documentId, path, mimeType } = prepared.data;
+        const { createClient } = await import("@/lib/supabase/browser");
         const { error: uploadError } = await createClient()
           .storage.from(DOCUMENT_BUCKET)
           .upload(path, file, { contentType: mimeType, upsert: false });

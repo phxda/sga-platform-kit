@@ -60,6 +60,22 @@ up rows but had none (initiative outcome, response contact, update status, posit
 assignment term, contact title and email trigram). Timings before and after on the 5x data are
 unchanged within noise, as expected; they keep these paths flat as the data grows past 5x.
 
+## Shared JavaScript (task 16.10)
+
+What every signed-in page downloads (framework, layouts and the shell), gzipped, from a production
+build of the commit before the task and the task itself:
+
+| Page     | Shared before | Shared after | Whole page before | Whole page after |
+| -------- | ------------- | ------------ | ----------------- | ---------------- |
+| Home     | 348.6 KB      | 235.9 KB     | 360.8 KB          | 261.2 KB         |
+| My Work  | 348.6 KB      | 235.9 KB     | 360.6 KB          | 261.1 KB         |
+| Contacts | 348.6 KB      | 235.9 KB     | 370.5 KB          | 260.9 KB         |
+
+68 KB of the saving is the Supabase browser client, now fetched when someone uploads a file. The
+rest is the +New forms, fetched when the +New menu or one of its sheets is first opened.
+Measured by summing the gzipped files that `.next/build-manifest.json` (`rootMainFiles`) and each
+page's client reference manifest (`entryJSFiles` of its layouts, then of the page) list.
+
 ## Re-running
 
 Restore the local database into a scratch one (`pg_dump | psql` into a new database), scale it

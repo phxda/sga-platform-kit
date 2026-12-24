@@ -30,28 +30,31 @@ export async function searchAll(
   const [main, finance, minutes] = await Promise.all([
     options.types && types?.length === 0
       ? Promise.resolve({ data: [], error: null })
-      : supabase.rpc("search", {
-          p_query: text,
-          ...(types ? { p_types: [...types] } : {}),
-          ...(options.limit ? { p_limit: options.limit } : {}),
-        }),
+      : supabase
+          .rpc("search", {
+            p_query: text,
+            ...(types ? { p_types: [...types] } : {}),
+            ...(options.limit ? { p_limit: options.limit } : {}),
+          })
+          .throwOnError(),
     wantsFinance && (await hasFinanceAccess())
-      ? supabase.rpc("search_finance", {
-          p_query: text,
-          ...(options.limit ? { p_limit: options.limit } : {}),
-        })
+      ? supabase
+          .rpc("search_finance", {
+            p_query: text,
+            ...(options.limit ? { p_limit: options.limit } : {}),
+          })
+          .throwOnError()
       : Promise.resolve({ data: [], error: null }),
     // Only the minutes the caller may read: the uploader, the committee and Leadership.
     wantsMinutes
-      ? supabase.rpc("search_minutes", {
-          p_query: text,
-          ...(options.limit ? { p_limit: options.limit } : {}),
-        })
+      ? supabase
+          .rpc("search_minutes", {
+            p_query: text,
+            ...(options.limit ? { p_limit: options.limit } : {}),
+          })
+          .throwOnError()
       : Promise.resolve({ data: [], error: null }),
   ]);
-  if (main.error) throw main.error;
-  if (finance.error) throw finance.error;
-  if (minutes.error) throw minutes.error;
   return [
     ...(main.data ?? []),
     ...(finance.data ?? []),

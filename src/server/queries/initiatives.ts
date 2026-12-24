@@ -47,12 +47,14 @@ export const getInitiativeRecord = cache(
         "id, ref, title, description, originating_member_id, category_id, status_id, start_date, target_date, notes, outcome_id, outcome_explanation, custom_fields, progress_summary, lessons_learned, handoff_notes, created_at, last_update_at, closed_at, initiative_owners(role, member_id, committee_id)",
       )
       .eq("ref", ref)
-      .maybeSingle();
+      .maybeSingle()
+      .throwOnError();
     if (!data) return null;
     const { data: scopes } = await supabase
       .from("initiative_committees")
       .select("committee_id")
-      .eq("initiative_id", data.id);
+      .eq("initiative_id", data.id)
+      .throwOnError();
     const owners: InitiativeRecord["owners"] = [];
     for (const o of data.initiative_owners ?? []) {
       if (o.member_id)
@@ -127,7 +129,8 @@ export async function getInitiativeFormOptions(
         .from("committees")
         .select("id, name, is_archived")
         .order("sort_order")
-        .order("name"),
+        .order("name")
+        .throwOnError(),
     ]);
   const owned = new Set((record?.owners ?? []).map(ownerKey));
   return {
@@ -196,7 +199,8 @@ export async function listProgressUpdates(
     )
     .eq("initiative_id", initiativeId)
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(200)
+    .throwOnError();
   return (data ?? []).reverse().map((r) => ({
     id: r.id,
     body: r.body,
@@ -230,7 +234,8 @@ export async function listBlockers(
       "id, description, support_needed, needs_leadership_attention, raised_at, resolved_at, resolution_note, raiser:members!blockers_raised_by_fkey(display_name), resolver:members!blockers_resolved_by_fkey(display_name)",
     )
     .eq("initiative_id", initiativeId)
-    .order("raised_at", { ascending: false });
+    .order("raised_at", { ascending: false })
+    .throwOnError();
   const rows = (data ?? []).map((r) => ({
     id: r.id,
     description: r.description,
@@ -262,7 +267,8 @@ export async function listInitiativeAudit(
     .eq("entity_id", initiativeId)
     .order("occurred_at", { ascending: false })
     .order("id", { ascending: false })
-    .limit(500);
+    .limit(500)
+    .throwOnError();
   return (data ?? []).reverse().map((r) => ({
     id: r.id,
     occurredAt: r.occurred_at,
@@ -284,6 +290,7 @@ export async function getOverdueUpdateDays(): Promise<number> {
   const { data } = await supabase
     .from("settings")
     .select("overdue_update_days")
-    .maybeSingle();
+    .maybeSingle()
+    .throwOnError();
   return data?.overdue_update_days ?? 14;
 }

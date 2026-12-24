@@ -89,7 +89,7 @@ export async function listTasks(
     .order("due_date")
     .limit(1000);
   if ("ownerId" in opts) query = query.eq("owner_id", opts.ownerId);
-  const { data } = await query;
+  const { data } = await query.throwOnError();
   return ((data ?? []) as unknown as RawTask[]).map(toTaskRow);
 }
 
@@ -107,7 +107,7 @@ export async function listTasksFor(link: {
     query = query.eq("communication_id", link.communicationId);
   if (link.contactId) query = query.eq("contact_id", link.contactId);
   if (link.departmentId) query = query.eq("department_id", link.departmentId);
-  const { data } = await query;
+  const { data } = await query.throwOnError();
   return ((data ?? []) as unknown as RawTask[]).map(toTaskRow);
 }
 
