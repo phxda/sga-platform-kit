@@ -82,7 +82,7 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 16.8 | Small usability fixes | build-sonnet-medium | done | 233402f | Built inline. verify passes. Full e2e with 16.9: 290 of 291; the one failure was test interference in timelines, fixed and passes |
 | 16.9 | Closed initiatives and the Initiatives default | build-sonnet-high | done | 222463d | Built inline. Migration 20261224000048. verify (2551 pgTAP) passes. The report builder's open_blockers follows the same rule as the dashboard. e2e as 16.8 |
 | 16.10 | Reads: show failures, do less | build-sonnet-high | done | 2176583 | Built inline. verify passes. Shared JavaScript 348.6 to 235.9 KB gzipped (docs/performance.md). The bell and logo fail quietly |
-| 16.11 | Remove what is no longer needed | build-sonnet-low | done | e77af4e | Built inline. verify, build, test:seed and full e2e (277 of 277) pass. formatDateNumeric kept: the date field uses it since 16.6 |
+| 16.11 | Remove what is no longer needed | build-sonnet-low | done | e77af4e | Built inline. verify, build, test:seed and full e2e (277 of 277) pass. Timed specs: dashboard 1.07 s vs 1 s on the dev server under host load; passes on a production build (search median 198 ms). Recheck on an idle machine in 16.R. formatDateNumeric kept: the date field uses it since 16.6 |
 | 16.R | Phase review | phase-reviewer | todo | | Approval gate |
 
 ## Log
@@ -244,3 +244,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-12-24 · 16.9 · done (222463d)
 2026-12-24 · 16.10 · done (2176583)
 2026-12-24 · 16.11 · done (e77af4e)
+2026-12-24 · fix · end-of-term export lost custom field choices and could not be re-imported (from 7.3)
