@@ -20,6 +20,8 @@ type Spec = {
   omit?: readonly string[];
   /** Only these columns, for a table exported in part. */
   only?: readonly string[];
+  /** jsonb columns holding a list, written as JSON; any other list is a Postgres array. */
+  json?: readonly string[];
   order: readonly string[];
 };
 
@@ -52,7 +54,7 @@ export const TERM_TABLES: readonly Spec[] = [
   { table: "members", omit: [...SEARCH, "user_id", "display_name"], order: ID },
   { table: "member_positions", order: ID },
   { table: "committee_memberships", order: ID },
-  { table: "custom_field_defs", order: ID },
+  { table: "custom_field_defs", json: ["options"], order: ID },
   { table: "departments", omit: SEARCH, order: ID },
   { table: "contacts", omit: SEARCH, order: ID },
   { table: "relationship_owners", order: ID },
@@ -163,7 +165,15 @@ function tableCsv(spec: Spec, rows: Record<string, unknown>[]) {
     text:
       "\uFEFF" +
       csvRow(columns) +
-      rows.map((r) => csvRow(columns.map((c) => termCell(r[c])))).join(""),
+      rows
+        .map((r) =>
+          csvRow(
+            columns.map((c) =>
+              spec.json?.includes(c) ? JSON.stringify(r[c]) : termCell(r[c]),
+            ),
+          ),
+        )
+        .join(""),
   };
 }
 

@@ -83,6 +83,7 @@ let financeRef: string;
 let minutesDocId: string;
 let contactId: string;
 const MINUTES_TITLE = `E2E term minutes ${unique("m")}`;
+const SEASONS = [{ label: 'Fall, "early"', value: "fall" }];
 const FINANCE_TITLE = `E2E term finance ${unique("f")}`;
 const scratch = `reimport_${unique("t").replace(/\W/g, "")}`.toLowerCase();
 
@@ -266,6 +267,25 @@ beforeAll(async () => {
       title: "Term export suggestion",
     });
   if (suggestionError) throw suggestionError;
+
+  // Custom fields, with and without choices: `options` is JSON, not a Postgres array.
+  const { error: fieldError } = await db.from("custom_field_defs").insert([
+    {
+      entity: "contact",
+      key: "e2e_term_text",
+      label: "E2E Term text",
+      field_type: "short_text",
+      options: [],
+    },
+    {
+      entity: "contact",
+      key: "e2e_term_season",
+      label: "E2E Term season",
+      field_type: "single_select",
+      options: SEASONS,
+    },
+  ]);
+  if (fieldError) throw fieldError;
 
   const { data: contact, error: contactError } = await db
     .from("contacts")
@@ -452,6 +472,16 @@ describe("end-of-term export", () => {
         `select ref, progress_summary from public.initiatives where ref = '${initiativeRef}'`,
       ).trim();
       expect(row).toBe(`${initiativeRef}|=1+1 formula-looking summary`);
+      const options = psql(
+        scratch,
+        "select options from public.custom_field_defs where key like 'e2e_term_%' order by key",
+      );
+      expect(
+        options
+          .trim()
+          .split("\n")
+          .map((o) => JSON.parse(o)),
+      ).toEqual([SEASONS, []]);
       const next = psql(
         scratch,
         "select nextval('public.initiative_ref_seq')",
