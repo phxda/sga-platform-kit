@@ -22,7 +22,7 @@ The authoritative design for the SGA platform, written in task 1.1 from `plan/AR
 13. Exports and the transition package
 14. Screenshot and PDF autofill
 15. The five guiding questions as SQL
-16. Decisions D1 to D11
+16. Decisions D1 to D14
 
 ---
 
@@ -1010,6 +1010,7 @@ How the ambiguous cells were settled:
 5. **Reports access** (D4) gates features, not data: every tier can read the underlying records. Report and metric functions still check the capability and raise for anyone else, so the gate holds at the database.
 6. **Executive tier** logs communications, contacts, departments, decisions, follow-ups and documents (D1) and may edit what they logged; they cannot create, edit or abandon initiatives, or post progress updates.
 7. **Finance** (SGA, 2026-11-05) is for Finance committee members and Leadership only. `finance_access` is Leadership's by tier, and `private.current_capabilities()` adds it for anyone holding a current position whose committee (the assignment's, or the position's fixed affiliation) is the Finance committee, of any tier: Finance's Chair and Vice Chair by default, and any position an administrator affiliates with Finance. Being on the Finance roster without a position does not grant it, and neither does an Executive-affiliated position such as Treasurer; administrators give access by assigning a Finance position. The Finance committee is the standing committee with slug `finance` (`private.finance_committee_id()`). Without `finance_access` a member reads and writes nothing finance: requests, actions, statuses, their changelog, links with a finance end, and documents attached only to finance requests. Attaching documents or linking records also needs `log_records`, as everywhere, so a Viewer-tier Finance position reads and edits requests and logs actions but attaches nothing. Task 11.6 adds this row to the end-to-end matrix (`e2e/helpers/matrix.ts`, `ROWS_WITHOUT_UI_YET` until then); `supabase/tests/58-finance.test.sql` proves every cell in the database.
+8. **Phase 16 decisions, not built yet** (SGA, 2026-12-24; the rules above describe the code until each task lands). D12: next actions linked to a contact or department become readable by everyone with `view_records` (task 16.5). D13: abandoning cancels the initiative's open next actions, and blockers on closed initiatives stop counting (task 16.9). D14: every member may choose "All initiatives", which is the page's default (task 16.9).
 
 ### 5.3 Row rules by table
 
@@ -1674,7 +1675,7 @@ order by section, closed_on desc nulls last, ref;
 
 ---
 
-## 16. Decisions D1 to D11
+## 16. Decisions D1 to D14
 
 | Decision | Summary                                                                                             | Where it lands                                                                                                                                              |
 | -------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1689,3 +1690,6 @@ order by section, closed_on desc nulls last, ref;
 | D9       | Shared SGA account owns Vercel, Supabase, Resend                                                    | Hosting (1); scheduler secrets in the shared project's Vault (9); bootstrap by a person (4)                                                                 |
 | D10      | Email notifications and a private ICS link; no two-way sync                                         | `notifications`, `notification_preferences`, email delivery (9); `calendar_feeds`, `calendar_feed()` (12)                                                   |
 | D11      | Autofill built but off; API key and monthly cap                                                     | `settings.autofill_enabled`, `settings.autofill_monthly_limit`, `autofill_calls`; section 14                                                                |
+| D12      | Next actions on contacts and departments are visible to everyone who can view the record            | Planned, task 16.5: contact and department links on `tasks`, `tasks_select_visible` (5.2 note 8)                                                            |
+| D13      | Abandoning cancels open next actions; blockers on closed initiatives stop counting                  | Planned, task 16.9: abandon rule (5.2 note 8), `blockers_open` metric (8)                                                                                   |
+| D14      | Initiatives page offers and opens on "All initiatives" for everyone                                 | Planned, task 16.9: `src/lib/initiative-views.ts` scopes (5.2 note 8)                                                                                       |

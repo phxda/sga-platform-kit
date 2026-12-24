@@ -327,8 +327,8 @@ describe("ARCHITECTURE.md: decisions", () => {
     architecture.indexOf("## 16."),
   );
 
-  it("finds D1 to D11 in DECISIONS.md", () => {
-    expect(ids).toEqual(Array.from({ length: 11 }, (_, i) => `D${i + 1}`));
+  it("finds D1 to D14 in DECISIONS.md", () => {
+    expect(ids).toEqual(Array.from({ length: 14 }, (_, i) => `D${i + 1}`));
   });
 
   it.each(ids)("traces %s and cites it where it applies", (id) => {

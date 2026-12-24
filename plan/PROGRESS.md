@@ -71,6 +71,19 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 15.2 | Timeline in chronological order | build-sonnet-medium | done | 1841ee2 | Verified: unit, timelines+initiative-page e2e. Full e2e (38.7m): flakes people/settings/update-requests/timelines pass alone; real failures are 3 phone overflows (exports, reports, minutes) -> 15.3. Builder also ran db:reset |
 | 15.3 | Fix phone overflow after the redesign | build-sonnet-medium | done | 130c806 | 3 CSS fixes (reports grid min-w-0, PanelHeading wrap, minutes list wrap); 3 specs pass alone |
 | 10.6 | Launch preparation | build-sonnet-low | done | cb98765 | Approval gate. Moved to the end 2026-11-05 (work done in cb98765, depends 14.1). Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
+| 16.0 | Check regions and record a baseline | human | awaiting-approval | | Done by SGA, not a builder. Reply `/build approve 16.0` once both regions and the before timings are recorded |
+| 16.1 | Update vulnerable dependencies | build-sonnet-low | todo | | |
+| 16.2 | Stop paying for the network on every request | build-opus-high | todo | | |
+| 16.3 | Loading skeletons and an error screen | build-sonnet-medium | todo | | |
+| 16.4 | One render per write, and lists that agree with the toast | build-opus-high | todo | | |
+| 16.5 | Next actions on contacts and departments | build-opus-high | todo | | |
+| 16.6 | Date fields | build-sonnet-medium | todo | | |
+| 16.7 | Form errors and Escape | build-sonnet-medium | todo | | |
+| 16.8 | Small usability fixes | build-sonnet-medium | todo | | |
+| 16.9 | Closed initiatives and the Initiatives default | build-sonnet-high | todo | | |
+| 16.10 | Reads: show failures, do less | build-sonnet-high | todo | | |
+| 16.11 | Remove what is no longer needed | build-sonnet-low | todo | | |
+| 16.R | Phase review | phase-reviewer | todo | | Approval gate |
 
 ## Log
 
@@ -218,3 +231,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-06 · 15.3 · done (130c806)
 2026-11-06 · 10.6 · production build re-run on final code; awaiting SGA approval
 2026-11-06 · 10.6 · approved by SGA, done
+2026-12-24 · plan · added phase 16 (overhaul) and D12 to D14, approved by SGA; 16.0 is a human task

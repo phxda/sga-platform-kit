@@ -89,3 +89,15 @@ SGA asked what it costs. Estimate with Claude Haiku 5.5 ($0.10 per million input
 At 400 uploads a month (40 people, 10 each) that is roughly **$0.20 to $0.40 per month**. If Haiku's accuracy isn't good enough and it's switched to Sonnet 5.5, the same volume is about **$4 per month**.
 
 **Decision:** build it (task 9.1), switched off until an administrator turns it on. It needs an Anthropic API key in the environment (`ANTHROPIC_API_KEY`) and stops at a monthly cap of uploads (`AUTOFILL_MONTHLY_LIMIT`, Default 1,000). SGA should also set a spend limit in the Anthropic Console.
+
+## D12. Next actions on contacts and departments
+
+(2026-12-24) A next action added from a contact or department page is linked to that record and visible to **everyone who can view the record**, the same as on initiatives and communications. A next action linked to nothing stays visible only to its owner, its creator and Leadership.
+
+## D13. Abandoning an initiative with open work
+
+(2026-12-24) Abandoning an initiative **cancels its open next actions**, and the Abandon dialog says how many. Reopening the initiative does not restore them. Blockers stay on the record, but blockers on completed or abandoned initiatives no longer count as unresolved.
+
+## D14. Initiatives page default
+
+(2026-12-24) **Everyone** can choose "All initiatives", and the Initiatives page opens on it, so its count matches the dashboard. "Led by me", "Involving me" and, for committee leads, "My committee" remain as choices. This replaces the spec's rule that only exec and leadership get every filter.

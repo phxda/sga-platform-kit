@@ -882,3 +882,206 @@ The redesign merge left three phone-width specs failing with horizontal overflow
 - Then stop for approval: SGA's people carry out the launch.
 
 Moved to the end on 2026-11-05 at SGA's request. The work was built and committed earlier (`cb98765`); this row only files the close-out. Re-run the production build checks once against the final code and confirm `docs/LAUNCH.md` still matches (it must cover finance, minutes and `MINUTES_MODEL`) before SGA marks it done.
+
+---
+
+# Phase 16: Overhaul
+
+Approved by SGA on 2026-12-24. Background, evidence and what was left alone: `plan/OVERHAUL.md`. Decisions: D12 to D14.
+
+## 16.0 Check regions and record a baseline
+- agent: human
+- depends: 10.6
+- gate: none
+
+**Do**
+- Compare the Supabase project region with the Vercel function region. If they differ, move the Vercel function region next to Supabase. This is a setting, not code, and may be the largest single gain.
+- Record server time for the dashboard, Initiatives and one contact page, before and after.
+
+**Done when**
+- Both regions and the timings are written in `docs/performance.md`, and `docs/LAUNCH.md` says to match the regions.
+
+---
+
+## 16.1 Update vulnerable dependencies
+- agent: build-sonnet-low
+- depends: none
+- gate: none
+
+**Build**
+- `next` and `eslint-config-next` to 16.4.5 or later within 16.4. Update the development tools flagged by `pnpm audit`. No other upgrades.
+
+**Done when**
+- `pnpm audit --prod` is clean, any remaining development-only advisory is listed in the notes, and `pnpm verify`, `pnpm build` and e2e pass.
+
+---
+
+## 16.2 Stop paying for the network on every request
+- agent: build-opus-high
+- depends: 16.1
+- gate: none
+
+**Build**
+- `src/proxy.ts`: replace `getUser()` with `getClaims()` and remove the `my_access` call. Session refresh must keep working. Local Supabase signs with a shared secret, so there `getClaims()` still calls the network; the gain shows only on the hosted project.
+- `getCurrentMember()`: use `getClaims()` too.
+- Move the deactivated-member check to the app layout. Server Components cannot clear cookies, so add a small route under `/auth` that signs out and redirects to `/sign-in?error=deactivated`, only when the caller really has no active member. `/welcome` needs the same path.
+- `getMyAccess()`: throw on a database error instead of returning no access, so an outage never signs anyone out.
+- App layout: load member, access, notifications and logo in parallel.
+- Turn off prefetch on dashboard record links and keep it on the sidebar.
+
+**Security**
+- Row security already refuses deactivated members on every read and write (`private.current_member_id()` requires `active`), and exports check membership themselves. Keep both. Check `/api/search` and every other route handler, since the proxy comment there says it relies on the proxy.
+- Accepted trade-off: a session revoked elsewhere stays readable until its token expires (1 hour by the local config). The database already accepts such a token today.
+
+**Done when**
+- A proxy test shows no network call for a valid ES256 token with cached keys, a redirect for a bad signature, and a refreshed cookie for an expired session.
+- The deactivated-member test in `e2e/invitations.spec.ts` and the permissions spec pass. A simulated `my_access` failure shows an error, not the sign-in page.
+
+---
+
+## 16.3 Loading skeletons and an error screen
+- agent: build-sonnet-medium
+- depends: 16.2
+- gate: none
+
+**Build**
+- Replace every `fallback={null}` under `src/app/(app)` with a skeleton. Move `PanelSkeleton` out of the dashboard page and add at most two page shapes, list and record. Do not add `loading.tsx` as well.
+- Add `src/app/(app)/error.tsx` with a plain message and Try again.
+
+**Done when**
+- No `fallback={null}` remains under `src/app/(app)`. A Playwright check with a delayed response sees a skeleton after a sidebar click. Reduced motion and screen-reader labels are covered.
+
+---
+
+## 16.4 One render per write, and lists that agree with the toast
+- agent: build-opus-high
+- depends: 16.3
+- gate: none
+
+**Build**
+- Remove `router.refresh()` where the action already calls `revalidatePath`. Check each of the 25 files: some actions (all of `quick-actions.ts`, for example) do not revalidate and still need one of the two.
+- Next actions: use `useOptimistic`, as the kanban does, so a ticked box or added item shows at once and rolls back on failure. Show "Added TSK-..." and the toast together with the updated list.
+- Give `task-lists.tsx` the same behaviour, sharing one hook with `next-action-list.tsx`.
+
+**Done when**
+- A test counts one page render per write. A delayed-response test never sees "Added TSK-..." beside "No open next actions", or "Done" beside an unticked box. A double click creates one task.
+
+---
+
+## 16.5 Next actions on contacts and departments
+- agent: build-opus-high
+- depends: 16.4
+- gate: none
+
+**Build**
+- New migration: nullable `tasks.contact_id` and `tasks.department_id` with indexes, column grants, and the visibility rule from D12. `filter_tasks` matches them for the department and stakeholder filters.
+- Carry the link through the Zod schema, `createTask`, `listTasksFor`, `TaskRow`, the task lists, and the +New follow-up sheet, which drops it for these records today (`src/server/actions/quick-actions.ts:328`).
+- Contact and department pages use `NextActionList`. Delete `NextActionPanel`.
+- Add Contact and Department columns to the follow-ups CSV, beside Initiative and Communication. Check the term export and re-import, `ARCHITECTURE.md`, and `pnpm db:types`.
+
+**Done when**
+- pgTAP covers who sees and edits these tasks for every tier. Playwright adds a next action from an active contact, an archived contact and a department, reloads, and sees it on each. The term export round trip passes.
+
+---
+
+## 16.6 Date fields
+- agent: build-sonnet-medium
+- depends: 16.1
+- gate: none
+
+**Build**
+- `DatePicker` shows and accepts the year ("Wed, Jan 1, 2020"). When someone types a date without a year into a field that has a value, keep that value's year.
+- Build the placeholder and hint from today's date.
+- Add an opt-in "This date is in the past" warning that does not block saving. Use it for due and target dates, not for meeting or decision dates.
+
+**Done when**
+- Tests cover the 2020 case above, and the warning appears only on the opted-in fields.
+
+---
+
+## 16.7 Form errors and Escape
+- agent: build-sonnet-medium
+- depends: 16.6
+- gate: none
+
+**Build**
+- `RecordForm`: after a failed submit, move focus to the first invalid field. When several fields fail, the message says how many instead of naming one.
+- Apply the same focus rule to the eight components that manage their own field errors, through one shared helper.
+- `InlineEdit`: focus the first control when it opens. Today focus falls to the page body, so Escape never reaches the editor (reproduced). One fix covers status, channel, date, member and link editors. Escape still closes an open list first.
+
+**Done when**
+- Component tests cover focus and Escape for a text, select, combobox and date editor. The keyboard and accessibility specs pass.
+
+---
+
+## 16.8 Small usability fixes
+- agent: build-sonnet-medium
+- depends: 16.4
+- gate: none
+
+**Build**
+- Hide "Upload minutes" from the New menu and committee pages when processing is off, using the check the upload page already makes. Existing minutes stay visible.
+- Removing or archiving a document shows a message with Undo.
+- "Add a member" on a communication says "Search members". The shared picker chooses its placeholder from what it is given.
+- The link dialog leaves out the current record instead of calling it "Linked".
+- `G F` opens Finance for people with access, but the Calendar tooltip still claims it. Show the shortcut only where it works.
+
+**Done when**
+- Each item has a component or e2e test.
+
+---
+
+## 16.9 Closed initiatives and the Initiatives default
+- agent: build-sonnet-high
+- depends: 16.5
+- gate: none
+
+**Build**
+- New migration: `blockers_open` counts only blockers on open initiatives, as `roadblocks` already does. Apply D13 in every route to a discontinued status, not only the Abandon button (status field, kanban, post update).
+- Apply D14, and make sure the CSV export follows the same default.
+
+**Done when**
+- pgTAP covers abandoned, completed and reopened initiatives. For a committee chair, the page count, CSV rows and dashboard count agree.
+
+---
+
+## 16.10 Reads: show failures, do less
+- agent: build-sonnet-high
+- depends: 16.3
+- gate: none
+
+**Build**
+- Make the 66 reads that drop errors throw, except where a comment explains why empty is right. Notifications and the logo should degrade quietly rather than take down the page.
+- Contact and department pages: remove the documents read nobody uses. The two edit pages load the full communication history to fill a form; give them a plain record read.
+- Load the Supabase browser client only when someone uploads, and the +New sheets only when first opened.
+
+**Done when**
+- A failed read shows the error screen. Shared JavaScript is at least 60 KB (gzipped) smaller, with before and after figures in `docs/performance.md`.
+
+---
+
+## 16.11 Remove what is no longer needed
+- agent: build-sonnet-low
+- depends: 16.10
+- gate: none
+
+**Build**
+- Delete `src/app/prototypes`, its e2e spec and its mentions in `src/proxy.ts` and `e2e/global-setup.ts`. The designs were approved and built. Keep `/dev`, which tests use.
+- Delete `supabase/schema-design.sql`. It is unchanged since task 1.1 although `ARCHITECTURE.md` says it is kept current. Point `ARCHITECTURE.md` and `src/lib/architecture-doc.test.ts` at the migrations.
+- Move the eight identical page copies of `queryOf(params)` into `src/lib/filters.ts`.
+- Delete unused exports: `MinutesLink`, `customFieldKeyOf`, `EMPTY_METRIC`, `RECORD_TYPE_PLURALS`, and `formatDateNumeric`, `isListMetric`, `getMetricIds`, `getPreviousPeriod` with the tests that are their only users.
+
+**Done when**
+- `pnpm verify`, `pnpm build` and e2e pass, and nothing refers to the deleted files.
+
+---
+
+## 16.R Phase review
+- agent: phase-reviewer
+- depends: 16.0, 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11
+- gate: approval
+
+**Check**
+- Each feedback item, by hand, on a production build.
+- Hosted timings against 16.0. Targets: a redirect for a bad token under 100 ms, a skeleton within 100 ms of a click, and a write reflected at once.
+- Permissions again, because 16.2, 16.5 and 16.9 change access or visibility.
