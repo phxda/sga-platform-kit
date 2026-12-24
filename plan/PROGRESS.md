@@ -76,8 +76,8 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 16.2 | Stop paying for the network on every request | build-opus-high | done | 4579680 | Built inline. verify passes. Outage of the sign-in service answers 503 instead of signing people out. Full e2e with 16.3 and 16.4: 277 of 290 passed, 3 failed, 10 not run; permissions and timelines pass alone (93/93, test interference), minutes fixed in 16.4 |
 | 16.3 | Loading skeletons and an error screen | build-sonnet-medium | done | 03bd299 | Built inline. Skeleton about 0.15 s after a click with responses slowed 1.5 s. e2e as 16.2 |
 | 16.4 | One render per write, and lists that agree with the toast | build-opus-high | done | 5bbe159 | Built inline. Slow-connection test: one render per write, no contradictions. Remove minutes keeps its refresh for the screen-reader announcement. Dev-only custom-fields lab left as is. Known: Next sometimes announces the previous page's heading (before this phase too) |
-| 16.5 | Next actions on contacts and departments | build-opus-high | in-progress | | |
-| 16.6 | Date fields | build-sonnet-medium | todo | | |
+| 16.5 | Next actions on contacts and departments | build-opus-high | done | c9677bd | Built inline. verify (2540 pgTAP), test:seed and export round trip pass; 35 related e2e pass. Reminder and assignment notices for these tasks open the calendar, not the record |
+| 16.6 | Date fields | build-sonnet-medium | in-progress | | |
 | 16.7 | Form errors and Escape | build-sonnet-medium | todo | | |
 | 16.8 | Small usability fixes | build-sonnet-medium | todo | | |
 | 16.9 | Closed initiatives and the Initiatives default | build-sonnet-high | todo | | |
@@ -237,3 +237,4 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-12-24 · 16.2 · done (4579680)
 2026-12-24 · 16.3 · done (03bd299)
 2026-12-24 · 16.4 · done (5bbe159)
+2026-12-24 · 16.5 · done (c9677bd)
