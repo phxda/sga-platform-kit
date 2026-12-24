@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Welcome · SGA Platform" };
 async function WelcomePageContent() {
   await connection();
   const member = await getCurrentMember();
-  if (!member || member.status !== "active") redirect("/sign-in");
+  if (!member || member.status !== "active") redirect("/auth/deactivated");
   if (member.profile_confirmed_at) redirect("/account");
   return (
     <AuthShell title="Welcome to the SGA Platform">

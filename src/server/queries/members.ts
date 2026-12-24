@@ -7,22 +7,26 @@ import { createClient } from "@/lib/supabase/server";
 /** The caller's access, read once per request (ARCHITECTURE.md 5.4). */
 export const getMyAccess = cache(async (): Promise<Access> => {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("my_access");
+  const { data, error } = await supabase.rpc("my_access");
+  // 42501: a signed-out caller. Anything else is an outage, which must not look like "no access".
+  if (error && error.code !== "42501")
+    throw new Error(`my_access: ${error.message}`);
   return data ? parseAccess(data) : NO_ACCESS;
 });
 
 /** The signed-in member's own row, or null when signed out or not an active member. */
 export const getCurrentMember = cache(async () => {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
-  const { data } = await supabase
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth) return null;
+  const { data, error } = await supabase
     .from("members")
     .select(
       "id, email, full_name, preferred_name, display_name, status, profile_confirmed_at",
     )
-    .eq("user_id", auth.user.id)
+    .eq("user_id", auth.claims.sub)
     .maybeSingle();
+  if (error) throw new Error(`members: ${error.message}`);
   return data;
 });
 

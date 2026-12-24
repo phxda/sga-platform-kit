@@ -70,6 +70,7 @@ export function StatusChart({
               <li key={s.id}>
                 {s.count > 0 ? (
                   <Link
+                    prefetch={false}
                     href={metricHref(
                       { key: "status_distribution", group: s.id },
                       filters,
@@ -139,6 +140,7 @@ export function OutcomeChart({
               <li key={o.id}>
                 {o.count > 0 ? (
                   <Link
+                    prefetch={false}
                     href={metricHref(
                       { key: "outcome_distribution", group: o.id },
                       filters,

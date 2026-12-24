@@ -10,7 +10,7 @@ import { getMyAccess } from "@/server/queries/members";
  */
 export async function canOpenTab(key: TabKey): Promise<boolean> {
   const access = await getMyAccess();
-  if (access.memberId === null) redirect("/sign-in");
+  if (access.memberId === null) redirect("/auth/deactivated");
   const { capability } = tabByKey(key);
   return !capability || can(access, capability);
 }

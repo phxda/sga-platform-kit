@@ -10,8 +10,20 @@ For a person using the shared SGA account (D9). Do the steps in order. Nothing h
 
 ## 1. Create the projects
 
-1. **Supabase:** create a new project (pick a strong database password and save it in SGA's password manager). Note the project URL, the anon key and the service-role key (Project Settings > API). The service-role key is secret: it goes only into Vercel's environment variables.
+1. **Supabase:** create a new project (pick a strong database password and save it in SGA's password manager). Note the project URL, the anon key and the service-role key (Project Settings > API). The service-role key is secret: it goes only into Vercel's environment variables. Note the project's **region** too (Project Settings > General): it can't be changed later.
 2. **Vercel:** import the repository as a new project (Next.js preset, the `main` branch).
+3. **Put both in the same region.** Every page asks Supabase several questions, so distance is the biggest cause of slow pages. In Vercel, Settings > Functions > Function Region, choose the one that matches Supabase, then redeploy:
+
+   | Supabase region       | Vercel function region             |
+   | --------------------- | ---------------------------------- |
+   | East US (`us-east-1`) | Washington, D.C. (`iad1`, default) |
+   | East US (`us-east-2`) | Cleveland (`cle1`)                 |
+   | West US (`us-west-1`) | San Francisco (`sfo1`)             |
+   | West US (`us-west-2`) | Portland (`pdx1`)                  |
+
+   For a new Supabase project, choose `us-east-1`: it is closest to Baltimore and matches Vercel's default.
+
+4. **Check the signing key.** Supabase > Project Settings > JWT Keys: the current key should be **ECC (P-256)**. The app then checks sign-ins itself instead of asking Supabase on every request. With a legacy shared secret everything still works, but more slowly.
 
 ## 2. Apply migrations and the production seed
 

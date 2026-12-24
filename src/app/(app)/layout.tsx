@@ -13,13 +13,14 @@ import { getMyNotifications } from "@/server/queries/notifications";
 
 async function Shell({ children }: { children: ReactNode }) {
   await connection();
-  const member = await getCurrentMember();
-  if (!member || member.status !== "active") redirect("/sign-in");
+  const [member, access, notifications, logoSrc] = await Promise.all([
+    getCurrentMember(),
+    getMyAccess(),
+    getMyNotifications(),
+    getLogoSrc(),
+  ]);
+  if (!member || member.status !== "active") redirect("/auth/deactivated");
   if (!member.profile_confirmed_at) redirect("/welcome");
-
-  const access = await getMyAccess();
-  const notifications = await getMyNotifications();
-  const logoSrc = await getLogoSrc();
 
   // The highest tier is the member's role line in the account menu.
   const top = [...TIERS].reverse().find((tier) => access.tiers.includes(tier));

@@ -3,8 +3,8 @@ import { z } from "zod";
 import { PALETTE_GROUP_LIMIT } from "@/lib/search";
 import { searchAll } from "@/server/queries/search";
 
-// The command palette's search (task 4.2). The proxy has already required a signed-in,
-// active member; the database call runs under that member's session.
+// The command palette's search (task 4.2). The proxy has already required a signed-in
+// visitor; the database call runs under their session, so a deactivated member finds nothing.
 const paramsSchema = z.object({
   q: z.string().max(120),
   limit: z.coerce.number().int().min(1).max(25).default(PALETTE_GROUP_LIMIT),

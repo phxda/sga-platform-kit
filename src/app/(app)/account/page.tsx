@@ -30,7 +30,7 @@ export const metadata: Metadata = { title: "Profile · SGA Platform" };
 async function AccountPageContent() {
   await connection();
   const member = await getCurrentMember();
-  if (!member || member.status !== "active") redirect("/sign-in");
+  if (!member || member.status !== "active") redirect("/auth/deactivated");
   if (!member.profile_confirmed_at) redirect("/welcome");
 
   const [access, positions, preferences] = await Promise.all([

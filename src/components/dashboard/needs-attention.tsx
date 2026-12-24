@@ -202,6 +202,7 @@ export function NeedsAttention({
       age: sentAgo(c.occurredAt, today),
       action: (
         <Link
+          prefetch={false}
           href={`/communications/${c.ref}#responses`}
           className={buttonClass("ghost", "sm")}
           aria-label={`${can(access, "log_records") ? "Log response" : "Open"}: ${c.ref}`}
@@ -299,6 +300,7 @@ export function NeedsAttention({
                 </h3>
                 {count > list.length && (
                   <Link
+                    prefetch={false}
                     href={cardHref(key, filters)}
                     className="shrink-0 text-table font-medium whitespace-nowrap text-ink-link hover:underline"
                   >
@@ -324,6 +326,7 @@ export function NeedsAttention({
                       />
                       <div className="col-span-2 min-w-0 lg:col-span-1">
                         <Link
+                          prefetch={false}
                           href={row.href}
                           className="block text-body leading-snug font-medium break-words text-ink hover:underline"
                         >
@@ -351,6 +354,7 @@ export function NeedsAttention({
                         {row.action ?? (
                           // Nothing this person can do from here: open the record.
                           <Link
+                            prefetch={false}
                             href={row.href}
                             className={buttonClass("ghost", "sm")}
                             aria-label={`Open ${row.ref}`}

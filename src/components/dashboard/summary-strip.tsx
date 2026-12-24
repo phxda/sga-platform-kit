@@ -68,6 +68,7 @@ export function SummaryStrip({
             )}
           >
             <Link
+              prefetch={false}
               href={cardHref(card.key, filters)}
               className="flex items-start gap-1.5 rounded-control text-table font-medium text-ink-muted after:absolute after:inset-0 group-hover:text-ink xl:min-h-10"
             >
@@ -93,6 +94,7 @@ export function SummaryStrip({
             {card.key === "communications_active" && pending && (
               // Its own link, above the card's: pending responses open their own list.
               <Link
+                prefetch={false}
                 href={cardHref("communications_pending", filters)}
                 data-testid="card-secondary"
                 className="relative z-10 -mt-1 self-start rounded-control text-table text-ink-muted hover:text-ink hover:underline"

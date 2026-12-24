@@ -29,7 +29,7 @@ async function Guarded({
   await connection();
   if (!devToolsAllowed(process.env)) notFound();
   const access = await getMyAccess();
-  if (access.memberId === null) redirect("/sign-in");
+  if (access.memberId === null) redirect("/auth/deactivated");
 
   const params = await searchParams;
   const [defs, members] = await Promise.all([

@@ -16,6 +16,6 @@ export async function GET(request: NextRequest) {
   if (error) {
     return NextResponse.redirect(new URL("/sign-in?error=link", request.url));
   }
-  // The proxy signs out anyone who isn't an active member on the next request.
+  // The app layout signs out anyone who isn't an active member on the next request.
   return NextResponse.redirect(new URL("/account", request.url));
 }

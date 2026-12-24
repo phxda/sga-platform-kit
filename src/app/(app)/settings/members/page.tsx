@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Members · SGA Platform" };
 async function MembersSettingsPageContent() {
   await connection();
   const access = await getMyAccess();
-  if (access.memberId === null) redirect("/sign-in");
+  if (access.memberId === null) redirect("/auth/deactivated");
 
   // The Settings layout already refused anyone without "administer".
 

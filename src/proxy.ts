@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 
-// Paths anyone can open. Everything else needs a signed-in, active member. /api/jobs routes
+// Paths anyone can open. Everything else needs a signed-in visitor. /api/jobs routes
 // are called by the scheduler and check their own bearer secret (CRON_SECRET). /api/calendar/<token> is the private ICS link: the
 // token is the credential.
 const PUBLIC_PREFIXES = [
@@ -12,8 +12,8 @@ const PUBLIC_PREFIXES = [
   "/api/jobs",
   "/api/calendar",
 ];
-// /api/export/* (CSV, PDF, the end-of-term ZIP) is deliberately not public: it needs a
-// signed-in, active member, and each handler reads under that member's session.
+// /api/export/* (CSV, PDF, the end-of-term ZIP) is deliberately not public: each handler also
+// checks for an active member (requireMember) and reads under that member's session.
 // Developer-only pages. They are open only when APP_ENV is "local"; the pages and the
 // sign-in shortcut also refuse to run elsewhere.
 const LOCAL_ONLY_PREFIXES = ["/prototypes", "/dev"];
@@ -30,8 +30,10 @@ function isPublic(pathname: string): boolean {
 }
 
 /**
- * Refreshes the session cookie on every request, and ends the session of anyone who is no
- * longer an active member (deactivated), so a still-valid token can't be used (ARCHITECTURE.md 6.1).
+ * Refreshes the session cookie and sends signed-out visitors to sign-in. The token is checked
+ * locally (getClaims, cached public keys), so a request costs no network call. Whether the
+ * member is still active is not decided here: row security refuses a deactivated member's every
+ * read and write, and the app layout ends their session (ARCHITECTURE.md 6.1).
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -55,27 +57,8 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getUser();
-  const { pathname } = request.nextUrl;
-
-  if (data.user) {
-    const { data: access } = await supabase.rpc("my_access");
-    const memberId = (access as { member_id?: string | null } | null)
-      ?.member_id;
-    if (!memberId) {
-      await supabase.auth.signOut();
-      const redirect = NextResponse.redirect(
-        new URL("/sign-in?error=deactivated", request.url),
-      );
-      for (const cookie of response.cookies.getAll()) {
-        redirect.cookies.set(cookie);
-      }
-      return redirect;
-    }
-    return response;
-  }
-
-  if (!isPublic(pathname)) {
+  const { data } = await supabase.auth.getClaims();
+  if (!data && !isPublic(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
   }
   return response;

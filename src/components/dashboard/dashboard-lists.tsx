@@ -27,6 +27,7 @@ export function CompletedList({
         id="recently-completed"
         aside={
           <Link
+            prefetch={false}
             href={metricHref({ key: "initiatives_completed" }, filters, {
               view: "completed",
             })}
@@ -54,6 +55,7 @@ export function CompletedList({
               </span>
               <div className="min-w-0 flex-1">
                 <Link
+                  prefetch={false}
                   href={`/initiatives/${item.ref}`}
                   className="text-body leading-snug font-medium break-words text-ink hover:underline"
                 >
@@ -93,6 +95,7 @@ export function DeadlineList({ rows }: { rows: Deadline[] }) {
         id="upcoming-deadlines"
         aside={
           <Link
+            prefetch={false}
             href="/calendar"
             className="font-medium text-ink-link hover:underline"
           >
@@ -131,6 +134,7 @@ export function DeadlineList({ rows }: { rows: Deadline[] }) {
                 </span>
                 <div className="min-w-0">
                   <Link
+                    prefetch={false}
                     href={href}
                     className="text-body leading-snug font-medium break-words text-ink hover:underline"
                   >
