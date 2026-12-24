@@ -44,9 +44,10 @@ test("a next action added on a contact page appears Upcoming, then Overdue after
   const overdue = page.locator('[data-testid="tasks-overdue"]:visible');
   await expect(overdue).toContainText(title);
   await expect(overdue).toContainText("Overdue");
+  // The list itself is absent when nothing at all is upcoming.
   await expect(
-    page.locator('[data-testid="tasks-upcoming"]:visible'),
-  ).not.toContainText(title);
+    page.locator('[data-testid="tasks-upcoming"]:visible').getByText(title),
+  ).toHaveCount(0);
 
   // Mark it done: it moves to Completed.
   await overdue.getByRole("button", { name: `Mark done: ${title}` }).click();

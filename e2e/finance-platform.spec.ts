@@ -55,7 +55,7 @@ async function member(who: string, position: string) {
   return { email, ...created };
 }
 
-/** An open request, two weeks past due, with the given member as its SGA contact. */
+/** An open request, overdue longer than any demo one (the dashboard lists five), with the given member as its SGA contact. */
 async function overdueRequest(title: string, contactId: string) {
   const db = admin();
   const { data: status } = await db
@@ -63,7 +63,9 @@ async function overdueRequest(title: string, contactId: string) {
     .select("id")
     .eq("is_default", true)
     .single();
-  const due = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
+  const due = new Date(Date.now() - 1000 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
   const { data, error } = await db
     .from("finance_requests")
     .insert({

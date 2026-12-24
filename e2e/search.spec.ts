@@ -405,7 +405,7 @@ test(
       "housing",
       "finance",
       "mental health",
-      "ini-42",
+      "ini-12",
     ];
     // The first search warms the route (the dev server compiles it on first use).
     await search(page, "warm");
