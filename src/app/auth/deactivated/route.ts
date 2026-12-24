@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getVerifiedClaims } from "@/lib/supabase/claims";
 import { createClient } from "@/lib/supabase/server";
 import { getMyAccess } from "@/server/queries/members";
 
@@ -9,8 +10,7 @@ export async function GET(request: NextRequest) {
   const to = (path: string) =>
     NextResponse.redirect(new URL(path, request.url));
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data) return to("/sign-in");
+  if (!(await getVerifiedClaims(supabase))) return to("/sign-in");
   if ((await getMyAccess()).memberId) return to("/");
   await supabase.auth.signOut();
   return to("/sign-in?error=deactivated");

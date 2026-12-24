@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
+import { getVerifiedClaims } from "@/lib/supabase/claims";
 
 // Paths anyone can open. Everything else needs a signed-in visitor. /api/jobs routes
 // are called by the scheduler and check their own bearer secret (CRON_SECRET). /api/calendar/<token> is the private ICS link: the
@@ -57,10 +58,21 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getClaims();
-  if (!data && !isPublic(request.nextUrl.pathname)) {
-    return NextResponse.redirect(new URL("/sign-in", request.url));
+  if (isPublic(request.nextUrl.pathname)) {
+    // Refreshes the cookie if it can; the page opens either way.
+    await supabase.auth.getClaims();
+    return response;
   }
+  let claims;
+  try {
+    claims = await getVerifiedClaims(supabase);
+  } catch {
+    return new NextResponse(
+      "SGA Platform can't check your sign-in right now. You are still signed in; reload in a moment.",
+      { status: 503, headers: { "Retry-After": "5" } },
+    );
+  }
+  if (!claims) return NextResponse.redirect(new URL("/sign-in", request.url));
   return response;
 }
 

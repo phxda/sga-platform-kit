@@ -13,8 +13,8 @@ const now = () => Math.floor(Date.now() / 1000);
 const b64 = (value: unknown) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
-function token(key: KeyObject, exp: number) {
-  const body = `${b64({ alg: "ES256", typ: "JWT", kid: KID })}.${b64({ sub: "u1", exp })}`;
+function token(key: KeyObject, exp: number, kid: string) {
+  const body = `${b64({ alg: "ES256", typ: "JWT", kid })}.${b64({ sub: "u1", exp })}`;
   const signature = sign("sha256", Buffer.from(body), {
     key,
     dsaEncoding: "ieee-p1363",
@@ -22,9 +22,9 @@ function token(key: KeyObject, exp: number) {
   return `${body}.${signature.toString("base64url")}`;
 }
 
-function session(key: KeyObject, exp: number) {
+function session(key: KeyObject, exp: number, kid = KID) {
   return {
-    access_token: token(key, exp),
+    access_token: token(key, exp, kid),
     refresh_token: "refresh",
     token_type: "bearer",
     expires_in: 3600,
@@ -97,4 +97,17 @@ it("refreshes an expired session and stores the new cookie", async () => {
 it("sends signed-out visitors to sign-in, except on public paths", async () => {
   expect((await visit("/")).headers.get("location")).toContain("/sign-in");
   expect((await visit("/sign-in")).headers.get("location")).toBeNull();
+});
+
+it("answers 503, not a sign-out, when the Auth service can't be reached", async () => {
+  vi.stubGlobal("fetch", async () => {
+    throw new TypeError("fetch failed");
+  });
+  const response = await visit(
+    "/",
+    session(privateKey, now() + 3600, "key-not-cached"),
+  );
+  expect(response.status).toBe(503);
+  expect(response.headers.get("location")).toBeNull();
+  expect(response.headers.get("set-cookie")).toBeNull();
 });

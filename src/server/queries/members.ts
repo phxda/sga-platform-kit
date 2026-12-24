@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { MemberChoice } from "@/lib/custom-fields/engine";
 import { parseAccess, type Access, NO_ACCESS } from "@/lib/permissions";
+import { getVerifiedClaims } from "@/lib/supabase/claims";
 import { createClient } from "@/lib/supabase/server";
 
 /** The caller's access, read once per request (ARCHITECTURE.md 5.4). */
@@ -17,14 +18,14 @@ export const getMyAccess = cache(async (): Promise<Access> => {
 /** The signed-in member's own row, or null when signed out or not an active member. */
 export const getCurrentMember = cache(async () => {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth) return null;
+  const claims = await getVerifiedClaims(supabase);
+  if (!claims) return null;
   const { data, error } = await supabase
     .from("members")
     .select(
       "id, email, full_name, preferred_name, display_name, status, profile_confirmed_at",
     )
-    .eq("user_id", auth.claims.sub)
+    .eq("user_id", claims.sub)
     .maybeSingle();
   if (error) throw new Error(`members: ${error.message}`);
   return data;
