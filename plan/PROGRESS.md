@@ -77,12 +77,12 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 16.3 | Loading skeletons and an error screen | build-sonnet-medium | done | 03bd299 | Built inline. Skeleton about 0.15 s after a click with responses slowed 1.5 s. e2e as 16.2 |
 | 16.4 | One render per write, and lists that agree with the toast | build-opus-high | done | 5bbe159 | Built inline. Slow-connection test: one render per write, no contradictions. Remove minutes keeps its refresh for the screen-reader announcement. Dev-only custom-fields lab left as is. Known: Next sometimes announces the previous page's heading (before this phase too) |
 | 16.5 | Next actions on contacts and departments | build-opus-high | done | c9677bd | Built inline. verify (2540 pgTAP), test:seed and export round trip pass; 35 related e2e pass. Reminder and assignment notices for these tasks open the calendar, not the record |
-| 16.6 | Date fields | build-sonnet-medium | in-progress | | |
-| 16.7 | Form errors and Escape | build-sonnet-medium | todo | | |
-| 16.8 | Small usability fixes | build-sonnet-medium | todo | | |
-| 16.9 | Closed initiatives and the Initiatives default | build-sonnet-high | todo | | |
-| 16.10 | Reads: show failures, do less | build-sonnet-high | todo | | |
-| 16.11 | Remove what is no longer needed | build-sonnet-low | todo | | |
+| 16.6 | Date fields | build-sonnet-medium | done | 9115ae6 | Built inline. verify passes; date fields show the year and warn about past due dates |
+| 16.7 | Form errors and Escape | build-sonnet-medium | done | ea9af57 | Built inline. verify passes; 60 related e2e pass (one expected text updated) |
+| 16.8 | Small usability fixes | build-sonnet-medium | done | 233402f | Built inline. verify passes. Full e2e with 16.9: 290 of 291; the one failure was test interference in timelines, fixed and passes |
+| 16.9 | Closed initiatives and the Initiatives default | build-sonnet-high | done | 222463d | Built inline. Migration 20261224000048. verify (2551 pgTAP) passes. The report builder's open_blockers follows the same rule as the dashboard. e2e as 16.8 |
+| 16.10 | Reads: show failures, do less | build-sonnet-high | done | 2176583 | Built inline. verify passes. Shared JavaScript 348.6 to 235.9 KB gzipped (docs/performance.md). The bell and logo fail quietly |
+| 16.11 | Remove what is no longer needed | build-sonnet-low | done | e77af4e | Built inline. verify, build, test:seed and full e2e (277 of 277) pass. formatDateNumeric kept: the date field uses it since 16.6 |
 | 16.R | Phase review | phase-reviewer | todo | | Approval gate |
 
 ## Log
@@ -238,3 +238,9 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-12-24 · 16.3 · done (03bd299)
 2026-12-24 · 16.4 · done (5bbe159)
 2026-12-24 · 16.5 · done (c9677bd)
+2026-12-24 · 16.6 · done (9115ae6)
+2026-12-24 · 16.7 · done (ea9af57)
+2026-12-24 · 16.8 · done (233402f)
+2026-12-24 · 16.9 · done (222463d)
+2026-12-24 · 16.10 · done (2176583)
+2026-12-24 · 16.11 · done (e77af4e)
