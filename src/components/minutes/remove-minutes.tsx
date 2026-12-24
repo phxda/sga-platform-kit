@@ -51,6 +51,7 @@ export function RemoveMinutes({
       );
       setOpen(false);
       router.push(`/committees/${result.data.committeeId}?tab=minutes`);
+      // Not for the data: without it Next's screen-reader announcement keeps the removed title.
       router.refresh();
     } catch {
       setError("Something went wrong. Nothing was changed; try again.");

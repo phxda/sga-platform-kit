@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,7 +14,6 @@ import type { BlockerItem } from "@/server/queries/initiatives";
 import { InlineEdit } from "./inline-edit";
 
 function AddBlocker({ initiativeId }: { initiativeId: string }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [description, setDescription] = useState("");
   const [support, setSupport] = useState("");
@@ -55,7 +53,6 @@ function AddBlocker({ initiativeId }: { initiativeId: string }) {
           if (!result.ok) return setError(result.error.message);
           reset();
           setOpen(false);
-          router.refresh();
         });
       }}
       className="flex flex-col gap-3 px-4 py-3 sm:max-w-xl sm:px-5"
@@ -116,7 +113,6 @@ function BlockerCard({
   blocker: BlockerItem;
   canEdit: boolean;
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -131,12 +127,10 @@ function BlockerCard({
       const result = await updateBlocker({ id: blocker.id, ...patch });
       if (!result.ok) return setError(result.error.message);
       setError(null);
-      router.refresh();
       toast.show({
         title,
         onUndo: async () => {
           await updateBlocker({ id: blocker.id, ...undo });
-          router.refresh();
         },
       });
     });

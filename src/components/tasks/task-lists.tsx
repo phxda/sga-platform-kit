@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { InlineEdit } from "@/components/initiatives/inline-edit";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -11,8 +10,9 @@ import { RecordRef } from "@/components/ui/record-ref";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDateWeekday } from "@/lib/dates";
 import { partitionTasks } from "@/lib/tasks";
-import { setTaskDueDate, setTaskStatus } from "@/server/actions/tasks";
+import { setTaskDueDate } from "@/server/actions/tasks";
 import type { TaskRow } from "@/server/queries/tasks";
+import { useTaskList } from "./use-task-list";
 
 function TaskItem({
   task,
@@ -105,26 +105,6 @@ function TaskItem({
  * passed in so the lists are decided by one clock: a task is overdue from the day after
  * its due date.
  */
-/** Mark done / Reopen, shared by the lists. */
-function useTaskToggle() {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-
-  function toggle(task: TaskRow) {
-    start(async () => {
-      const result = await setTaskStatus({
-        id: task.id,
-        status: task.status === "done" ? "open" : "done",
-      });
-      if (!result.ok) return setError(result.error.message);
-      setError(null);
-      router.refresh();
-    });
-  }
-  return { pending, error, toggle };
-}
-
 export function TaskLists({
   tasks,
   today,
@@ -134,8 +114,8 @@ export function TaskLists({
   today: string;
   showOwner: boolean;
 }) {
-  const { pending, error, toggle } = useTaskToggle();
-  const { upcoming, overdue, completed } = partitionTasks(tasks, today);
+  const { shown, pending, error, toggle } = useTaskList(tasks);
+  const { upcoming, overdue, completed } = partitionTasks(shown, today);
 
   const sections = [
     { id: "upcoming", title: "Upcoming", items: upcoming, isOverdue: false },
@@ -196,12 +176,12 @@ export function TaskListPanel({
   tasks: TaskRow[];
   today: string;
 }) {
-  const { pending, error, toggle } = useTaskToggle();
+  const { shown, pending, error, toggle } = useTaskList(tasks);
   return (
     <Panel aria-labelledby={id}>
       <PanelHeading
         id={id}
-        aside={<span data-testid="result-count">{tasks.length}</span>}
+        aside={<span data-testid="result-count">{shown.length}</span>}
       >
         {title}
       </PanelHeading>
@@ -213,13 +193,13 @@ export function TaskListPanel({
           {error}
         </p>
       )}
-      {tasks.length === 0 ? (
+      {shown.length === 0 ? (
         <EmptyState title="Nothing here">
           No follow-ups match these filters.
         </EmptyState>
       ) : (
         <ul className="divide-y divide-line" data-testid="tasks-metric">
-          {tasks.map((t) => (
+          {shown.map((t) => (
             <TaskItem
               key={t.id}
               task={t}
@@ -262,12 +242,12 @@ export function TaskSection({
   dueEditable?: boolean;
   footer?: ReactNode;
 }) {
-  const { pending, error, toggle } = useTaskToggle();
+  const { shown, pending, error, toggle } = useTaskList(tasks);
   return (
     <Panel aria-labelledby={id}>
       <PanelHeading
         id={id}
-        aside={<span className="tabular-nums">{tasks.length}</span>}
+        aside={<span className="tabular-nums">{shown.length}</span>}
       >
         {title}
       </PanelHeading>
@@ -279,15 +259,15 @@ export function TaskSection({
           {error}
         </p>
       )}
-      {tasks.length === 0 ? (
+      {shown.length === 0 ? (
         <EmptyState title={emptyTitle}>{emptyText}</EmptyState>
       ) : (
         <ul className="divide-y divide-line">
-          {tasks.map((t) => (
+          {shown.map((t) => (
             <TaskItem
               key={t.id}
               task={t}
-              overdue={overdue || (t.status === "open" && t.dueDate < today)}
+              overdue={t.status === "open" && (overdue || t.dueDate < today)}
               showOwner={false}
               pending={pending}
               onToggle={toggle}

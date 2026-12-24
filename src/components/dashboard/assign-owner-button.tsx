@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,7 +35,6 @@ export function AssignOwnerButton({
   /** Who can lead: active members and committees, as owner keys. */
   assignees: Assignee[];
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [lead, setLead] = useState<string | null>(null);
@@ -73,7 +71,6 @@ export function AssignOwnerButton({
       const name = assignees.find((a) => a.id === lead)?.name ?? "the new lead";
       onOpenChange(false);
       toast.show({ title: `${initiativeRef} is now led by ${name}` });
-      router.refresh();
     });
   }
 

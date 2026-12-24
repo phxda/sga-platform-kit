@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -99,7 +98,6 @@ export function ReviewMinutes({
   fallbackCategoryId: string;
   canDecide: boolean;
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [edits, setEdits] = useState<Record<string, Edit>>(() =>
     Object.fromEntries(
@@ -188,7 +186,6 @@ export function ReviewMinutes({
             ? `${failed.length} ${failed.length === 1 ? "item needs" : "items need"} attention.`
             : undefined,
       });
-    router.refresh();
   }
 
   async function reject(id: string) {
@@ -205,7 +202,6 @@ export function ReviewMinutes({
       }
       setSelected((current) => toggle(current, id, false));
       toast.show({ title: "Item rejected" });
-      router.refresh();
     } catch {
       setPageError("Something went wrong. Nothing was changed; try again.");
     } finally {

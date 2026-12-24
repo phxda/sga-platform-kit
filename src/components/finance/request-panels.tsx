@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { DocumentsPanel } from "@/components/documents/documents-panel";
 import type { DocumentApi } from "@/components/documents/attach-document";
@@ -104,7 +103,6 @@ export function ArchiveButton({
   requestId: string;
   archived: boolean;
 }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -121,7 +119,6 @@ export function ArchiveButton({
             });
             if (!result.ok) return setError(result.error.message);
             setError(null);
-            router.refresh();
           })
         }
       >

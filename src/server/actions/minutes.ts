@@ -324,7 +324,8 @@ export async function acceptMinutesSuggestions(
           }),
     );
   }
-  if (outcomes.some((o) => o.ok)) revalidatePath("/", "layout");
+  // Also when all were refused: someone else may have decided them, so show the current list.
+  revalidatePath("/", "layout");
   return ok({ outcomes });
 }
 

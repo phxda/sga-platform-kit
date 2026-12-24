@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -51,7 +50,6 @@ export function AbandonDialog({
   title: string;
   outcomes: { id: string; label: string }[];
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [outcomeId, setOutcomeId] = useState("");
   const [reason, setReason] = useState("");
@@ -84,7 +82,6 @@ export function AbandonDialog({
       setOutcomeId("");
       setReason("");
       toast.show({ title: `${initiativeRef} abandoned` });
-      router.refresh();
     });
   }
 

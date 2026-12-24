@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
@@ -108,7 +107,6 @@ export function AttachDocumentSheet({
   maxUploadMb: number;
   api?: DocumentApi;
 }) {
-  const router = useRouter();
   const toast = useToast();
   const setOpen = onOpenChange;
   const [picked, setPicked] = useState<LinkCandidate | null>(null);
@@ -150,7 +148,6 @@ export function AttachDocumentSheet({
     setOpen(false);
     reset();
     toast.show({ title: message });
-    router.refresh();
   }
 
   async function submitFile() {

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import {
@@ -26,7 +25,6 @@ export function LogCommunicationSheet({
   /** "meeting": Record meeting outcome (the Meeting channel preselected). */
   variant?: "communication" | "meeting";
 }) {
-  const router = useRouter();
   const [data, setData] = useState<LogFormData | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Each opening starts a new form (fresh defaults, fresh pre-link).
@@ -79,10 +77,7 @@ export function LogCommunicationSheet({
           data={data}
           variant={variant}
           onCancel={() => onOpenChange(false)}
-          onLogged={() => {
-            onOpenChange(false);
-            router.refresh();
-          }}
+          onLogged={() => onOpenChange(false)}
         />
       )}
     </Sheet>

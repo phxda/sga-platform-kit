@@ -1,7 +1,6 @@
 "use client";
 
 import { PlusIcon } from "@radix-ui/react-icons";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RecordForm } from "@/components/forms/record-form";
 import { Button } from "@/components/ui/button";
@@ -61,7 +60,6 @@ export function FinanceActionSheet({
   statuses: LogStatus[];
   today: string;
 }) {
-  const router = useRouter();
   const [session, setSession] = useState(0);
   const [lastOpen, setLastOpen] = useState(false);
   if (open !== lastOpen) {
@@ -114,10 +112,7 @@ export function FinanceActionSheet({
             ? changeFinanceStatus(input)
             : addFinanceAction(input);
         }}
-        onSaved={() => {
-          onOpenChange(false);
-          router.refresh();
-        }}
+        onSaved={() => onOpenChange(false)}
         onCancel={() => onOpenChange(false)}
         stickyActions
         savedMessage={changing ? "Status changed" : "Action logged"}

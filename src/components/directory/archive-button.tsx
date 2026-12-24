@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { setDirectoryArchived } from "@/server/actions/directory";
@@ -15,7 +14,6 @@ export function ArchiveButton({
   id: string;
   archived: boolean;
 }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -27,7 +25,6 @@ export function ArchiveButton({
           start(async () => {
             const result = await setDirectoryArchived(kind, id, !archived);
             if (!result.ok) return setError(result.error.message);
-            router.refresh();
           })
         }
       >

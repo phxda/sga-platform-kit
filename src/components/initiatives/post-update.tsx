@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RecordForm } from "@/components/forms/record-form";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -52,7 +51,6 @@ type PostUpdateProps = {
  * the page puts the cursor in the box.
  */
 export function PostUpdate(props: PostUpdateProps) {
-  const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   // A fresh form after each post, so the draft and baseline start empty again.
   const [round, setRound] = useState(0);
@@ -93,10 +91,7 @@ export function PostUpdate(props: PostUpdateProps) {
       <PostUpdateForm
         key={round}
         {...props}
-        onPosted={() => {
-          setRound((r) => r + 1);
-          router.refresh();
-        }}
+        onPosted={() => setRound((r) => r + 1)}
       />
     </section>
   );

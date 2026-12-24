@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
@@ -52,7 +51,6 @@ export function LinkedRecords({
     unlink: (item: LinkedRecord) => Promise<ActionResult<unknown>>;
   };
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +71,6 @@ export function LinkedRecords({
       if (!result.ok) return setError(result.error.message);
       setError(null);
       setOpen(false);
-      router.refresh();
     });
   }
 
@@ -84,7 +81,6 @@ export function LinkedRecords({
         : await unlinkRecords({ linkId: item.linkId });
       if (!result.ok) return setError(result.error.message);
       setError(null);
-      router.refresh();
     });
   }
 

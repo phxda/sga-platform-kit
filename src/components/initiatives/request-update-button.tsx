@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, type ButtonSize } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -67,7 +66,6 @@ function RequestUpdateDialog({
   initiativeRef: string;
   title: string;
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +92,6 @@ function RequestUpdateDialog({
       setOpen(false);
       setMessage("");
       toast.show({ title: `Update requested on ${initiativeRef}` });
-      router.refresh();
     });
   }
 

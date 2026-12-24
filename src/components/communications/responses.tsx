@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,7 +28,6 @@ export function Responses({
   /** The status is still "awaiting response". */
   awaiting: boolean;
 }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const [summary, setSummary] = useState("");
@@ -71,7 +69,6 @@ export function Responses({
         return;
       }
       setOpen(false);
-      router.refresh();
     });
   }
 

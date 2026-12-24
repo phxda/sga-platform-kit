@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { PersonChip } from "@/components/ui/avatar";
 import { Panel, PanelHeading } from "@/components/ui/panel";
 import { RecordRef } from "@/components/ui/record-ref";
@@ -11,9 +10,9 @@ import { cx } from "@/lib/cx";
 import { formatDateWeekday } from "@/lib/dates";
 import { daysBetween } from "@/lib/initiative-page";
 import { isOverdue } from "@/lib/tasks";
-import { setTaskStatus } from "@/server/actions/tasks";
 import type { TaskRow } from "@/server/queries/tasks";
 import { AddNextAction } from "./add-next-action";
+import { useTaskList } from "./use-task-list";
 
 /**
  * A record's next actions with the person responsible and the deadline (spec: "Next
@@ -39,25 +38,19 @@ export function NextActionList({
   /** Tasks this person may mark done or reopen. */
   editableIds: string[];
 }) {
-  const router = useRouter();
   const toast = useToast();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { shown, put, pending, error, setStatus } = useTaskList(tasks);
   const [showDone, setShowDone] = useState(false);
 
-  const open = tasks
+  const open = shown
     .filter((t) => t.status === "open")
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-  const done = tasks
+  const done = shown
     .filter((t) => t.status === "done")
     .sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
 
   function set(task: TaskRow, status: "open" | "done", undo = true) {
-    start(async () => {
-      const result = await setTaskStatus({ id: task.id, status });
-      if (!result.ok) return setError(result.error.message);
-      setError(null);
-      router.refresh();
+    setStatus(task, status, () => {
       if (undo)
         toast.show({
           title:
@@ -97,7 +90,7 @@ export function NextActionList({
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <PersonChip name={task.ownerName} />
-            <RecordRef id={task.ref} />
+            {task.ref && <RecordRef id={task.ref} />}
           </p>
         </div>
         <div className="col-start-2 text-table sm:col-start-3 sm:text-right">
@@ -182,6 +175,21 @@ export function NextActionList({
             defaultOwnerId={defaultOwnerId}
             link={link}
             canAdd={canAdd}
+            isListed={(ref) => open.some((t) => t.ref === ref)}
+            onAdding={(draft) =>
+              put({
+                ...draft,
+                id: "adding",
+                ref: "",
+                details: null,
+                status: "open",
+                closedAt: null,
+                ownerName:
+                  members.find((m) => m.id === draft.ownerId)?.name ?? "",
+                initiative: null,
+                communication: null,
+              })
+            }
           />
         </div>
       )}

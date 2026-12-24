@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
@@ -28,7 +27,6 @@ export function RelationshipOwners({
   target: { contactId: string } | { departmentId: string };
   canAssign: boolean;
 }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [memberId, setMemberId] = useState("");
   const [roleLabel, setRoleLabel] = useState("");
@@ -46,7 +44,6 @@ export function RelationshipOwners({
       if (!result.ok) return setError(result.error.message);
       setMemberId("");
       setRoleLabel("");
-      router.refresh();
     });
   }
 
@@ -55,7 +52,6 @@ export function RelationshipOwners({
     start(async () => {
       const result = await endRelationshipOwner({ id });
       if (!result.ok) return setError(result.error.message);
-      router.refresh();
     });
   }
 

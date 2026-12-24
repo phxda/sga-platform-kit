@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { startTransition, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TextField } from "@/components/ui/field";
@@ -10,6 +9,7 @@ import { cx } from "@/lib/cx";
 import { createTask } from "@/server/actions/tasks";
 
 type TaskLink = { initiativeId?: string; communicationId?: string };
+type Draft = { title: string; ownerId: string; dueDate: string };
 
 /**
  * Inline "Add next action": a title, a person responsible and a due date, linked to the
@@ -23,14 +23,19 @@ export function AddNextAction({
   link,
   canAdd,
   label = "Add next action",
+  onAdding,
+  isListed = () => true,
 }: {
   members: { id: string; name: string }[];
   defaultOwnerId: string | null;
   link?: TaskLink;
   canAdd: boolean;
   label?: string;
+  /** Shows the draft in the list while it saves. */
+  onAdding?: (draft: Draft) => void;
+  /** Whether the list beside this shows the item as open: "Added" is only said while it does. */
+  isListed?: (ref: string) => boolean;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
 
@@ -49,7 +54,7 @@ export function AddNextAction({
         >
           {label}
         </Button>
-        {added && (
+        {added && isListed(added) && (
           <p role="status" className="text-table text-ink-muted">
             Added {added}.
           </p>
@@ -68,8 +73,8 @@ export function AddNextAction({
       onAdded={(ref) => {
         setAdded(ref);
         setOpen(false);
-        router.refresh();
       }}
+      onAdding={onAdding}
       onCancel={() => setOpen(false)}
     />
   );
@@ -89,6 +94,7 @@ export function NextActionForm({
   submitLabel = "Add",
   stickyActions = false,
   className,
+  onAdding,
   onAdded,
   onCancel,
 }: {
@@ -102,6 +108,8 @@ export function NextActionForm({
   submitLabel?: string;
   stickyActions?: boolean;
   className?: string;
+  onAdding?: (draft: Draft) => void;
+  /** Runs together with the refreshed page, so the list already holds the new item. */
   onAdded: (ref: string) => void;
   onCancel: () => void;
 }) {
@@ -115,19 +123,24 @@ export function NextActionForm({
   function submit(event: React.FormEvent) {
     event.preventDefault();
     start(async () => {
+      const draft = { title: title.trim(), ownerId, dueDate: dueDate ?? "" };
+      onAdding?.(draft);
       const result = await createTask({
-        title,
-        ownerId,
-        dueDate: dueDate ?? "",
+        ...draft,
         initiativeId: link?.initiativeId,
         communicationId: link?.communicationId,
-      });
+      }).catch(() => null);
+      if (!result) {
+        setFieldErrors({});
+        setError("Something went wrong. Nothing was added; try again.");
+        return;
+      }
       if (!result.ok) {
         setError(result.error.message);
         setFieldErrors(result.error.fieldErrors ?? {});
         return;
       }
-      onAdded(result.data.ref);
+      startTransition(() => onAdded(result.data.ref));
     });
   }
 

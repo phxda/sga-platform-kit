@@ -372,8 +372,7 @@ function useFinish(type: RecordType, href: (ref: string) => string) {
   ) => {
     close();
     if (!linkTo) {
-      if (stay) router.refresh();
-      else router.push(href(saved.ref));
+      if (!stay) router.push(href(saved.ref));
       return;
     }
     const linked = await linkRecords({
@@ -385,7 +384,6 @@ function useFinish(type: RecordType, href: (ref: string) => string) {
         title: `${saved.ref} isn't linked to ${linkTo.ref ?? linkTo.title}`,
         description: linked.error.message,
       });
-    router.refresh();
   };
 }
 
@@ -511,7 +509,6 @@ function DecisionSheet({ open, onOpenChange, pathname }: SheetProps) {
 }
 
 function PostUpdateSheet({ open, onOpenChange, pathname }: SheetProps) {
-  const router = useRouter();
   const { data, error } = useSheetData(loadPostUpdateSheet, pathname);
   const [chosen, setChosen] = useState<string | null>(null);
   const close = () => onOpenChange(false);
@@ -574,10 +571,7 @@ function PostUpdateSheet({ open, onOpenChange, pathname }: SheetProps) {
               meId={data.meId}
               stickyActions
               onCancel={close}
-              onPosted={() => {
-                close();
-                router.refresh();
-              }}
+              onPosted={close}
             />
           )}
         </div>
@@ -587,7 +581,6 @@ function PostUpdateSheet({ open, onOpenChange, pathname }: SheetProps) {
 }
 
 function FollowUpSheet({ open, onOpenChange, pathname }: SheetProps) {
-  const router = useRouter();
   const toast = useToast();
   const { data, error } = useSheetData(loadFollowUpSheet, pathname);
   const [linked, setLinked] = useState(true);
@@ -625,7 +618,6 @@ function FollowUpSheet({ open, onOpenChange, pathname }: SheetProps) {
             onAdded={(ref) => {
               close();
               toast.show({ title: `Added ${ref}` });
-              router.refresh();
             }}
           />
         </>

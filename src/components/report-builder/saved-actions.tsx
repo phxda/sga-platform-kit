@@ -149,7 +149,6 @@ export function SavedReportActions({
     const result = await updateSavedReport({ id: report.id, name });
     if (!result.ok) return result.error.message;
     toast.show({ title: `Renamed to "${result.data.name}"` });
-    router.refresh();
     return null;
   }
 

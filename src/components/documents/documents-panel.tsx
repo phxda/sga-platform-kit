@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -95,7 +94,6 @@ export function DocumentsPanel({
     error?: { message: string };
   }>;
 }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState<DocumentItem | null>(null);
@@ -107,7 +105,6 @@ export function DocumentsPanel({
       const result = await action();
       if (!result.ok) return setError(result.error?.message ?? "Try again.");
       setError(null);
-      router.refresh();
     });
   }
 

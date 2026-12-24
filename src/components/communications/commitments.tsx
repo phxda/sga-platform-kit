@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -37,7 +36,6 @@ export function Commitments({
   /** Today in SGA's time zone ("2026-10-30"). */
   today: string;
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +59,6 @@ export function Commitments({
       const result = await setCommitmentStatus({ id: c.id, status });
       if (!result.ok) return setError(result.error.message);
       setError(null);
-      router.refresh();
       if (undo)
         toast.show({
           title:
@@ -94,7 +91,6 @@ export function Commitments({
       setDescription("");
       setDueDate(null);
       setOpen(false);
-      router.refresh();
     });
   }
 

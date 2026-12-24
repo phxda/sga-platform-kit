@@ -1,8 +1,8 @@
 "use client";
 
 import { Pencil1Icon } from "@radix-ui/react-icons";
-import { useRouter } from "next/navigation";
 import {
+  startTransition,
   useState,
   useTransition,
   type KeyboardEvent,
@@ -56,7 +56,6 @@ export function InlineEdit<V>({
    */
   linked?: boolean;
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState<V>(initial);
@@ -88,21 +87,21 @@ export function InlineEdit<V>({
         setFieldErrors(result.error.fieldErrors ?? {});
         return;
       }
-      setEditing(false);
-      router.refresh();
-      toast.show({
-        title: savedMessage,
-        onUndo: async () => {
-          const undone = await save(previous);
-          if (!undone.ok) {
-            toast.show({
-              title: "Couldn't undo",
-              description: undone.error.message,
-            });
-            return;
-          }
-          router.refresh();
-        },
+      // Together with the refreshed page, so the old value never shows beside "saved".
+      startTransition(() => {
+        setEditing(false);
+        toast.show({
+          title: savedMessage,
+          onUndo: async () => {
+            const undone = await save(previous);
+            if (!undone.ok) {
+              toast.show({
+                title: "Couldn't undo",
+                description: undone.error.message,
+              });
+            }
+          },
+        });
       });
     });
   }

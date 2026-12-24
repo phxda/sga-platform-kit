@@ -2,7 +2,6 @@
 
 import { ChevronDownIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { CustomFieldInput } from "@/components/custom-fields/custom-field-input";
 import { CustomFieldValue } from "@/components/custom-fields/custom-field-value";
@@ -151,7 +150,6 @@ function Participants({
   excludeIds: string[];
   canEdit: boolean;
 }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const assignees = members.map((m) => ({
@@ -168,7 +166,6 @@ function Participants({
       const result = await action();
       if (!result.ok) return setError(result.error?.message ?? "Try again.");
       setError(null);
-      router.refresh();
     });
   }
 
