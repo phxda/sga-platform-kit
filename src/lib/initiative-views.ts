@@ -39,31 +39,15 @@ export const SCOPE_LABELS: Record<Scope, string> = {
   all: "All initiatives",
 };
 
-/**
- * The scopes someone may switch between. Everyone has "Led by me" and "Involving me";
- * Committee Leads add "My committee"; Leadership, and the tiers with no initiatives of their
- * own (Executive, Viewer), add every initiative (SPEC: "for exec/leadership every filter
- * possible"). This is a convenience, not a boundary: every member can read every initiative.
- */
+/** The scopes someone may switch between: "My committee" is for committee leads, the rest for all (D14). */
 export function scopesFor(access: Access): Scope[] {
-  const scopes: Scope[] = ["led", "involving"];
-  if (access.leadCommitteeIds.length > 0) scopes.push("committee");
-  if (
-    access.tiers.some(
-      (t) => t === "leadership" || t === "executive" || t === "viewer",
-    )
-  )
-    scopes.push("all");
-  return scopes;
+  return SCOPES.filter(
+    (scope) => scope !== "committee" || access.leadCommitteeIds.length > 0,
+  );
 }
 
-/** Where each person starts: the widest view that is still theirs. */
-export function defaultScope(access: Access): Scope {
-  const scopes = scopesFor(access);
-  if (scopes.includes("all")) return "all";
-  if (scopes.includes("committee")) return "committee";
-  return "involving";
-}
+/** Where everyone starts, so the page's count matches the dashboard's (D14). */
+const DEFAULT_SCOPE: Scope = "all";
 
 // ---------------------------------------------------------------------------------------
 // Table columns
@@ -185,7 +169,7 @@ export function parseViewParams(
     scope:
       scope && (allowed as readonly string[]).includes(scope)
         ? (scope as Scope)
-        : defaultScope(access),
+        : DEFAULT_SCOPE,
     sort: parseSort(params, defs),
     columns: parseColumns(params, defs),
     page: parsePage(params),

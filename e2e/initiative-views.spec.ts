@@ -558,14 +558,15 @@ test("scopes follow the role, and Recently completed shows everyone's, newest fi
   const mine = await seedInitiative(`E2E Mine ${suffix}`, senator.memberId);
 
   await signIn(page, senator.email, "/initiatives");
-  // A Senator switches between two scopes and starts on "Involving me".
+  // Everyone starts on "All initiatives" (D14), here a Senator.
   const scopes = visible(page).getByRole("radiogroup", {
     name: "Show initiatives",
   });
-  await expect(scopes.getByRole("radio")).toHaveCount(2);
+  await expect(scopes.getByRole("radio")).toHaveCount(3);
   await expect(
-    scopes.getByRole("radio", { name: "Involving me" }),
+    scopes.getByRole("radio", { name: "All initiatives" }),
   ).toBeChecked();
+  await page.goto("/initiatives?scope=involving");
   await expect(
     visible(page).getByRole("row").filter({ hasText: mine.title }),
   ).toBeVisible();
@@ -585,19 +586,6 @@ test("scopes follow the role, and Recently completed shows everyone's, newest fi
   expect(at(newer.title)).toBeLessThan(at(older.title));
   // The initiative that is still open is not here.
   expect(at(mine.title)).toBe(-1);
-
-  // Leadership additionally sees every initiative, and starts there.
-  const boss = await member("boss", "President");
-  await signIn(page, boss.email, "/initiatives");
-  const bossScopes = visible(page).getByRole("radiogroup", {
-    name: "Show initiatives",
-  });
-  await expect(
-    bossScopes.getByRole("radio", { name: "All initiatives" }),
-  ).toBeChecked();
-  await expect(
-    bossScopes.getByRole("radio", { name: "Led by me" }),
-  ).toBeVisible();
 });
 
 test("phones get a grouped list instead of columns, and no view scrolls sideways", async ({

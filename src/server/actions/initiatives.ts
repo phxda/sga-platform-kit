@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { fail, invalidInput, ok, type ActionResult } from "@/lib/action-result";
 import type { Json } from "@/lib/database.types";
 import { toActionError } from "@/lib/db-errors";
@@ -165,4 +166,19 @@ export async function abandonInitiative(
   if (error) return { ok: false, error: toActionError(error) };
   revalidatePath("/", "layout");
   return ok({ id: data.id, ref: data.ref });
+}
+
+/** How many next actions abandoning would cancel (D13), for the Abandon dialog. */
+export async function countOpenNextActions(
+  initiativeId: unknown,
+): Promise<number> {
+  const id = z.guid().safeParse(initiativeId);
+  if (!id.success) return 0;
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("tasks")
+    .select("id", { count: "exact", head: true })
+    .eq("initiative_id", id.data)
+    .eq("status", "open");
+  return count ?? 0;
 }

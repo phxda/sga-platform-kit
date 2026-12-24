@@ -169,10 +169,27 @@ test("abandoning needs a reason and leaves the record visible; a lead who did no
       { initiative_id: own.id, role: "lead", member_id: own.originator },
       { initiative_id: theirs.id, role: "lead", member_id: own.originator },
     ]);
+  const task = {
+    ref: "",
+    initiative_id: own.id,
+    owner_id: own.originator,
+    created_by: own.originator,
+    due_date: "2035-12-01",
+  };
+  await admin()
+    .from("tasks")
+    .insert([
+      { ...task, title: "Book the room" },
+      { ...task, title: "Print flyers" },
+    ])
+    .throwOnError();
 
   await signIn(page, email, `/initiatives/${own.ref}`);
   await page.getByRole("button", { name: "Abandon", exact: true }).click();
   const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByText("This cancels its 2 open next actions."),
+  ).toBeVisible();
   await dialog.getByRole("button", { name: "Abandon initiative" }).click();
   await expect(
     dialog.getByText("Say briefly why this is being abandoned"),
@@ -201,6 +218,11 @@ test("abandoning needs a reason and leaves the record visible; a lead who did no
     .single();
   expect(row?.initiative_statuses?.kind).toBe("discontinued");
   expect(row?.closed_at).not.toBeNull();
+  const { data: tasks } = await admin()
+    .from("tasks")
+    .select("status")
+    .eq("initiative_id", own.id);
+  expect(tasks?.map((t) => t.status)).toEqual(["cancelled", "cancelled"]);
 
   // Leading someone else's initiative lets you edit it, not abandon it.
   await page.goto(`/initiatives/${theirs.ref}`);

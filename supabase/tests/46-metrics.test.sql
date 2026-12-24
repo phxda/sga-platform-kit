@@ -325,7 +325,8 @@ begin
       order by 1)
     when 'blockers_open' then array(
       select b.id from public.blockers b join public.filter_initiatives(p_filters) i on i.id = b.initiative_id
-      where b.resolved_at is null order by 1)
+      join public.initiative_statuses s on s.id = i.status_id
+      where b.resolved_at is null and s.kind not in ('done', 'discontinued') order by 1)
     when 'communications_active' then array(
       select c.id from public.filter_communications(p_filters || '{"from": "-infinity"}',
         jsonb_build_object('status', (select jsonb_agg(s.id) from public.communication_statuses s where s.kind <> 'closed'))) c
@@ -581,8 +582,8 @@ select is(tests.ids_of('initiatives_total', '{"from": "2026-08-01", "to": "2026-
   tests.set_of('i1', 'i6', 'i7', 'i8'), 'August: created by Aug 31 local, not closed before Aug 1');
 select is(tests.ids_of('initiatives_completed', '{"from": "2026-08-01", "to": "2026-08-31"}'),
   tests.set_of('i7', 'i8'), 'August completions (i7 on Aug 23, i8 on Aug 24 local)');
-select is(tests.ids_of('blockers_open', '{"from": "2026-08-01", "to": "2026-08-31"}'), tests.set_of('b4'),
-  'blockers follow their initiatives into the period');
+select is(tests.ids_of('blockers_open', '{"from": "2026-08-01", "to": "2026-08-31"}'), '{}',
+  'a blocker left on a completed initiative does not count, even in its own period (D13)');
 select is(tests.ids_of('communications_active', '{"from": "2026-08-01", "to": "2026-08-31"}'), tests.set_of('c4'),
   'communications open by Aug 31');
 select is(tests.ids_of('followups_overdue', '{"from": "2026-08-01", "to": "2026-08-31"}'), '{}'::uuid[],

@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useFocusInvalid } from "@/components/forms/use-focus-invalid";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextArea } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
-import { abandonInitiative } from "@/server/actions/initiatives";
+import {
+  abandonInitiative,
+  countOpenNextActions,
+} from "@/server/actions/initiatives";
 
 /**
  * The only "delete" (D7): asks for a short reason and an outcome, then marks the initiative
@@ -58,6 +61,18 @@ export function AbandonDialog({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const formRef = useFocusInvalid(fieldErrors);
   const [pending, start] = useTransition();
+  const [openTasks, setOpenTasks] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    let current = true;
+    void countOpenNextActions(initiativeId).then((count) => {
+      if (current) setOpenTasks(count);
+    });
+    return () => {
+      current = false;
+    };
+  }, [open, initiativeId]);
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -117,6 +132,10 @@ export function AbandonDialog({
           noValidate
           className="flex flex-col gap-4"
         >
+          <p role="status" className="text-table text-ink empty:hidden">
+            {openTasks > 0 &&
+              `This cancels ${openTasks === 1 ? "its open next action" : `its ${openTasks} open next actions`}. Reopening the initiative later doesn't bring ${openTasks === 1 ? "it" : "them"} back.`}
+          </p>
           <TextArea
             label="Reason"
             required

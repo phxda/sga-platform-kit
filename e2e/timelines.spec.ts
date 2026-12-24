@@ -87,6 +87,8 @@ test("Dining Services shows its full history with responsible members and follow
     .select("ref")
     .eq("department_id", dep!.id)
     .neq("subject", subject)
+    // Seeded rows have no author; other specs log with this department at the same time.
+    .is("created_by", null)
     .order("occurred_at", { ascending: true });
   const refs = (seeded ?? []).map((r) => r.ref);
   expect(refs).toHaveLength(4);

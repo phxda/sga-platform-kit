@@ -4,7 +4,7 @@
 -- them and that the multi-row writes (owners) land together.
 begin;
 \ir fixtures/rls.psql
-select plan(36);
+select plan(47);
 
 create function tests.payload(p_title text, p_extra jsonb default '{}')
 returns jsonb
@@ -142,6 +142,55 @@ select lives_ok($$select tests.run_as('leadership', $q$select * from public.aban
 select throws_ok($$select tests.run_as('leadership', $q$select * from public.abandon_initiative(
   gen_random_uuid(), tests.id('outcome:useful'), 'Nothing here')$q$)$$,
   'P0002', null, 'an unknown initiative is not found');
+
+-- Task 16.9 (D13): abandoning cancels open next actions, whoever owns them and by any route.
+create function tests.with_tasks(p_title text) returns uuid language plpgsql as $$
+declare v_id uuid;
+begin
+  insert into public.initiatives (title, description, originating_member_id, created_by, category_id, status_id, target_date)
+  values (p_title, 'Objectives', tests.id('member:senator'), tests.id('member:senator'), tests.id('category:other'),
+          tests.id('status:proposed'), current_date + 60) returning id into v_id;
+  insert into public.tasks (title, owner_id, created_by, due_date, initiative_id, status)
+  values ('Open', tests.id('member:other'), tests.id('member:other'), current_date + 7, v_id, 'open'),
+         ('Finished', tests.id('member:other'), tests.id('member:other'), current_date + 7, v_id, 'done');
+  insert into public.blockers (initiative_id, description) values (v_id, 'No room');
+  return tests.put(p_title, v_id);
+end
+$$;
+create function tests.task_states(p_title text) returns text language sql as $$
+  select string_agg(title || ' ' || status, ', ' order by title) from public.tasks where initiative_id = tests.id(p_title)
+$$;
+create function tests.counts_blocker(p_title text) returns boolean language sql as $$
+  select exists (select 1 from public.metrics('{"from": "2000-01-01", "to": "2100-01-01"}', '{}', array['blockers_open']) m
+    join public.blockers b on b.id = any (m.ids) where b.initiative_id = tests.id(p_title))
+$$;
+select tests.with_tasks(t) from unnest(array['By dialog', 'By status', 'Completed one']) t;
+select ok(tests.counts_blocker('By dialog'), 'a blocker on an open initiative counts');
+
+select tests.run_as('senator', $$select * from public.abandon_initiative(
+  tests.id('By dialog'), tests.id('outcome:useful'), 'Stopping')$$);
+select is(tests.task_states('By dialog'), 'Finished done, Open cancelled',
+  'the originator''s Abandon cancels someone else''s open next action and leaves finished ones');
+select ok(not tests.counts_blocker('By dialog'), 'its blocker no longer counts');
+select is((select count(*) from public.blockers where initiative_id = tests.id('By dialog') and resolved_at is null), 1::bigint,
+  'but stays on the record as it was');
+select is((select closed_by from public.tasks where initiative_id = tests.id('By dialog') and status = 'cancelled'),
+  tests.id('member:senator'), 'the cancellation names who abandoned it');
+
+select tests.run_as('leadership', $$update public.initiatives set status_id = tests.id('status:abandoned'),
+  outcome_id = tests.id('outcome:useful'), outcome_explanation = 'Stopping' where id = tests.id('By status')$$);
+select is(tests.task_states('By status'), 'Finished done, Open cancelled', 'so does the status field');
+select tests.run_as('leadership', $$update public.initiatives set status_id = tests.id('status:proposed')
+  where id = tests.id('By status')$$);
+select is(tests.task_states('By status'), 'Finished done, Open cancelled', 'reopening does not restore them');
+select ok(tests.counts_blocker('By status'), 'and its blocker counts again');
+
+select tests.run_as('leadership', $$update public.initiatives set status_id = tests.id('status:done'),
+  outcome_id = tests.id('outcome:useful'), outcome_explanation = 'Finished' where id = tests.id('Completed one')$$);
+select is(tests.task_states('Completed one'), 'Finished done, Open open', 'completing cancels nothing');
+select ok(not tests.counts_blocker('Completed one'), 'but its blocker no longer counts');
+select ok(not has_function_privilege('authenticated', 'private.cancel_open_tasks()', 'execute'),
+  'nobody calls the trigger function directly');
 
 -- Nothing is hard-deleted (D7): no route removes an initiative.
 select ok(not tests.can_as('senator', $$delete from public.initiatives where id = tests.id('ini_own:senator')$$),

@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from "./helpers/test";
+import { parseCsv } from "./helpers/csv";
 import { enforcesTiming, PERF } from "./helpers/perf";
 import type { Page } from "@playwright/test";
 import {
@@ -538,4 +539,16 @@ test("a Committee Lead may request updates on their committee's initiatives only
   await expect(
     overdue.getByRole("button", { name: /^Request update/ }),
   ).toHaveCount(0);
+
+  // Everyone's Initiatives page and CSV open on what the dashboard counts (D14).
+  const total = await numberIn(
+    card(page, "initiatives_total").getByTestId("card-value").innerText(),
+  );
+  expect(total).toBeGreaterThan(0);
+  await page.goto(`/initiatives?${WINDOW}`);
+  await expect(
+    page.locator(":visible").getByTestId("result-count").first(),
+  ).toContainText(new RegExp(`\\b${total}\\b`));
+  const csv = await page.request.get(`/api/export/csv/initiatives?${WINDOW}`);
+  expect(parseCsv(await csv.text())).toHaveLength(total + 1);
 });

@@ -4,7 +4,6 @@ import { NO_ACCESS, type Access } from "@/lib/permissions";
 import {
   columnsParam,
   DEFAULT_COLUMNS,
-  defaultScope,
   moveRule,
   parseColumns,
   parsePage,
@@ -35,35 +34,25 @@ const def = (key: string, isArchived = false): CustomFieldDef => ({
 });
 
 describe("scopes", () => {
-  it("gives every member Led by me and Involving me", () => {
-    expect(scopesFor(access({ tiers: ["senator"] }))).toEqual([
-      "led",
-      "involving",
-    ]);
-    expect(defaultScope(access({ tiers: ["senator"] }))).toBe("involving");
-  });
-
-  it("adds My committee for Committee Leads", () => {
+  it("offers everyone every initiative, and My committee to committee leads", () => {
+    for (const tier of ["viewer", "senator", "leadership"] as const)
+      expect(scopesFor(access({ tiers: [tier] }))).toEqual([
+        "led",
+        "involving",
+        "all",
+      ]);
     const lead = access({
-      tiers: ["senator", "committee_lead"],
+      tiers: ["committee_lead"],
       leadCommitteeIds: ["c1"],
     });
-    expect(scopesFor(lead)).toEqual(["led", "involving", "committee"]);
-    expect(defaultScope(lead)).toBe("committee");
-  });
-
-  it("adds every initiative for Leadership, Executive and Viewer", () => {
-    for (const tier of ["leadership", "executive", "viewer"] as const) {
-      const a = access({ tiers: [tier] });
-      expect(scopesFor(a)).toContain("all");
-      expect(defaultScope(a)).toBe("all");
-    }
+    expect(scopesFor(lead)).toEqual(["led", "involving", "committee", "all"]);
+    expect(parseViewParams({}, lead, []).scope).toBe("all");
   });
 
   it("ignores a scope in the URL the person doesn't have", () => {
     const senator = access({ tiers: ["senator"] });
-    expect(parseViewParams({ scope: "all" }, senator, []).scope).toBe(
-      "involving",
+    expect(parseViewParams({ scope: "committee" }, senator, []).scope).toBe(
+      "all",
     );
     expect(parseViewParams({ scope: "led" }, senator, []).scope).toBe("led");
   });

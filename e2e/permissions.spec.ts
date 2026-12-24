@@ -575,7 +575,6 @@ const CHECKS: Record<MatrixRowId, (ctx: Ctx) => Promise<void>> = {
     expect(found.status()).toBe(200);
     expect(await found.text()).toContain(F.other.ref);
     // List exports and the initiative PDF carry the record.
-    // The initiative list's default scope is the member's own, so its file holds those.
     const initiatives = await expectExport(
       page,
       "/api/export/csv/initiatives",
