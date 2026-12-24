@@ -72,8 +72,8 @@ Statuses: `todo`, `in-progress`, `awaiting-approval`, `done`, `blocked`.
 | 15.3 | Fix phone overflow after the redesign | build-sonnet-medium | done | 130c806 | 3 CSS fixes (reports grid min-w-0, PanelHeading wrap, minutes list wrap); 3 specs pass alone |
 | 10.6 | Launch preparation | build-sonnet-low | done | cb98765 | Approval gate. Moved to the end 2026-11-05 (work done in cb98765, depends 14.1). Docs only (docs/LAUNCH.md); pnpm build passes. Signed-out /dev and /prototypes in production redirect (307) to sign-in rather than 404; signed-in members get 404. Local .env.local APP_ENV=local leaks into a local next start |
 | 16.0 | Check regions and record a baseline | human | awaiting-approval | | Done by SGA, not a builder. Reply `/build approve 16.0` once both regions and the before timings are recorded |
-| 16.1 | Update vulnerable dependencies | build-sonnet-low | in-progress | | e2e running. Dev-only left: minimatch 10.2.6 (2 moderate). Test fixture dates fixed: reminder tests broke after Nov 2026 |
-| 16.2 | Stop paying for the network on every request | build-opus-high | todo | | |
+| 16.1 | Update vulnerable dependencies | build-sonnet-low | done | 745ae8a | Built inline, not by a builder. verify (2519 pgTAP) + build pass. e2e: 271 passed, 7 failed; 4 passed alone, 3 were date/seed assumptions, fixed and pass. Perf: 12/13; dashboard 1.0-1.2 s vs 1 s on the dev server with host load 60-80; production build 218 ms, same as before the upgrade (207 ms). Recheck on an idle machine in 16.R. Dev-only left: minimatch 10.2.6 (2 moderate) |
+| 16.2 | Stop paying for the network on every request | build-opus-high | in-progress | | affected e2e running |
 | 16.3 | Loading skeletons and an error screen | build-sonnet-medium | todo | | |
 | 16.4 | One render per write, and lists that agree with the toast | build-opus-high | todo | | |
 | 16.5 | Next actions on contacts and departments | build-opus-high | todo | | |
@@ -232,3 +232,5 @@ One line per event, newest last: `YYYY-MM-DD HH:MM · <task> · <what happened>`
 2026-11-06 · 10.6 · production build re-run on final code; awaiting SGA approval
 2026-11-06 · 10.6 · approved by SGA, done
 2026-12-24 · plan · added phase 16 (overhaul) and D12 to D14, approved by SGA; 16.0 is a human task
+2026-12-25 · 16.1 · done (745ae8a)
+2026-12-25 · 16.2 · built (8ec4bcf), verifying e2e
