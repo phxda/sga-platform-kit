@@ -54,6 +54,16 @@ export function formatDateWeekday(input: DateInput): string {
   return format(input, { weekday: "short", month: "short", day: "numeric" });
 }
 
+/** "Fri, Nov 6, 2026": the DatePicker's text, where a hidden year could be saved wrongly. */
+export function formatDateWeekdayYear(input: DateInput): string {
+  return format(input, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 /** "Oct 26, 4:12 PM": activity and audit entries. */
 export function formatDateTime(input: DateInput): string {
   return format(input, {

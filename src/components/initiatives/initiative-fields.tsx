@@ -599,6 +599,7 @@ export function InitiativeProperties(p: PropertiesProps) {
           editor={({ value, set, error }) => (
             <DatePicker
               label="Target completion date"
+              warnPast
               required
               value={value || null}
               onValueChange={(day) => set(day ?? "")}

@@ -168,6 +168,7 @@ function CommitmentRows({
             />
             <DatePicker
               label="Due date"
+              warnPast
               value={row.dueDate || null}
               onValueChange={(day) => patch(index, { dueDate: day ?? "" })}
               error={error(`commitments.${index}.dueDate`)}
@@ -664,6 +665,7 @@ export function CommunicationLogForm({
               />
               <DatePicker
                 label="Follow-up deadline"
+                warnPast
                 value={v.followUpDate || null}
                 onValueChange={(day) =>
                   form.setValue("followUpDate", day ?? "")

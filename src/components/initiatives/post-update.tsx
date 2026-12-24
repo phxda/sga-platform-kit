@@ -228,6 +228,7 @@ export function PostUpdateForm({
                 />
                 <DatePicker
                   label="Due date"
+                  warnPast
                   value={v.nextActionDueDate || null}
                   onValueChange={(day) =>
                     form.setValue("nextActionDueDate", day ?? "")

@@ -291,6 +291,7 @@ export function RequestProperties({
           editor={({ value, set, error }) => (
             <DatePicker
               label="Due date"
+              warnPast
               value={value || null}
               onValueChange={(day) => set(day ?? "")}
               error={error("dueDate")}

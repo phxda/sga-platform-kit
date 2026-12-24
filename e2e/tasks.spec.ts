@@ -212,7 +212,7 @@ test("a next action added on a contact, an archived contact or a department stay
   }
   // +New on the department's page links it too, and the member's own list says where it is from.
   const title = `E2E ${unique("From the sheet")}`;
-  await page.keyboard.press("n");
+  await page.getByRole("banner").getByRole("button", { name: /^New/ }).click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: /^Add follow-up/ })

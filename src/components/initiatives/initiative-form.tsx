@@ -297,6 +297,7 @@ export function InitiativeForm({
             />
             <DatePicker
               label="Target completion date"
+              warnPast
               required
               value={v.targetDate || null}
               onValueChange={(day) => form.setValue("targetDate", day ?? "")}

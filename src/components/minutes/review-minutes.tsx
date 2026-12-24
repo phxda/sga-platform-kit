@@ -414,6 +414,7 @@ export function ReviewMinutes({
                           />
                         )}
                         <DatePicker
+                          warnPast
                           label={
                             s.kind === "task"
                               ? "Due date"

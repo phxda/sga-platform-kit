@@ -18,7 +18,12 @@ import {
   weekdayOf,
   type Ymd,
 } from "@/lib/date-input";
-import { formatDateLong, formatDateWeekday } from "@/lib/dates";
+import {
+  formatDateLong,
+  formatDateNumeric,
+  formatDateShort,
+  formatDateWeekdayYear,
+} from "@/lib/dates";
 import { IconButton } from "./button";
 import { Field, inputClass } from "./field";
 
@@ -173,8 +178,8 @@ function Calendar({
 }
 
 /**
- * Text entry ("Fri, Nov 6") plus a calendar popover. `value` is an ISO day
- * ("2026-11-06") or null.
+ * Text entry ("Fri, Nov 6, 2026") plus a calendar popover. `value` is an ISO day
+ * ("2026-11-06") or null. A date typed without a year keeps the year of the value it replaces.
  */
 export function DatePicker({
   label,
@@ -184,6 +189,7 @@ export function DatePicker({
   hint,
   error,
   id,
+  warnPast = false,
 }: {
   label: string;
   value: string | null;
@@ -192,6 +198,8 @@ export function DatePicker({
   hint?: ReactNode;
   error?: ReactNode;
   id?: string;
+  /** Due and target dates: says when the date is in the past, without blocking the save. */
+  warnPast?: boolean;
 }) {
   const autoId = useId();
   const fieldId = id ?? autoId;
@@ -199,7 +207,8 @@ export function DatePicker({
   const [invalid, setInvalid] = useState(false);
   const [open, setOpen] = useState(false);
   const current = value ? fromIso(value) : null;
-  const shown = text ?? (value ? formatDateWeekday(value) : "");
+  const today = toIso(todayYmd());
+  const shown = text ?? (value ? formatDateWeekdayYear(value) : "");
 
   function commit() {
     if (text === null) return;
@@ -207,7 +216,7 @@ export function DatePicker({
       onValueChange(null);
       setInvalid(false);
     } else {
-      const iso = parseDateInput(text, todayYmd());
+      const iso = parseDateInput(text, (current ?? todayYmd()).year);
       if (iso) {
         onValueChange(iso);
         setInvalid(false);
@@ -220,14 +229,32 @@ export function DatePicker({
   }
 
   const message =
-    error ?? (invalid ? "Enter a date like Nov 6 or 11/6/2026." : undefined);
+    error ??
+    (invalid
+      ? `Enter a date like ${formatDateShort(today)} or ${formatDateNumeric(today)}.`
+      : undefined);
+  const past = warnPast && value !== null && value < today;
+  const note =
+    hint || past ? (
+      <>
+        {hint}
+        {past && (
+          <span
+            role="status"
+            className="block font-medium text-status-attention"
+          >
+            This date is in the past.
+          </span>
+        )}
+      </>
+    ) : undefined;
 
   return (
     <Field
       id={fieldId}
       label={label}
       required={required}
-      hint={hint}
+      hint={note}
       error={message}
     >
       <Popover.Root open={open} onOpenChange={setOpen}>
@@ -238,11 +265,11 @@ export function DatePicker({
               type="text"
               inputMode="text"
               autoComplete="off"
-              placeholder="Fri, Nov 6"
+              placeholder={formatDateWeekdayYear(today)}
               value={shown}
               aria-invalid={message ? true : undefined}
               aria-describedby={
-                [hint && `${fieldId}-hint`, message && `${fieldId}-error`]
+                [note && `${fieldId}-hint`, message && `${fieldId}-error`]
                   .filter(Boolean)
                   .join(" ") || undefined
               }

@@ -116,14 +116,14 @@ Radix Icons (`@radix-ui/react-icons`, 15px grid) only. Icons not in that set are
 
 Every date a user sees is American: month name first, then day, then year. This holds for pages, emails, PDFs, CSV exports and placeholder copy alike.
 
-| Form    | Example          | Use for                                                     | Helper              |
-| ------- | ---------------- | ----------------------------------------------------------- | ------------------- |
-| Long    | October 30, 2026 | Headings, emails, letters, PDF reports                      | `formatDateLong`    |
-| Medium  | Oct 30, 2026     | Table cells and field values that need the year             | `formatDate`        |
-| Short   | Oct 30           | Lists and prose within the current term                     | `formatDateShort`   |
-| Weekday | Fri, Nov 6       | Due dates, upcoming deadlines, the DatePicker's text entry  | `formatDateWeekday` |
-| Time    | Oct 26, 4:12 PM  | Activity and audit entries                                  | `formatDateTime`    |
-| Numeric | 10/30/2026       | Only where a numeric date is unavoidable; always MM/DD/YYYY | `formatDateNumeric` |
+| Form    | Example          | Use for                                                      | Helper              |
+| ------- | ---------------- | ------------------------------------------------------------ | ------------------- |
+| Long    | October 30, 2026 | Headings, emails, letters, PDF reports                       | `formatDateLong`    |
+| Medium  | Oct 30, 2026     | Table cells and field values that need the year              | `formatDate`        |
+| Short   | Oct 30           | Lists and prose within the current term                      | `formatDateShort`   |
+| Weekday | Fri, Nov 6       | Due dates, upcoming deadlines (the DatePicker adds the year) | `formatDateWeekday` |
+| Time    | Oct 26, 4:12 PM  | Activity and audit entries                                   | `formatDateTime`    |
+| Numeric | 10/30/2026       | Only where a numeric date is unavoidable; always MM/DD/YYYY  | `formatDateNumeric` |
 
 | Do                                     | Don't                                    |
 | -------------------------------------- | ---------------------------------------- |
@@ -162,7 +162,7 @@ Build these in `src/components/ui` on Radix primitives and the tokens above. The
 | Select                     | Native-feeling trigger matching TextField with a chevron; Radix Select menu on `surface-raised`.                                                                                          |
 | Combobox                   | Search icon left, clear button right, results list; contact combobox shows title and ID under the value.                                                                                  |
 | MemberOrCommitteePicker    | Mixed list: people as `PersonChip`, committees as `CommitteeChip` (initials in a square).                                                                                                 |
-| DatePicker                 | Text entry ("Fri, Nov 6") plus calendar popover.                                                                                                                                          |
+| DatePicker                 | Text entry ("Fri, Nov 6, 2026") plus calendar popover. `warnPast` on due and target dates.                                                                                                |
 | Checkbox                   | 16px, brand when checked.                                                                                                                                                                 |
 | Segmented control          | Channel picker: equal segments in a bordered track, selected segment brand-filled. (Part of the form set; build alongside Tabs.)                                                          |
 | Tabs                       | Compact text tabs, selected on `surface-selected`.                                                                                                                                        |

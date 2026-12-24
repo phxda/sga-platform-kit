@@ -104,6 +104,7 @@ export function NewFinanceRequestButton({
               />
               <DatePicker
                 label="Due date"
+                warnPast
                 value={(form.values.dueDate as string) || null}
                 onValueChange={(day) => form.setValue("dueDate", day ?? "")}
                 error={form.error("dueDate")}

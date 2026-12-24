@@ -70,11 +70,14 @@ export function weekdayOf({ year, month, day }: Ymd): number {
 
 /**
  * Reads what a person types: "Fri, Nov 6", "Nov 6, 2026", "November 6",
- * "11/6/2026", "11/6". A missing year means the year of `today`.
+ * "11/6/2026", "11/6". A missing year means `defaultYear`.
  * Returns an ISO day, or null when it is not a real date. Day-first input
  * ("6 Nov") is deliberately not accepted.
  */
-export function parseDateInput(text: string, today: Ymd): string | null {
+export function parseDateInput(
+  text: string,
+  defaultYear: number,
+): string | null {
   const cleaned = text
     .trim()
     .toLowerCase()
@@ -88,7 +91,7 @@ export function parseDateInput(text: string, today: Ymd): string | null {
       ? match[3].length === 2
         ? 2000 + +match[3]
         : +match[3]
-      : today.year;
+      : defaultYear;
     const ymd = { year, month: +match[1]!, day: +match[2]! };
     return isValidYmd(ymd) ? toIso(ymd) : null;
   }
@@ -102,7 +105,7 @@ export function parseDateInput(text: string, today: Ymd): string | null {
       MONTHS.findIndex((m) => name.length >= 3 && m.startsWith(name)) + 1;
     if (month === 0) return null;
     const ymd = {
-      year: match[3] ? +match[3] : today.year,
+      year: match[3] ? +match[3] : defaultYear,
       month,
       day: +match[2]!,
     };

@@ -8,8 +8,6 @@ import {
   weekdayOf,
 } from "./date-input";
 
-const today = { year: 2026, month: 10, day: 30 };
-
 describe("parseDateInput", () => {
   it.each([
     ["Fri, Nov 6", "2026-11-06"],
@@ -21,7 +19,7 @@ describe("parseDateInput", () => {
     ["10/30/26", "2026-10-30"],
     ["Feb 29, 2028", "2028-02-29"],
   ])("reads %s as %s", (text, iso) => {
-    expect(parseDateInput(text, today)).toBe(iso);
+    expect(parseDateInput(text, 2026)).toBe(iso);
   });
 
   it.each([
@@ -33,7 +31,7 @@ describe("parseDateInput", () => {
     "13/1/2026",
     "2026-11-06",
   ])("rejects %j", (text) => {
-    expect(parseDateInput(text, today)).toBeNull();
+    expect(parseDateInput(text, 2026)).toBeNull();
   });
 });
 

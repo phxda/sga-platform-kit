@@ -231,6 +231,7 @@ export function Commitments({
           />
           <DatePicker
             label="Due date"
+            warnPast
             value={dueDate}
             onValueChange={setDueDate}
             error={fieldErrors.dueDate?.[0]}

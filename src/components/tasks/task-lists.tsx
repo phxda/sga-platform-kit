@@ -64,6 +64,7 @@ function TaskItem({
             editor={({ value, set, error }) => (
               <DatePicker
                 label="Due date"
+                warnPast
                 value={value || null}
                 onValueChange={(next) => set(next ?? "")}
                 error={error("dueDate")}
