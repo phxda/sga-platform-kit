@@ -40,7 +40,11 @@ async function contactIn(departmentName: string | null = null) {
   if (departmentName) {
     const { data } = await db
       .from("departments")
-      .insert({ ref: "", name: `E2E ${departmentName}`, kind: "office" })
+      .insert({
+        ref: "",
+        name: `E2E ${unique(departmentName)}`,
+        kind: "office",
+      })
       .select("id, ref, name")
       .single();
     departmentId = data!.id;
