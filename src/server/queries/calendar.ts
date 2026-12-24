@@ -3,6 +3,7 @@ import type { CalendarItem } from "@/lib/calendar";
 import { formatTimeHm, timeHm } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import type { StatusKind } from "@/lib/status-kinds";
+import { taskRecords } from "@/lib/tasks";
 import type { TaskRow } from "@/server/queries/tasks";
 
 // Reads for the calendar views (task 5.4), under the caller's session. The page loads the
@@ -27,11 +28,7 @@ export async function listCalendarItems(
     time: null,
     title: t.title,
     ref: t.ref,
-    href: t.initiative
-      ? `/initiatives/${t.initiative.ref}`
-      : t.communication
-        ? `/communications/${t.communication.ref}`
-        : null,
+    href: taskRecords(t)[0]?.href ?? null,
     statusKind:
       t.status === "done" ? "done" : t.dueDate < today ? "attention" : "active",
     statusLabel:

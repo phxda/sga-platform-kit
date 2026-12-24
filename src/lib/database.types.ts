@@ -2528,8 +2528,10 @@ export type Database = {
           closed_at: string | null;
           closed_by: string | null;
           communication_id: string | null;
+          contact_id: string | null;
           created_at: string;
           created_by: string | null;
+          department_id: string | null;
           details: string | null;
           due_date: string;
           id: string;
@@ -2546,8 +2548,10 @@ export type Database = {
           closed_at?: string | null;
           closed_by?: string | null;
           communication_id?: string | null;
+          contact_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          department_id?: string | null;
           details?: string | null;
           due_date: string;
           id?: string;
@@ -2563,8 +2567,10 @@ export type Database = {
           closed_at?: string | null;
           closed_by?: string | null;
           communication_id?: string | null;
+          contact_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          department_id?: string | null;
           details?: string | null;
           due_date?: string;
           id?: string;
@@ -2592,10 +2598,38 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "tasks_contact_id_fkey";
+            columns: ["contact_id"];
+            isOneToOne: false;
+            referencedRelation: "contact_activity";
+            referencedColumns: ["contact_id"];
+          },
+          {
+            foreignKeyName: "tasks_contact_id_fkey";
+            columns: ["contact_id"];
+            isOneToOne: false;
+            referencedRelation: "contacts";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "tasks_created_by_fkey";
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_department_id_fkey";
+            columns: ["department_id"];
+            isOneToOne: false;
+            referencedRelation: "department_activity";
+            referencedColumns: ["department_id"];
+          },
+          {
+            foreignKeyName: "tasks_department_id_fkey";
+            columns: ["department_id"];
+            isOneToOne: false;
+            referencedRelation: "departments";
             referencedColumns: ["id"];
           },
           {
@@ -3001,8 +3035,10 @@ export type Database = {
           closed_at: string | null;
           closed_by: string | null;
           communication_id: string | null;
+          contact_id: string | null;
           created_at: string;
           created_by: string | null;
+          department_id: string | null;
           details: string | null;
           due_date: string;
           id: string;
@@ -3179,8 +3215,10 @@ export type Database = {
           closed_at: string | null;
           closed_by: string | null;
           communication_id: string | null;
+          contact_id: string | null;
           created_at: string;
           created_by: string | null;
+          department_id: string | null;
           details: string | null;
           due_date: string;
           id: string;

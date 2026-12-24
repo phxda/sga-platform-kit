@@ -351,6 +351,8 @@ async function tasks(params: URLSearchParams): Promise<CsvTable> {
       "Owner",
       "Initiative",
       "Communication",
+      "Contact",
+      "Department",
     ],
     rows: rows.map((r) => [
       r.ref,
@@ -362,6 +364,8 @@ async function tasks(params: URLSearchParams): Promise<CsvTable> {
       r.ownerName,
       r.initiative?.ref ?? null,
       r.communication?.ref ?? null,
+      r.contact?.ref ?? null,
+      r.department?.ref ?? null,
     ]),
   };
 }

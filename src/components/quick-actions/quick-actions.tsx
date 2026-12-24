@@ -585,9 +585,7 @@ function FollowUpSheet({ open, onOpenChange, pathname }: SheetProps) {
   const { data, error } = useSheetData(loadFollowUpSheet, pathname);
   const [linked, setLinked] = useState(true);
   const close = () => onOpenChange(false);
-  const attachable =
-    data?.context?.type === "initiative" ||
-    data?.context?.type === "communication";
+  const attachable = Object.keys(data?.link ?? {}).length > 0;
   return (
     <Sheet
       open={open}

@@ -10,6 +10,7 @@ import { cx } from "@/lib/cx";
 import { formatDateWeekday } from "@/lib/dates";
 import { daysBetween } from "@/lib/initiative-page";
 import { isOverdue } from "@/lib/tasks";
+import type { TaskLink } from "@/lib/schemas/tasks";
 import type { TaskRow } from "@/server/queries/tasks";
 import { AddNextAction } from "./add-next-action";
 import { useTaskList } from "./use-task-list";
@@ -33,7 +34,7 @@ export function NextActionList({
   today: string;
   members: { id: string; name: string }[];
   defaultOwnerId: string | null;
-  link: { initiativeId?: string; communicationId?: string };
+  link: TaskLink;
   canAdd: boolean;
   /** Tasks this person may mark done or reopen. */
   editableIds: string[];
@@ -188,6 +189,9 @@ export function NextActionList({
                   members.find((m) => m.id === draft.ownerId)?.name ?? "",
                 initiative: null,
                 communication: null,
+                contact: null,
+                department: null,
+                createdBy: null,
               })
             }
           />

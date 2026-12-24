@@ -15,7 +15,7 @@ import {
   NotesPanel,
   OutstandingItems,
 } from "@/components/directory/related-sections";
-import { NextActionPanel } from "@/components/tasks/next-action-panel";
+import { NextActionList } from "@/components/tasks/next-action-list";
 import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { LinkedRecords } from "@/components/links/linked-records";
 import { buttonClass } from "@/components/ui/button";
@@ -36,6 +36,8 @@ import { getLinkedRecords } from "@/server/queries/links";
 import { getOutreachBrief } from "@/server/queries/outreach";
 import { RECORD_TYPES } from "@/lib/record-types";
 import { getMemberDirectory, getMyAccess } from "@/server/queries/members";
+import { todayIso } from "@/lib/dates";
+import { listTasksFor } from "@/server/queries/tasks";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { RecordSkeleton } from "@/components/ui/page-skeleton";
 
@@ -83,11 +85,12 @@ async function Content({
     getMemberDirectory(),
   ]);
   if (!page) notFound();
-  const [linked, documents, maxUploadMb, brief] = await Promise.all([
+  const [linked, documents, maxUploadMb, brief, tasks] = await Promise.all([
     getLinkedRecords("department", page.department.id),
     listDocumentsFor("department", page.department.id),
     getMaxUploadMb(),
     getOutreachBrief({ departmentId: page.department.id }),
+    listTasksFor({ departmentId: page.department.id }),
   ]);
   const { department: d, parent } = page;
   const canEdit = can(access, "log_records");
@@ -283,10 +286,21 @@ async function Content({
             </Panel>
           )}
           <NotesPanel notes={d.notes} />
-          <NextActionPanel
+          <NextActionList
+            tasks={tasks.filter((t) => t.status !== "cancelled")}
+            today={todayIso()}
             members={members.filter((m) => m.active)}
             defaultOwnerId={access.memberId}
+            link={{ departmentId: page.department.id }}
             canAdd={canEdit}
+            editableIds={tasks
+              .filter(
+                (t) =>
+                  can(access, "edit_any_record") ||
+                  t.ownerId === access.memberId ||
+                  t.createdBy === access.memberId,
+              )
+              .map((t) => t.id)}
           />
           <DocumentsPanel
             self={{ type: "department", id: page.department.id }}

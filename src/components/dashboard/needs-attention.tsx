@@ -18,6 +18,7 @@ import {
   type AttentionKey,
 } from "@/lib/dashboard";
 import type { Filters } from "@/lib/filters";
+import { taskRecords } from "@/lib/tasks";
 import { NEEDS_ATTENTION_KEYS } from "@/lib/metrics";
 import {
   can,
@@ -214,19 +215,14 @@ export function NeedsAttention({
     followups_overdue: data.followUps.map((t) => ({
       key: t.id,
       ref: t.ref,
-      href: t.initiative
-        ? initiativeHref(t.initiative.ref)
-        : t.communication
-          ? `/communications/${t.communication.ref}`
-          : "/calendar",
+      href: taskRecords(t)[0]?.href ?? "/calendar",
       title: t.title,
       owner: (
         <>
           {t.ownerName}
-          {t.initiative && <>, for {t.initiative.ref}</>}
-          {!t.initiative && t.communication && (
-            <>, from {t.communication.ref}</>
-          )}
+          {taskRecords(t)
+            .slice(0, 1)
+            .map((r) => `, ${t.initiative ? "for" : "from"} ${r.ref}`)}
         </>
       ),
       age: dueLate(t.dueDate, today),

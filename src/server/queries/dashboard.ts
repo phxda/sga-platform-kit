@@ -4,7 +4,13 @@ import { filtersToJson, type Filters } from "@/lib/filters";
 import type { Access } from "@/lib/permissions";
 import type { StatusKind } from "@/lib/status-kinds";
 import { createClient } from "@/lib/supabase/server";
-import { listMetricTasks, type TaskRow } from "@/server/queries/tasks";
+import {
+  listMetricTasks,
+  TASK_SELECT,
+  toTaskRow,
+  type RawTask,
+  type TaskRow,
+} from "@/server/queries/tasks";
 
 // Reads for the Home Dashboard (task 6.2) beyond the numbers themselves. Every list is the
 // records one metric counts (public.metric_initiatives, metric_blockers,
@@ -249,7 +255,7 @@ export async function listUpcomingDeadlines(
         p_filters: filtersToJson(filters),
         p_extra: { status: ["open"], due_from: today },
       })
-      .select(TASK_COLUMNS)
+      .select(TASK_SELECT)
       .order("due_date")
       .order("id")
       .limit(limit),
@@ -273,7 +279,7 @@ export async function listUpcomingDeadlines(
     ...((tasks.data ?? []) as unknown as RawTask[]).map((t): Deadline => ({
       kind: "task",
       date: t.due_date,
-      task: taskRow(t),
+      task: toTaskRow(t),
     })),
     ...((initiatives.data ?? []) as unknown as RawInitiative[]).map(
       (i): Deadline => ({
@@ -288,47 +294,6 @@ export async function listUpcomingDeadlines(
       (a, b) => a.date.localeCompare(b.date) || a.kind.localeCompare(b.kind),
     )
     .slice(0, limit);
-}
-
-const TASK_COLUMNS =
-  "id, ref, title, details, status, due_date, closed_at, owner_id, owner:members!tasks_owner_id_fkey(full_name, preferred_name, display_name), initiatives(id, ref, title), communications(id, ref, subject)";
-
-type RawTask = {
-  id: string;
-  ref: string;
-  title: string;
-  details: string | null;
-  status: TaskRow["status"];
-  due_date: string;
-  closed_at: string | null;
-  owner_id: string;
-  owner: {
-    full_name: string;
-    preferred_name: string | null;
-    display_name: string | null;
-  } | null;
-  initiatives: { id: string; ref: string; title: string } | null;
-  communications: { id: string; ref: string; subject: string } | null;
-};
-
-function taskRow(r: RawTask): TaskRow {
-  return {
-    id: r.id,
-    ref: r.ref,
-    title: r.title,
-    details: r.details,
-    status: r.status,
-    dueDate: r.due_date,
-    closedAt: r.closed_at,
-    ownerId: r.owner_id,
-    ownerName:
-      r.owner?.display_name ??
-      r.owner?.preferred_name ??
-      r.owner?.full_name ??
-      "Unknown",
-    initiative: r.initiatives,
-    communication: r.communications,
-  };
 }
 
 export type DashboardContext = {

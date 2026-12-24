@@ -6,15 +6,15 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { TextField } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { cx } from "@/lib/cx";
+import type { TaskLink } from "@/lib/schemas/tasks";
 import { createTask } from "@/server/actions/tasks";
 
-type TaskLink = { initiativeId?: string; communicationId?: string };
 type Draft = { title: string; ownerId: string; dueDate: string };
 
 /**
  * Inline "Add next action": a title, a person responsible and a due date, linked to the
- * record it sits on. Usable from any record page; pass the link for an initiative or a
- * communication, or none for a standalone task (a contact or department page).
+ * record it sits on. Usable from any record page; pass that record as the link, or none
+ * for a standalone task.
  * `canAdd` is `can(access, "log_records")`; RLS enforces it regardless.
  */
 export function AddNextAction({
@@ -127,8 +127,7 @@ export function NextActionForm({
       onAdding?.(draft);
       const result = await createTask({
         ...draft,
-        initiativeId: link?.initiativeId,
-        communicationId: link?.communicationId,
+        ...link,
       }).catch(() => null);
       if (!result) {
         setFieldErrors({});

@@ -81,6 +81,7 @@ let docId: string;
 let initiativeRef: string;
 let financeRef: string;
 let minutesDocId: string;
+let contactId: string;
 const MINUTES_TITLE = `E2E term minutes ${unique("m")}`;
 const FINANCE_TITLE = `E2E term finance ${unique("f")}`;
 const scratch = `reimport_${unique("t").replace(/\W/g, "")}`.toLowerCase();
@@ -265,6 +266,22 @@ beforeAll(async () => {
       title: "Term export suggestion",
     });
   if (suggestionError) throw suggestionError;
+
+  const { data: contact, error: contactError } = await db
+    .from("contacts")
+    .insert({ ref: "", full_name: `E2E ${unique("Term contact")}` })
+    .select("id")
+    .single();
+  if (contactError) throw contactError;
+  contactId = contact.id;
+  const { error: taskError } = await db.from("tasks").insert({
+    ref: "",
+    title: "E2E term export contact task",
+    owner_id: lead.memberId,
+    due_date: "2035-12-15",
+    contact_id: contactId,
+  });
+  if (taskError) throw taskError;
 
   const chunks: Uint8Array[] = [];
   for await (const chunk of termExportChunks(leader)) chunks.push(chunk);
@@ -452,6 +469,14 @@ describe("end-of-term export", () => {
         "select nextval('public.finance_request_ref_seq')",
       ).trim();
       expect(Number(nextFin)).toBeGreaterThan(Number(financeRef.slice(4)));
+
+      // A next action keeps the contact it belongs to.
+      expect(
+        psql(
+          scratch,
+          "select contact_id from public.tasks where title = 'E2E term export contact task'",
+        ).trim(),
+      ).toBe(contactId);
 
       // Minutes come back with their file link and their suggestion.
       const minutesRow = psql(

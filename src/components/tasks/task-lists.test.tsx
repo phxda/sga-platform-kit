@@ -15,6 +15,9 @@ const base = {
   closedAt: null,
   ownerId: "m1",
   ownerName: "Ada Owner",
+  createdBy: null,
+  contact: null,
+  department: null,
 };
 // One next action on an initiative and one follow-up on a communication, both due Nov 5.
 const tasks: TaskRow[] = [

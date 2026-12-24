@@ -16,8 +16,18 @@ export const createTaskSchema = z.object({
   dueDate: isoDay,
   initiativeId: z.guid().nullish(),
   communicationId: z.guid().nullish(),
+  contactId: z.guid().nullish(),
+  departmentId: z.guid().nullish(),
 });
 export type CreateTaskInput = z.input<typeof createTaskSchema>;
+
+/** The record a next action belongs to; empty for a standalone task. */
+export type TaskLink = {
+  initiativeId?: string;
+  communicationId?: string;
+  contactId?: string;
+  departmentId?: string;
+};
 
 export const setTaskStatusSchema = z.object({
   id: z.guid(),

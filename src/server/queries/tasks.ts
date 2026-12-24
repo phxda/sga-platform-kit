@@ -19,12 +19,15 @@ export type TaskRow = {
   ownerName: string;
   initiative: { id: string; ref: string; title: string } | null;
   communication: { id: string; ref: string; subject: string } | null;
+  contact: { id: string; ref: string } | null;
+  department: { id: string; ref: string } | null;
+  createdBy: string | null;
 };
 
-const SELECT =
-  "id, ref, title, details, status, due_date, closed_at, owner_id, owner:members!tasks_owner_id_fkey(full_name, preferred_name, display_name), initiatives(id, ref, title), communications(id, ref, subject)";
+export const TASK_SELECT =
+  "id, ref, title, details, status, due_date, closed_at, owner_id, created_by, owner:members!tasks_owner_id_fkey(full_name, preferred_name, display_name), initiatives(id, ref, title), communications(id, ref, subject), contacts(id, ref), departments(id, ref)";
 
-type Raw = {
+export type RawTask = {
   id: string;
   ref: string;
   title: string;
@@ -33,6 +36,7 @@ type Raw = {
   due_date: string;
   closed_at: string | null;
   owner_id: string;
+  created_by: string | null;
   owner: {
     full_name: string;
     preferred_name: string | null;
@@ -40,9 +44,11 @@ type Raw = {
   } | null;
   initiatives: { id: string; ref: string; title: string } | null;
   communications: { id: string; ref: string; subject: string } | null;
+  contacts: { id: string; ref: string } | null;
+  departments: { id: string; ref: string } | null;
 };
 
-function toRow(r: Raw): TaskRow {
+export function toTaskRow(r: RawTask): TaskRow {
   return {
     id: r.id,
     ref: r.ref,
@@ -59,6 +65,9 @@ function toRow(r: Raw): TaskRow {
       "Unknown",
     initiative: r.initiatives,
     communication: r.communications,
+    contact: r.contacts,
+    department: r.departments,
+    createdBy: r.created_by,
   };
 }
 
@@ -66,7 +75,7 @@ function toRow(r: Raw): TaskRow {
  * Tasks for the Upcoming / Overdue / Completed lists. Pass `ownerId` for one member's own
  * items, or `all: true` for everyone's (the caller must hold `view_all_calendars`). RLS alone
  * is not the owner filter: it also returns tasks the member created and, for anyone who can
- * view records, every task linked to an initiative or communication. So the caller always
+ * view records, every task linked to a record. So the caller always
  * says which of the two it wants.
  */
 export async function listTasks(
@@ -75,27 +84,31 @@ export async function listTasks(
   const supabase = await createClient();
   let query = supabase
     .from("tasks")
-    .select(SELECT)
+    .select(TASK_SELECT)
     .neq("status", "cancelled")
     .order("due_date")
     .limit(1000);
   if ("ownerId" in opts) query = query.eq("owner_id", opts.ownerId);
   const { data } = await query;
-  return ((data ?? []) as unknown as Raw[]).map(toRow);
+  return ((data ?? []) as unknown as RawTask[]).map(toTaskRow);
 }
 
-/** Tasks linked to one initiative or communication (shown on that record). */
+/** Tasks linked to one record (shown on that record). */
 export async function listTasksFor(link: {
   initiativeId?: string;
   communicationId?: string;
+  contactId?: string;
+  departmentId?: string;
 }): Promise<TaskRow[]> {
   const supabase = await createClient();
-  let query = supabase.from("tasks").select(SELECT).order("due_date");
+  let query = supabase.from("tasks").select(TASK_SELECT).order("due_date");
   if (link.initiativeId) query = query.eq("initiative_id", link.initiativeId);
   if (link.communicationId)
     query = query.eq("communication_id", link.communicationId);
+  if (link.contactId) query = query.eq("contact_id", link.contactId);
+  if (link.departmentId) query = query.eq("department_id", link.departmentId);
   const { data } = await query;
-  return ((data ?? []) as unknown as Raw[]).map(toRow);
+  return ((data ?? []) as unknown as RawTask[]).map(toTaskRow);
 }
 
 /**
@@ -110,10 +123,10 @@ export async function listMetricTasks(
   const supabase = await createClient();
   const { data, error } = await supabase
     .rpc("metric_tasks", { p_key: key, p_filters: filtersToJson(filters) })
-    .select(SELECT)
+    .select(TASK_SELECT)
     .order("due_date")
     .order("id")
     .limit(limit);
   if (error) throw new Error(`metric_tasks: ${error.message}`);
-  return ((data ?? []) as unknown as Raw[]).map(toRow);
+  return ((data ?? []) as unknown as RawTask[]).map(toTaskRow);
 }

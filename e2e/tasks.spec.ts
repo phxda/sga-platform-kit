@@ -168,3 +168,67 @@ test("on a slow connection the next-action list never disagrees with its message
     ),
   ).toEqual([]);
 });
+
+test("a next action added on a contact, an archived contact or a department stays on that record", async ({
+  page,
+}) => {
+  const db = admin();
+  const seed = async (archived: boolean) => {
+    const { data } = await db
+      .from("contacts")
+      .insert({
+        ref: "",
+        full_name: `E2E ${unique("Taskee")}`,
+        is_archived: archived,
+      })
+      .select("ref")
+      .single();
+    return `/contacts/${data!.ref}`;
+  };
+  const { data: department } = await db
+    .from("departments")
+    .insert({ ref: "", name: `E2E ${unique("Office")}` })
+    .select("ref")
+    .single();
+  const paths = [
+    await seed(false),
+    await seed(true),
+    `/departments/${department!.ref}`,
+  ];
+  await signIn(page, "chair.finance", paths[0]);
+  for (const path of paths) {
+    await page.goto(path);
+    const title = `E2E ${unique("Ask about hours")}`;
+    await page.getByRole("button", { name: "Add next action" }).click();
+    const form = page.getByRole("form", { name: "Add next action" });
+    await form.getByLabel("Next action").fill(title);
+    await form.getByLabel("Due date").fill("12/15/2035");
+    await form.getByLabel("Due date").blur();
+    await form.getByRole("button", { name: "Add", exact: true }).click();
+    const box = page.getByRole("checkbox", { name: `Mark done: ${title}` });
+    await expect(page.getByText(/^Added TSK-\d+\.$/)).toBeVisible();
+    await page.reload();
+    await expect(box).toBeVisible();
+  }
+  // +New on the department's page links it too, and the member's own list says where it is from.
+  const title = `E2E ${unique("From the sheet")}`;
+  await page.keyboard.press("n");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Add follow-up/ })
+    .click();
+  const sheet = page.getByRole("dialog", { name: "Add follow-up" });
+  await sheet.getByLabel("Next action").fill(title);
+  await sheet.getByRole("button", { name: "Add follow-up" }).click();
+  await expect(
+    page.getByRole("checkbox", { name: `Mark done: ${title}` }),
+  ).toBeVisible();
+  await page.goto("/calendar");
+  await page.getByRole("tab", { name: "Lists" }).click();
+  await expect(
+    page
+      .getByTestId("task-item")
+      .filter({ hasText: title })
+      .getByRole("link", { name: department!.ref }),
+  ).toBeVisible();
+});

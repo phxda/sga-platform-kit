@@ -9,7 +9,7 @@ import { Panel, PanelHeading } from "@/components/ui/panel";
 import { RecordRef } from "@/components/ui/record-ref";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDateWeekday } from "@/lib/dates";
-import { partitionTasks } from "@/lib/tasks";
+import { partitionTasks, taskRecords } from "@/lib/tasks";
 import { setTaskDueDate } from "@/server/actions/tasks";
 import type { TaskRow } from "@/server/queries/tasks";
 import { useTaskList } from "./use-task-list";
@@ -40,18 +40,9 @@ function TaskItem({
         <span className="text-ink">{task.title}</span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-muted">
           <RecordRef id={task.ref} />
-          {task.initiative && (
-            <RecordRef
-              id={task.initiative.ref}
-              href={`/initiatives/${task.initiative.ref}`}
-            />
-          )}
-          {task.communication && (
-            <RecordRef
-              id={task.communication.ref}
-              href={`/communications/${task.communication.ref}`}
-            />
-          )}
+          {taskRecords(task).map((record) => (
+            <RecordRef key={record.ref} id={record.ref} href={record.href} />
+          ))}
           {showOwner && <span>{task.ownerName}</span>}
         </span>
       </div>

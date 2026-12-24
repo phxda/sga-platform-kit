@@ -9,6 +9,27 @@ export type TaskLike = {
   dueDate: string; // "2026-10-30"
 };
 
+type TaskLinks = {
+  initiative: { ref: string } | null;
+  communication: { ref: string } | null;
+  contact: { ref: string } | null;
+  department: { ref: string } | null;
+};
+
+/** The records a task belongs to, the one to open first; empty for a standalone task. */
+export function taskRecords(task: TaskLinks): { ref: string; href: string }[] {
+  return (
+    [
+      [task.initiative, "initiatives"],
+      [task.communication, "communications"],
+      [task.contact, "contacts"],
+      [task.department, "departments"],
+    ] as const
+  ).flatMap(([record, path]) =>
+    record ? [{ ref: record.ref, href: `/${path}/${record.ref}` }] : [],
+  );
+}
+
 export function isOverdue(task: TaskLike, today: string): boolean {
   return task.status === "open" && task.dueDate < today;
 }

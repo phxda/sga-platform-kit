@@ -29,6 +29,8 @@ export async function createTask(
       due_date: v.dueDate,
       initiative_id: v.initiativeId ?? null,
       communication_id: v.communicationId ?? null,
+      contact_id: v.contactId ?? null,
+      department_id: v.departmentId ?? null,
       // `ref` is assigned by the database (private.assign_ref) and not insertable.
     } as TablesInsert<"tasks">)
     .select("id, ref")

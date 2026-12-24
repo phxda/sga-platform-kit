@@ -3,6 +3,7 @@ import { Panel, PanelHeading } from "@/components/ui/panel";
 import { RecordRef } from "@/components/ui/record-ref";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { formatDateShort, formatDateWeekday } from "@/lib/dates";
+import { taskRecords } from "@/lib/tasks";
 import { ledBy } from "@/lib/dashboard";
 import type { Filters } from "@/lib/filters";
 import { metricHref } from "@/lib/metric-links";
@@ -82,7 +83,8 @@ export function CompletedList({
 
 function kindOf(d: Deadline): string {
   if (d.kind === "initiative") return "Target date";
-  if (d.task.initiative) return "Next action";
+  if (d.task.initiative || d.task.contact || d.task.department)
+    return "Next action";
   if (d.task.communication) return "Follow-up";
   return "Task";
 }
@@ -117,11 +119,7 @@ export function DeadlineList({ rows }: { rows: Deadline[] }) {
             const href =
               d.kind === "initiative"
                 ? `/initiatives/${d.initiative.ref}`
-                : d.task.initiative
-                  ? `/initiatives/${d.task.initiative.ref}`
-                  : d.task.communication
-                    ? `/communications/${d.task.communication.ref}`
-                    : "/calendar";
+                : (taskRecords(d.task)[0]?.href ?? "/calendar");
             const owner =
               d.kind === "task" ? d.task.ownerName : leadNames(d.initiative);
             return (

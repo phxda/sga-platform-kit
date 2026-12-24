@@ -1,6 +1,7 @@
 "use server";
 
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import type { TaskLink } from "@/lib/schemas/tasks";
 import type { MemberChoice } from "@/lib/custom-fields/engine";
 import type { CustomFieldDef } from "@/lib/custom-fields/types";
 import { addDaysIso, todayIso } from "@/lib/dates";
@@ -303,8 +304,8 @@ export async function loadPostUpdateSheet(
 export type FollowUpSheetData = {
   members: { id: string; name: string }[];
   meId: string;
-  /** Tasks attach to an initiative or a communication; elsewhere the task stands alone. */
-  link: { initiativeId?: string; communicationId?: string };
+  /** Empty where the task stands alone (a decision, or no record on screen). */
+  link: TaskLink;
   context: QuickContext | null;
   defaultTitle: string;
   defaultDueDate: string;
@@ -323,12 +324,16 @@ export async function loadFollowUpSheet(
     getMemberDirectory(),
     contextFor(pathname),
   ]);
-  const link =
+  const link: TaskLink =
     context?.type === "initiative"
       ? { initiativeId: context.id }
       : context?.type === "communication"
         ? { communicationId: context.id }
-        : {};
+        : context?.type === "contact"
+          ? { contactId: context.id }
+          : context?.type === "department"
+            ? { departmentId: context.id }
+            : {};
   const defaultTitle =
     context?.type === "contact" || context?.type === "department"
       ? `Follow up with ${context.title}`
