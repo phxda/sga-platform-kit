@@ -268,8 +268,6 @@ export const dashboardCardRowSchema = z.object({
 /** A metric's number and the IDs of the records it counts. */
 export type MetricValue = { value: number | null; ids: string[] };
 
-export const EMPTY_METRIC: MetricValue = { value: 0, ids: [] };
-
 /** Rows → { key: value } for scalars and { key: { group: value } } for grouped rows. */
 export type MetricSet<S extends string, G extends string = never> = {
   scalars: Partial<Record<S, MetricValue>>;
@@ -350,12 +348,4 @@ export function toDashboardCards(
 /** Whether a key is a status kind (the group_key of kind-grouped metrics). */
 export function isStatusKind(value: string): value is StatusKind {
   return (STATUS_KINDS as readonly string[]).includes(value);
-}
-
-/** Whether `key` is a metric a list can open with `metric=<key>`. */
-export function isListMetric(key: string): key is ScalarMetricKey {
-  return (
-    (SCALAR_METRIC_KEYS as readonly string[]).includes(key) &&
-    !METRICS[key as ScalarMetricKey].average
-  );
 }

@@ -18,7 +18,7 @@ import {
   hasCustomFieldFilters,
   parseCustomFieldFilters,
 } from "@/lib/custom-fields/filters";
-import { hasFilters, parseFilters } from "@/lib/filters";
+import { hasFilters, parseFilters, queryOf } from "@/lib/filters";
 import {
   metricLabel,
   parseMetricParam,
@@ -38,16 +38,6 @@ import { ListSkeleton } from "@/components/ui/page-skeleton";
 export const metadata: Metadata = { title: "Communications · SGA Platform" };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-/** The page's query string as the client components see it. */
-function queryOf(params: SearchParams): string {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    query.set(key, Array.isArray(value) ? value.join(",") : value);
-  }
-  return query.toString();
-}
 
 async function Content({
   searchParams,

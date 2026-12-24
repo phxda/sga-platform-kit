@@ -45,7 +45,6 @@ The main session runs on Sonnet (set in `.claude/settings.json`) and only coordi
 
 | When | What you do |
 |---|---|
-| Task 2.1 finishes (design prototypes) | Run `pnpm dev`, open `/prototypes/dashboard`, `/prototypes/initiative`, `/prototypes/quick-log`. Reply `/build approve 2.1`, or type your feedback. Phase 1 keeps building while you look. |
 | Task 10.3 finishes (design QA) | Run the senator usability session in `docs/USABILITY-SESSION.md`, then approve or give feedback. |
 | Task 10.6 finishes (launch prep) | Follow `docs/LAUNCH.md` with the shared SGA account. Builders never deploy. |
 | A task is blocked | The message says what's needed (an install, a decision). Fix it and type `/build`. |

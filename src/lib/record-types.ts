@@ -20,15 +20,6 @@ export const RECORD_TYPE_LABELS: Record<RecordType, string> = {
   department: "Department",
 };
 
-export const RECORD_TYPE_PLURALS: Record<RecordType, string> = {
-  initiative: "Initiatives",
-  communication: "Communications",
-  decision: "Decisions",
-  document: "Documents",
-  contact: "Contacts",
-  department: "Departments",
-};
-
 /** Record ID prefixes. Documents have no human ID: they are found by title. */
 export const REF_PREFIXES: Record<string, RecordType> = {
   INI: "initiative",

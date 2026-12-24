@@ -10,7 +10,7 @@ import { AddNextAction } from "@/components/tasks/add-next-action";
 import { TaskListPanel, TaskLists } from "@/components/tasks/task-lists";
 import { Panel, PanelHeading } from "@/components/ui/panel";
 import { todayIso } from "@/lib/dates";
-import { parseFilters } from "@/lib/filters";
+import { parseFilters, queryOf } from "@/lib/filters";
 import {
   metricLabel,
   parseMetricParam,
@@ -28,15 +28,6 @@ import { listMetricTasks, listTasks } from "@/server/queries/tasks";
 import { ListSkeleton } from "@/components/ui/page-skeleton";
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function queryOf(params: SearchParams): string {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    query.set(key, Array.isArray(value) ? value.join(",") : value);
-  }
-  return query.toString();
-}
 
 export const metadata: Metadata = {
   title: "Calendar and Follow-Ups · SGA Platform",

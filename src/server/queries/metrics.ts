@@ -13,7 +13,6 @@ import {
   type DashboardCards,
   type GroupedMetricKey,
   type MetricSet,
-  type MetricValue,
   type ScalarMetricKey,
   type SenatorCollaborationKey,
   type SenatorReportKey,
@@ -86,18 +85,6 @@ export async function getMetrics(
   return toMetricSet(z.array(metricRowSchema).parse(data ?? []));
 }
 
-/**
- * The IDs one metric counts for the filters: what a list opened with `metric=<key>` shows,
- * so its length equals the card's count.
- */
-export async function getMetricIds(
-  key: ScalarMetricKey,
-  params: Omit<MetricsParams, "keys"> = {},
-): Promise<MetricValue> {
-  const set = await getMetrics({ ...params, keys: [key] });
-  return set.scalars[key] ?? { value: 0, ids: [] };
-}
-
 /** The dashboard's cards with the previous period's values (public.dashboard_cards). */
 export async function getDashboardCards(
   params: DashboardParams = {},
@@ -151,17 +138,4 @@ export async function getCommitteeReportMetrics(
   });
   if (error) throw error;
   return toMetricSet(z.array(metricRowSchema).parse(data ?? []));
-}
-
-/** The period "change vs previous" compares with (public.previous_period, section 7). */
-export async function getPreviousPeriod(
-  period: z.input<typeof periodSchema>,
-): Promise<{ from: string; to: string }> {
-  const p = periodSchema.parse(period);
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .rpc("previous_period", { p_from: p.from, p_to: p.to })
-    .single();
-  if (error) throw error;
-  return { from: data.period_from, to: data.period_to };
 }

@@ -35,6 +35,18 @@ export const EMPTY_FILTERS: Filters = {
   contact: [],
 };
 
+/** A page's search params as a query string, repeated ones joined with commas. */
+export function queryOf(
+  params: Record<string, string | string[] | undefined>,
+): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    query.set(key, Array.isArray(value) ? value.join(",") : value);
+  }
+  return query.toString();
+}
+
 function get(params: ParamsLike, name: string): string | undefined {
   if (params instanceof URLSearchParams) return params.get(name) ?? undefined;
   const value = params[name];

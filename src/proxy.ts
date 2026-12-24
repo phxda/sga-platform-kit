@@ -17,7 +17,7 @@ const PUBLIC_PREFIXES = [
 // checks for an active member (requireMember) and reads under that member's session.
 // Developer-only pages. They are open only when APP_ENV is "local"; the pages and the
 // sign-in shortcut also refuse to run elsewhere.
-const LOCAL_ONLY_PREFIXES = ["/prototypes", "/dev"];
+const LOCAL_ONLY_PREFIXES = ["/dev"];
 
 const matches = (pathname: string, prefix: string) =>
   pathname === prefix || pathname.startsWith(`${prefix}/`);

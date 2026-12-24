@@ -59,7 +59,7 @@ Then run the contents of `supabase/seed/seed.sql` in the Supabase SQL editor. Th
 | `AUTOFILL_MONTHLY_LIMIT`        | optional, default 1000                           |
 | `MINUTES_MODEL`                 | optional, default `claude-sonnet-5-5`            |
 
-Always set `APP_ENV=production`. The developer pages (`/dev/*`, `/prototypes`) and the demo sign-in shortcut work only when `APP_ENV` is `local`. Then deploy.
+Always set `APP_ENV=production`. The developer pages (`/dev/*`) and the demo sign-in shortcut work only when `APP_ENV` is `local`. Then deploy.
 
 ## 5. Verify the Resend domain
 
@@ -154,4 +154,4 @@ Invitations need a Leadership member to send them, so the first one is created o
 - **Page render time at scale was not measured.** `docs/performance.md` measured the database and API at 5x demo data, not the Next.js page render. After launch, recheck the dashboard, lists and search on the production build with real data.
 - **Live autofill accuracy is untested** (step 6).
 - **Live minutes accuracy is untested** (step 6). Check every suggestion against the minutes before accepting it.
-- Verified in the build: `pnpm build` passes; with `APP_ENV=production` or `preview`, `/dev/sign-in`, `/dev/components` and `/prototypes` redirect signed-out visitors to `/sign-in`, and the handlers themselves answer 404 unless `APP_ENV` is `local` (unit tests in `src/app/dev`). `/api/jobs/reminders` answers 401 without the bearer secret.
+- Verified in the build: `pnpm build` passes; with `APP_ENV=production` or `preview`, `/dev/sign-in` and `/dev/components` redirect signed-out visitors to `/sign-in`, and the handlers themselves answer 404 unless `APP_ENV` is `local` (unit tests in `src/app/dev`). `/api/jobs/reminders` answers 401 without the bearer secret.

@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, todayIso } from "@/lib/dates";
-import { parseFilters, type Filters } from "@/lib/filters";
+import { parseFilters, type Filters, queryOf } from "@/lib/filters";
 import {
   parseReportType,
   periodFilters,
@@ -42,15 +42,6 @@ export const metadata: Metadata = {
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function queryOf(params: SearchParams): string {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    query.set(key, Array.isArray(value) ? value.join(",") : value);
-  }
-  return query.toString();
-}
 
 async function Organization({ filters }: { filters: Filters }) {
   const [metrics, options, categories, period] = await Promise.all([

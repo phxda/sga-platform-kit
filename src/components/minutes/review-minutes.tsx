@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Combobox, MemberOrCommitteePicker } from "@/components/ui/combobox";
@@ -658,23 +657,5 @@ export function ReviewMinutes({
         }
       />
     </div>
-  );
-}
-
-/** A small link used by the committee tab and the page header. */
-export function MinutesLink({
-  id,
-  children,
-}: {
-  id: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={`/minutes/${id}`}
-      className="font-medium text-ink-link hover:underline"
-    >
-      {children}
-    </Link>
   );
 }

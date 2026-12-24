@@ -1,6 +1,6 @@
 # Design
 
-How the SGA Platform looks and behaves. Every screen follows this file. It turns `plan/DESIGN-BRIEF.md` into rules; the tokens live in `src/styles/tokens.css`, and the reference screens are the prototypes at `/prototypes/dashboard`, `/prototypes/initiative` and `/prototypes/quick-log` (run `pnpm dev`).
+How the SGA Platform looks and behaves. Every screen follows this file. It turns `plan/DESIGN-BRIEF.md` into rules; the tokens live in `src/styles/tokens.css`, and every component is on show at `/dev/components` (run `pnpm dev`).
 
 ## Direction: a working register
 
@@ -152,9 +152,9 @@ Format dates with the helpers in `src/lib/dates.ts` (en-US, Baltimore time), nev
 
 ## Component inventory for task 2.2
 
-Build these in `src/components/ui` on Radix primitives and the tokens above. The prototype-only versions in `src/app/prototypes/_components/bits.tsx` show the intended look; 2.2 replaces them.
+Build these in `src/components/ui` on Radix primitives and the tokens above.
 
-| Component                  | Notes from the prototypes                                                                                                                                                                 |
+| Component                  | Notes                                                                                                                                                                                     |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Button                     | Variants: primary (brand), secondary (surface + `line-strong` border), ghost (link color), quiet (muted text, hover surface), danger. Sizes sm (32px) and md (36px). Optional `Kbd` hint. |
 | IconButton                 | Square 32/36px, required `aria-label`, tooltip with shortcut.                                                                                                                             |
@@ -180,7 +180,7 @@ Build these in `src/components/ui` on Radix primitives and the tokens above. The
 | Skeleton                   | `surface-sunken` blocks, no shimmer under reduced motion.                                                                                                                                 |
 | Avatar                     | Initials on `surface-selected`, or an image.                                                                                                                                              |
 
-Built in 2.2: every component above in `src/components/ui` (one file each, `cx` in `src/lib/cx.ts`), shown in every state at `/dev/components` (only when `APP_ENV=local`; any other value answers 404). The prototype-only `bits.tsx` is gone; the prototypes use the real components.
+Built in 2.2: every component above in `src/components/ui` (one file each, `cx` in `src/lib/cx.ts`), shown in every state at `/dev/components` (only when `APP_ENV=local`; any other value answers 404).
 
 Already built in 2.1: `StatusGlyph`, `Logo`, `CommitteeIcon`, the tokens, the Tailwind theme and the fonts.
 
@@ -188,4 +188,4 @@ Already built in 2.1: `StatusGlyph`, `Logo`, `CommitteeIcon`, the tokens, the Ta
 
 - `pnpm check:contrast`: WCAG AA for every token pair, both themes.
 - `pnpm test`: also fails on raw colors outside `tokens.css`.
-- `pnpm test:e2e`: the prototypes at 1440px and 375px in both themes, with no console errors and no sideways scroll.
+- `pnpm test:e2e`: includes the component gallery at 1440px and 375px in both themes, with no console errors and no sideways scroll.

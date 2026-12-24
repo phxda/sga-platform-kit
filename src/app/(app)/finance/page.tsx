@@ -8,6 +8,7 @@ import { FinanceTable } from "@/components/finance/finance-table";
 import { NewFinanceRequestButton } from "@/components/finance/new-request";
 import { Panel } from "@/components/ui/panel";
 import { parseFinanceColumns } from "@/lib/finance";
+import { queryOf } from "@/lib/filters";
 import { parseFinanceListParams } from "@/lib/schemas/finance";
 import { getMyAccess } from "@/server/queries/members";
 import { ListSkeleton } from "@/components/ui/page-skeleton";
@@ -23,16 +24,6 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 const first = (v: string | string[] | undefined) =>
   (Array.isArray(v) ? v[0] : v) ?? "";
-
-/** The page's query string as the client components see it. */
-function queryOf(params: SearchParams): string {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    query.set(key, Array.isArray(value) ? value.join(",") : value);
-  }
-  return query.toString();
-}
 
 async function Content({
   searchParams,

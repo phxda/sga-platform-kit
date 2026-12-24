@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cx } from "@/lib/cx";
 import { memberNames } from "@/lib/custom-fields/engine";
 import { todayIso } from "@/lib/dates";
-import { EMPTY_FILTERS, parseFilters } from "@/lib/filters";
+import { EMPTY_FILTERS, parseFilters, queryOf } from "@/lib/filters";
 import { parseViewParams } from "@/lib/initiative-views";
 import {
   canSeeCommitteeReport,
@@ -55,15 +55,6 @@ type SearchParams = Record<string, string | string[] | undefined>;
 type Page = NonNullable<Awaited<ReturnType<typeof getCommitteePage>>>;
 
 const ROLE_LABEL = { chair: "Chair", vice_chair: "Vice Chair" } as const;
-
-function queryOf(params: SearchParams): string {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    query.set(key, Array.isArray(value) ? value.join(",") : value);
-  }
-  return query.toString();
-}
 
 function MembersTab({ members }: { members: Page["members"] }) {
   return (

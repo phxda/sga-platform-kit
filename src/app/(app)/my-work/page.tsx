@@ -22,7 +22,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { todayIso } from "@/lib/dates";
-import { parseFilters } from "@/lib/filters";
+import { parseFilters, queryOf } from "@/lib/filters";
 import { attentionSummary } from "@/lib/my-work";
 import { can, type Access } from "@/lib/permissions";
 import { quickActionsFor } from "@/lib/quick-actions";
@@ -56,15 +56,6 @@ import { ListSkeleton } from "@/components/ui/page-skeleton";
 export const metadata: Metadata = { title: "My Work · SGA Platform" };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function queryOf(params: SearchParams): string {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    query.set(key, Array.isArray(value) ? value.join(",") : value);
-  }
-  return query.toString();
-}
 
 /** How many recent communications and upcoming deadlines the side column lists. */
 const SIDE_ROWS = 6;

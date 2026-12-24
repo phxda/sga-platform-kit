@@ -154,10 +154,6 @@ export function isCustomFieldId(id: string): boolean {
   return id.startsWith("cf.");
 }
 
-export function customFieldKeyOf(id: string): string | null {
-  return isCustomFieldId(id) ? id.slice(3) : null;
-}
-
 /** Normalises a record's custom_fields column to an object. */
 export function valuesOf(raw: unknown): CustomFieldValues {
   return raw && typeof raw === "object" && !Array.isArray(raw)

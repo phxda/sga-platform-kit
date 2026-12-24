@@ -11,9 +11,7 @@ vi.mock("@/lib/supabase/server", () => ({
 import {
   getCommitteeReportMetrics,
   getDashboardCards,
-  getMetricIds,
   getMetrics,
-  getPreviousPeriod,
   getSenatorReportMetrics,
 } from "./metrics";
 
@@ -67,22 +65,6 @@ describe("getMetrics", () => {
   it("surfaces database errors", async () => {
     rpc.mockResolvedValue({ data: null, error: new Error("denied") });
     await expect(getMetrics()).rejects.toThrow("denied");
-  });
-});
-
-describe("getMetricIds", () => {
-  it("asks for one key and returns its ids, or none", async () => {
-    rpc.mockResolvedValue({
-      data: [{ key: "followups_overdue", group_key: null, value: 1, ids: [A] }],
-      error: null,
-    });
-    expect(await getMetricIds("followups_overdue")).toEqual({
-      value: 1,
-      ids: [A],
-    });
-    expect(rpc.mock.calls[0][1].p_keys).toEqual(["followups_overdue"]);
-    rpc.mockResolvedValue({ data: [], error: null });
-    expect(await getMetricIds("unowned")).toEqual({ value: 0, ids: [] });
   });
 });
 
@@ -145,25 +127,5 @@ describe("reports", () => {
       p_committee: DEMO,
       p_filters: {},
     });
-  });
-});
-
-describe("getPreviousPeriod", () => {
-  it("refuses a period that ends before it starts", async () => {
-    await expect(
-      getPreviousPeriod({ from: "2026-09-30", to: "2026-09-01" }),
-    ).rejects.toThrow();
-  });
-
-  it("returns the previous period", async () => {
-    rpc.mockReturnValue({
-      single: async () => ({
-        data: { period_from: "2026-08-02", period_to: "2026-08-31" },
-        error: null,
-      }),
-    });
-    expect(
-      await getPreviousPeriod({ from: "2026-09-01", to: "2026-09-30" }),
-    ).toEqual({ from: "2026-08-02", to: "2026-08-31" });
   });
 });

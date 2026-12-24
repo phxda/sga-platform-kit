@@ -22,7 +22,7 @@ import type { Assignee } from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { periodName } from "@/lib/dashboard";
 import { formatDateWeekday, todayIso } from "@/lib/dates";
-import { parseFilters, type Filters } from "@/lib/filters";
+import { parseFilters, type Filters, queryOf } from "@/lib/filters";
 import {
   ESCALATED_KEYS,
   NEEDS_ATTENTION_KEYS,
@@ -59,15 +59,6 @@ import {
 export const metadata: Metadata = { title: "Home Dashboard · SGA Platform" };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function queryOf(params: SearchParams): string {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    query.set(key, Array.isArray(value) ? value.join(",") : value);
-  }
-  return query.toString();
-}
 
 /** The metrics the page reads besides the cards: Needs attention and the two charts. */
 const PAGE_METRICS = [

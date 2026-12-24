@@ -11,12 +11,10 @@ import {
   DASHBOARD_ROW_KEYS,
   dashboardCardRowSchema,
   GROUPED_METRIC_KEYS,
-  isListMetric,
   METRIC_KEYS,
   metricRowSchema,
   METRICS,
   NEEDS_ATTENTION_KEYS,
-  SCALAR_METRIC_KEYS,
   SENATOR_COLLABORATION_KEYS,
   SENATOR_REPORT_KEYS,
   toDashboardCards,
@@ -69,16 +67,6 @@ describe("metric keys", () => {
     ]) {
       expect(migration, key).toContain(`'${key}'`);
     }
-  });
-
-  it("opens lists only for counts", () => {
-    expect(isListMetric("roadblocks")).toBe(true);
-    expect(isListMetric("avg_days_to_close")).toBe(false);
-    expect(isListMetric("by_committee")).toBe(false);
-    expect(isListMetric("nonsense")).toBe(false);
-    expect(SCALAR_METRIC_KEYS.filter(isListMetric)).toHaveLength(
-      SCALAR_METRIC_KEYS.length - 1,
-    );
   });
 });
 

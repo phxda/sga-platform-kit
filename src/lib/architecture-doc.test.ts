@@ -3,7 +3,7 @@
 // Task 1.1 "Done when" checks for ARCHITECTURE.md. The spec fields, guiding questions
 // and decision IDs are parsed from plan/SPEC.md and plan/DECISIONS.md, so the checks
 // follow those files rather than a copy of them. Column references are checked against
-// supabase/schema-design.sql plus any migrations.
+// the migrations.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ const decisions = read("plan/DECISIONS.md");
 // ---------------------------------------------------------------------------------
 
 function schemaSources(): string[] {
-  const sources = [read("supabase/schema-design.sql")];
+  const sources: string[] = [];
   const migrations = join(root, "supabase/migrations");
   if (existsSync(migrations)) {
     for (const file of readdirSync(migrations).sort()) {

@@ -54,9 +54,6 @@ const ROUTES = [
   "/dev/sign-in",
   "/dev/components",
   "/dev/custom-fields",
-  "/prototypes/dashboard",
-  "/prototypes/initiative",
-  "/prototypes/quick-log",
 ];
 
 async function warmRoutes() {
